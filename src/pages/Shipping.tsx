@@ -5,6 +5,7 @@ import { useSEO } from '../utils/useSEO';
 import { useShop } from '../context/ShopContext';
 import { fetchStoreConfig, type StoreConfig } from '../services/ordersApi';
 import { formatPrice } from '../utils/formatPrice';
+import { LegalNotice } from '../components/common/LegalNotice';
 
 // Shipping costs page (audit L4: PDP linked to a dead /shipping route).
 // Values come from the backend store-config endpoint, the same source
@@ -42,21 +43,20 @@ export const Shipping: React.FC = () => {
           <ArrowLeft size={14} /> {t('back')}
         </Link>
       </div>
+      <LegalNotice />
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-6">
         <h1 className="text-3xl font-extrabold text-navy-900 tracking-tight flex items-center gap-3">
           <Truck size={28} className="text-electric-500" /> {t('shippingPageTitle')}
         </h1>
 
         {state === 'loading' && (
-          <p className="text-sm text-neutral-500">Versandkosten werden geladen …</p>
+          <p className="text-sm text-neutral-500">{t('shippingLoading')}</p>
         )}
 
         {state === 'error' && (
           <p className="text-sm text-neutral-600 leading-relaxed">
-            Die aktuellen Versandkosten können derzeit nicht geladen werden. Die
-            verbindlichen Kosten werden vor Abschluss der Bestellung im Checkout
-            angezeigt; die Regelungen finden Sie in unseren{' '}
-            <Link to="/agb" className="text-electric-600 font-semibold underline">AGB</Link>.
+            {t('shippingErrorA')}{' '}
+            <Link to="/agb" className="text-electric-600 font-semibold underline">AGB</Link>{t('shippingErrorB')}
           </p>
         )}
 
@@ -64,24 +64,23 @@ export const Shipping: React.FC = () => {
           <>
             <ul className="text-sm text-neutral-700 space-y-3 leading-relaxed">
               <li className="flex justify-between border-b border-neutral-100 pb-3">
-                <span>Standardversand (Deutschland)</span>
+                <span>{t('shippingStandard')}</span>
                 <span className="font-semibold text-navy-900">{formatPrice(config.standardShipping)}</span>
               </li>
               <li className="flex justify-between border-b border-neutral-100 pb-3">
-                <span>Kostenloser Standardversand ab Bestellwert</span>
+                <span>{t('shippingFreeFrom')}</span>
                 <span className="font-semibold text-navy-900">{formatPrice(config.freeShippingThreshold)}</span>
               </li>
               <li className="flex justify-between border-b border-neutral-100 pb-3">
-                <span>Expressversand</span>
+                <span>{t('shippingExpress')}</span>
                 <span className="font-semibold text-navy-900">{formatPrice(config.expressShipping)}</span>
               </li>
             </ul>
             <p className="text-xs text-neutral-500 leading-relaxed">
-              Alle Preise inkl. gesetzlicher MwSt. Die im Checkout angezeigten
-              Versandkosten sind verbindlich; siehe auch{' '}
+              {t('shippingNoteA')}{' '}
               <Link to="/agb" className="text-electric-600 font-semibold underline">AGB § 3</Link>{' '}
-              und die{' '}
-              <Link to="/widerruf" className="text-electric-600 font-semibold underline">Widerrufsbelehrung</Link>.
+              {t('shippingNoteB')}{' '}
+              <Link to="/widerruf" className="text-electric-600 font-semibold underline">{t('shippingWiderrufLink')}</Link>{t('shippingNoteC')}
             </p>
           </>
         )}

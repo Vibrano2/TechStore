@@ -5,11 +5,11 @@ import { useShop } from '../context/ShopContext';
 import { useSEO } from '../utils/useSEO';
 
 export const Wishlist = () => {
-  const { wishlist, removeFromWishlist, addToCart, t } = useShop();
+  const { wishlist, removeFromWishlist, addToCart, t, language } = useShop();
 
   useSEO({
-    title: 'Wunschliste & Merkzettel | TechnikWelt',
-    description: 'Ihre gespeicherten Wunschartikel bei TechnikWelt im Überblick.',
+    title: t('wishlistSeoTitle'),
+    description: t('wishlistSeoDescription'),
     canonical: '/wishlist'
   });
 
@@ -41,8 +41,8 @@ export const Wishlist = () => {
               </Link>
               
               <div className="mb-3">
-                <span className="text-sm sm:text-base font-extrabold text-navy-900">{formatPrice(product.price)}</span>
-                <span className="text-[10px] text-neutral-400 block leading-tight">inkl. 19% MwSt.</span>
+                <span className="text-sm sm:text-base font-extrabold text-navy-900">{formatPrice(product.price, language)}</span>
+                <span className="text-[10px] text-neutral-400 block leading-tight">{t('taxIncluded')}</span>
               </div>
               
               <div className="flex items-center gap-2 mt-auto pt-2 border-t border-neutral-100">

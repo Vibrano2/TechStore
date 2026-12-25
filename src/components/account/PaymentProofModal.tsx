@@ -3,6 +3,7 @@ import { X, UploadCloud, CheckCircle, FileText, Loader2, AlertCircle } from 'luc
 import type { SavedOrder } from '../../pages/Checkout';
 import { uploadPaymentProof } from '../../services/ordersApi';
 import { formatPrice } from '../../utils/formatPrice';
+import { useShop } from '../../context/ShopContext';
 
 interface PaymentProofModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
   order,
   onProofSubmitted,
 }) => {
+  const { t, language } = useShop();
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,12 +42,12 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
     const res = await uploadPaymentProof(orderId, file, note);
 
     if (res.success) {
-      setSuccessMessage(res.message || 'Zahlungsnachweis erfolgreich übermittelt!');
+      setSuccessMessage(res.message || t('proofSuccessFallback'));
       if (onProofSubmitted) {
         onProofSubmitted(orderId, file.name);
       }
     } else {
-      setError(res.error || 'Fehler beim Übermitteln des Zahlungsnachweises.');
+      setError(res.error || t('proofErrorFallback'));
     }
     setIsSubmitting(false);
   };
@@ -56,7 +58,7 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1 text-neutral-400 hover:text-navy-900 rounded-lg cursor-pointer transition-colors"
-          aria-label="Schließen"
+          aria-label={t('authCloseModal')}
         >
           <X size={20} />
         </button>
@@ -66,9 +68,9 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
             <UploadCloud size={22} />
           </div>
           <div>
-            <h2 className="font-bold text-navy-900 text-lg">Zahlungsnachweis übermitteln</h2>
+            <h2 className="font-bold text-navy-900 text-lg">{t('proofTitle')}</h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Bestellung <strong className="font-mono text-navy-900">#{order.orderNumber || order.id}</strong> ({formatPrice(order.total)})
+              {t('proofOrderLine')} <strong className="font-mono text-navy-900">#{order.orderNumber || order.id}</strong> ({formatPrice(order.total, language)})
             </p>
           </div>
         </div>
@@ -81,24 +83,21 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
             <div>
               <h3 className="font-bold text-navy-900 text-base">{successMessage}</h3>
               <p className="text-xs text-neutral-500 mt-1.5 leading-relaxed">
-                Übermittelter Beleg: <strong className="font-mono text-navy-900">{file?.name}</strong>.
-                Unser Team ordnet Ihre Zahlung zu und gibt die Sendung frei.
+                {t('proofSubmittedFile').replace('{file}', file?.name || '')}
               </p>
             </div>
             <button
               onClick={onClose}
               className="btn-primary py-2.5 px-6 text-xs font-bold shadow-xs cursor-pointer inline-flex"
             >
-              Verstanden
+              {t('miscUnderstood')}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-200/80 text-xs text-neutral-600 leading-relaxed">
               <p>
-                Bitte laden Sie Ihren Screenshot oder ein PDF aus dem Online-Banking hoch, aus dem der Betrag von{' '}
-                <strong className="text-navy-900">{formatPrice(order.total)}</strong> und der Verwendungszweck{' '}
-                <strong className="font-mono text-navy-900">#{order.orderNumber || order.id}</strong> hervorgehen.
+                {t('proofUploadHint').replace('{amount}', formatPrice(order.total, language)).replace('{reference}', `#${order.orderNumber || order.id}`)}
               </p>
             </div>
 
@@ -146,7 +145,7 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
                       setFile(null);
                     }}
                     className="text-neutral-400 hover:text-status-error p-1 rounded hover:bg-neutral-100 cursor-pointer"
-                    title="Entfernen"
+                    title={t('miscRemove')}
                   >
                     <X size={15} />
                   </button>
@@ -154,21 +153,21 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
               ) : (
                 <div className="py-3">
                   <UploadCloud size={28} className="mx-auto text-neutral-400 mb-2" />
-                  <p className="text-xs font-semibold text-navy-900">Datei hier ablegen oder klicken zum Auswählen</p>
-                  <p className="text-[11px] text-neutral-400 mt-1">PDF, PNG, JPG (max. 10 MB)</p>
+                  <p className="text-xs font-semibold text-navy-900">{t('dragProofFile')}</p>
+                  <p className="text-[11px] text-neutral-400 mt-1">{t('proofFileTypes')}</p>
                 </div>
               )}
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-navy-900 mb-1">
-                Optionale Anmerkung (z. B. Überweisungsdatum)
+                {t('proofNoteLabel')}
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="z. B. Überwiesen am 14.10. via Commerzbank"
+                placeholder={t('proofNotePlaceholder')}
                 className="input-field text-xs py-2 px-3 w-full"
               />
             </div>
@@ -186,7 +185,7 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
                 onClick={onClose}
                 className="btn-secondary py-2.5 px-4 text-xs font-semibold"
               >
-                Abbrechen
+                {t('miscCancel')}
               </button>
               <button
                 type="submit"
@@ -196,12 +195,12 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={15} className="animate-spin" />
-                    <span>Wird übertragen...</span>
+                    <span>{t('proofSubmitting')}</span>
                   </>
                 ) : (
                   <>
                     <UploadCloud size={15} />
-                    <span>Zahlungsnachweis übermitteln</span>
+                    <span>{t('proofTitle')}</span>
                   </>
                 )}
               </button>

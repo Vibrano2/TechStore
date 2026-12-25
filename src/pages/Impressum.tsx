@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Building2, Mail, MapPin, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
 import { LegalNotice } from '../components/common/LegalNotice';
+import { useShop } from '../context/ShopContext';
 
 export const Impressum: React.FC = () => {
+  const { t } = useShop();
   useSEO({
     title: 'Impressum | Gesetzliche Anbieterkennzeichnung',
     description: 'Gesetzliche Anbieterkennzeichnung der TechnikWelt gemäß § 5 DDG und § 18 Abs. 2 MStV.',
@@ -15,7 +17,7 @@ export const Impressum: React.FC = () => {
     <div className="container-custom py-10 max-w-4xl mx-auto">
       <div className="mb-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-electric-500 transition-colors">
-          <ArrowLeft size={14} /> Zurück zur Startseite
+          <ArrowLeft size={14} /> {t('backToHome')}
         </Link>
       </div>
 
@@ -23,18 +25,18 @@ export const Impressum: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-8">
         <div className="border-b border-neutral-100 pb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md">
-            Gesetzliche Anbieterkennzeichnung (§ 5 DDG)
+            {t('imprintBadge')}
           </span>
-          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Impressum</h1>
+          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">{t('imprintTitle')}</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 2 MStV
+            {t('imprintSubtitle')}
           </p>
         </div>
 
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Building2 size={18} className="text-electric-500" />
-            Dienstanbieter
+            {t('imprintProvider')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <p className="font-semibold text-navy-900 text-base">TechnikWelt</p>
@@ -47,11 +49,11 @@ export const Impressum: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Mail size={18} className="text-electric-500" />
-            Kontakt
+            {t('imprintContact')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-neutral-700">
             <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-              <span className="text-xs text-neutral-400 block font-medium uppercase">E-Mail Kontakt</span>
+              <span className="text-xs text-neutral-400 block font-medium uppercase">{t('imprintEmailContact')}</span>
               <p className="font-semibold text-navy-900 mt-0.5 flex items-center gap-1.5">
                 <Mail size={14} className="text-electric-500" /> info@technikwelt.shop
               </p>
@@ -63,7 +65,7 @@ export const Impressum: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <ShieldCheck size={18} className="text-electric-500" />
-            Handelsregister & Umsatzsteuer-Identifikationsnummer
+            {t('imprintRegister')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-2 bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <p>Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>
@@ -71,7 +73,7 @@ export const Impressum: React.FC = () => {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-navy-900">Verbraucherstreitbeilegung (Art. 14 Abs. 1 ODR-VO)</h2>
+          <h2 className="text-lg font-bold text-navy-900">{t('imprintDispute')}</h2>
           <div className="text-xs text-neutral-600 leading-relaxed space-y-2">
             <p>
               Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit, die Sie unter folgendem Link finden:{' '}

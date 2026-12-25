@@ -3,6 +3,8 @@ import { Star, CheckCircle, ThumbsUp, ShieldCheck, PenLine, AlertCircle, Loader2
 import type { ProductReviewsSummary } from '../../types';
 import { fetchProductReviews, submitProductReview, voteReviewHelpful } from '../../services/reviewsApi';
 import { useAuth } from '../../context/AuthContext';
+import { useShop } from '../../context/ShopContext';
+import { formatDate } from '../../utils/formatPrice';
 
 interface ProductReviewsProps {
   productId: string;
@@ -16,6 +18,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
   t,
 }) => {
   const { user } = useAuth();
+  const { language } = useShop();
 
   const [summary, setSummary] = useState<ProductReviewsSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,19 +78,19 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authorNameInput.trim()) {
-      setSubmitError('Bitte geben Sie Ihren Namen an.');
+      setSubmitError(t('revErrName'));
       return;
     }
     if (!authorEmailInput.trim() || !authorEmailInput.includes('@')) {
-      setSubmitError('Bitte geben Sie eine gültige E-Mail-Adresse an.');
+      setSubmitError(t('revErrEmail'));
       return;
     }
     if (titleInput.trim().length < 2) {
-      setSubmitError('Die Überschrift sollte mindestens 2 Zeichen lang sein.');
+      setSubmitError(t('revErrTitle'));
       return;
     }
     if (commentInput.trim().length < 10) {
-      setSubmitError('Bitte verfassen Sie einen ausführlicheren Erfahrungsbericht (mind. 10 Zeichen).');
+      setSubmitError(t('revErrComment'));
       return;
     }
 
@@ -112,16 +115,16 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
         setCommentInput('');
       }, 1500);
     } else {
-      setSubmitError(res.error || 'Fehler beim Absenden der Bewertung.');
+      setSubmitError(res.error || t('revErrSubmit'));
     }
   };
 
   const ratingDescriptions: Record<number, string> = {
-    5: 'Hervorragend – Absolut empfehlenswert',
-    4: 'Sehr gut – Erwartungen erfüllt',
-    3: 'Gut – Zufriedenstellend mit kleinen Mängeln',
-    2: 'Mäßig – Enttäuschend',
-    1: 'Schlecht – Nicht zu empfehlen',
+    5: t('revRating5'),
+    4: t('revRating4'),
+    3: t('revRating3'),
+    2: t('revRating2'),
+    1: t('revRating1'),
   };
 
   const filteredReviews = summary?.reviews.filter((r) => {
@@ -148,7 +151,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
               ))}
             </div>
             <span className="text-xs font-medium text-neutral-500">
-              {summary && summary.totalReviews > 0 ? <>Basierend auf <strong>{summary.totalReviews}</strong> {t('reviews')}</> : 'Noch keine Bewertungen'}
+              {summary && summary.totalReviews > 0 ? t('revBasedOn').replace('{count}', String(summary.totalReviews)).replace('{label}', t('reviews')) : t('revNoneYet')}
             </span>
           </div>
 
@@ -158,7 +161,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                 key={dist.stars}
                 type="button"
                 data-testid={`star-filter-${dist.stars}`}
-                aria-label={`${dist.stars} Sterne Bewertungen filtern`}
+                aria-label={t('revStarFilterAria').replace('{stars}', String(dist.stars))}
                 onClick={() => setSelectedStarFilter(selectedStarFilter === dist.stars ? null : dist.stars)}
                 className={`w-full flex items-center gap-3 text-xs group cursor-pointer transition-colors p-1 rounded-md ${
                   selectedStarFilter === dist.stars ? 'bg-electric-50/70 font-bold' : 'hover:bg-neutral-50'
@@ -189,7 +192,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
               {t('writeReview')}
             </button>
             <p className="text-[11px] text-neutral-400 mt-2">
-              Teilen Sie Ihre Erfahrung mit anderen Käufern
+              {t('revShareExperience')}
             </p>
           </div>
 
@@ -198,7 +201,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
         <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500 leading-relaxed">
           <ShieldCheck size={16} className="text-electric-500 shrink-0" />
           <span>
-            Bewertungen werden vor Veröffentlichung geprüft. Als <em>„{t('verifiedPurchase')}“</em> gekennzeichnete Bewertungen stammen von Kunden mit nachgewiesenem Kauf dieses Produkts.
+            {t('revModerationNote').replace('{label}', t('verifiedPurchase'))}
           </span>
         </div>
       </div>
@@ -207,13 +210,13 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
         <div className="mb-6 flex items-center justify-between bg-neutral-50 border border-neutral-200 px-4 py-2.5 rounded-xl text-xs">
           <span className="text-neutral-700 flex items-center gap-2">
             <Filter size={14} className="text-electric-500" />
-            Gefiltert nach: <strong>{selectedStarFilter} Sterne</strong> ({filteredReviews.length} {t('reviews')})
+            {t('revFilteredBy').replace('{stars}', String(selectedStarFilter)).replace('{count}', String(filteredReviews.length)).replace('{label}', t('reviews'))}
           </span>
           <button
             onClick={() => setSelectedStarFilter(null)}
             className="text-electric-500 font-semibold hover:underline cursor-pointer"
           >
-            Filter aufheben
+            {t('revClearFilter')}
           </button>
         </div>
       )}
@@ -222,15 +225,15 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
         {loading ? (
           <div className="py-12 text-center text-neutral-400">
             <Loader2 size={32} className="animate-spin mx-auto mb-2 text-electric-500" />
-            <p className="text-xs">Bewertungen werden geladen...</p>
+            <p className="text-xs">{t('revLoading')}</p>
           </div>
         ) : filteredReviews.length === 0 ? (
           <div className="py-12 text-center bg-white rounded-xl border border-neutral-200 p-8">
             <p className="text-sm font-semibold text-navy-900 mb-1">
-              Keine Bewertungen für diese Filterauswahl vorhanden.
+              {t('revNoneForFilter')}
             </p>
             <p className="text-xs text-neutral-500 mb-4">
-              Seien Sie der Erste, der eine Bewertung für dieses Produkt verfasst!
+              {t('revBeFirst')}
             </p>
             <button
               onClick={handleOpenModal}
@@ -245,8 +248,8 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
             const helpfulVote = votedHelpful[review.id];
             const currentHelpful = helpfulVote !== undefined ? helpfulVote : review.helpfulCount;
             const formattedDate = review.createdAt
-              ? new Date(review.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })
-              : 'Vor kurzem';
+              ? formatDate(review.createdAt, language)
+              : t('revRecently');
 
             return (
               <div
@@ -290,7 +293,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                 </p>
 
                 <div className="flex items-center justify-between pt-3 border-t border-neutral-100 text-xs text-neutral-500">
-                  <span className="text-[11px]">War diese Bewertung hilfreich?</span>
+                  <span className="text-[11px]">{t('revHelpfulQuestion')}</span>
                   <button
                     onClick={() => handleHelpfulClick(review.id, review.helpfulCount)}
                     disabled={helpfulVote !== undefined}
@@ -301,7 +304,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                     }`}
                   >
                     <ThumbsUp size={13} className={helpfulVote !== undefined ? 'fill-current' : ''} />
-                    <span>{helpfulVote !== undefined ? 'Danke!' : t('helpful')}</span>
+                    <span>{helpfulVote !== undefined ? t('revThanks') : t('helpful')}</span>
                     <span className="opacity-75">({currentHelpful})</span>
                   </button>
                 </div>
@@ -321,7 +324,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
             <button
               onClick={handleCloseModal}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-400 hover:text-navy-900 hover:bg-neutral-100 transition-colors cursor-pointer"
-              aria-label="Schließen"
+              aria-label={t('authCloseModal')}
             >
               <X size={20} />
             </button>
@@ -330,20 +333,20 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
               {t('writeReview')}
             </h3>
             <p className="text-xs text-neutral-500 mb-6 truncate">
-              für <strong>{productName}</strong>
+              {t('revForProduct').replace('{product}', productName)}
             </p>
 
             {submitSuccess ? (
               <div className="py-8 text-center text-status-success">
                 <CheckCircle size={48} className="mx-auto mb-3" />
-                <h4 className="text-lg font-bold text-navy-900 mb-1">Vielen Dank für Ihre Bewertung!</h4>
-                <p className="text-xs text-neutral-600">Ihre Bewertung wurde erfolgreich übermittelt und veröffentlicht.</p>
+                <h4 className="text-lg font-bold text-navy-900 mb-1">{t('revSuccessTitle')}</h4>
+                <p className="text-xs text-neutral-600">{t('revSuccessBody')}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmitReview} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-navy-900 mb-1">
-                    Ihre Gesamtbewertung *
+                    {t('revOverallRating')} *
                   </label>
                   <div className="flex items-center gap-2">
                     <div className="flex items-center gap-1 text-amber-400">
@@ -374,7 +377,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
 
                 <div>
                   <label htmlFor="review-title" className="block text-xs font-bold text-navy-900 mb-1">
-                    Überschrift der Bewertung *
+                    {t('revHeadlineLabel')} *
                   </label>
                   <input
                     id="review-title"
@@ -382,14 +385,14 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                     required
                     value={titleInput}
                     onChange={(e) => setTitleInput(e.target.value)}
-                    placeholder="z. B. Sehr leise und super schnell!"
+                    placeholder={t('revHeadlinePlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="review-comment" className="block text-xs font-bold text-navy-900 mb-1">
-                    Ihr Erfahrungsbericht * (mind. 10 Zeichen)
+                    {t('revCommentLabel')}
                   </label>
                   <textarea
                     id="review-comment"
@@ -397,18 +400,18 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                     required
                     value={commentInput}
                     onChange={(e) => setCommentInput(e.target.value)}
-                    placeholder="Was hat Ihnen besonders gefallen? Wie bewerten Sie Qualität, Leistung und Bedienung?"
+                    placeholder={t('revCommentPlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 leading-relaxed"
                   />
                   <span className="text-[11px] text-neutral-400 block text-right mt-0.5">
-                    {commentInput.length} Zeichen
+                    {t('revCharCount').replace('{count}', String(commentInput.length))}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="review-author" className="block text-xs font-bold text-navy-900 mb-1">
-                      Ihr Name / Pseudonym *
+                      {t('revAuthorLabel')} *
                     </label>
                     <input
                       id="review-author"
@@ -416,13 +419,13 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                       required
                       value={authorNameInput}
                       onChange={(e) => setAuthorNameInput(e.target.value)}
-                      placeholder="z. B. Max M."
+                      placeholder={t('revAuthorPlaceholder')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
                   <div>
                     <label htmlFor="review-email" className="block text-xs font-bold text-navy-900 mb-1">
-                      E-Mail-Adresse * <span className="text-neutral-400 font-normal">(wird nicht veröffentlicht)</span>
+                      {t('revEmailLabel')} * <span className="text-neutral-400 font-normal">{t('revEmailNotPublished')}</span>
                     </label>
                     <input
                       id="review-email"
@@ -430,7 +433,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                       required
                       value={authorEmailInput}
                       onChange={(e) => setAuthorEmailInput(e.target.value)}
-                      placeholder="name@beispiel.de"
+                      placeholder={t('authEmailPlaceholder')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
@@ -439,7 +442,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                 <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-[11px] text-neutral-600 flex items-start gap-2">
                   <ShieldCheck size={16} className="text-electric-500 shrink-0 mt-0.5" />
                   <span>
-                    Nur Bewertungen von angemeldeten Kunden mit nachgewiesenem Kauf werden als <strong>„{t('verifiedPurchase')}“</strong> ausgewiesen.
+                    {t('revVerifiedNote').replace('{label}', t('verifiedPurchase'))}
                   </span>
                 </div>
 
@@ -458,10 +461,10 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 size={16} className="animate-spin" /> Wird gespeichert...
+                        <Loader2 size={16} className="animate-spin" /> {t('revSaving')}
                       </>
                     ) : (
-                      'Bewertung absenden'
+                      t('revSubmit')
                     )}
                   </button>
                   <button
@@ -469,7 +472,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                     onClick={handleCloseModal}
                     className="btn-secondary py-3 px-4 text-sm font-semibold cursor-pointer"
                   >
-                    Abbrechen
+                    {t('miscCancel')}
                   </button>
                 </div>
               </form>

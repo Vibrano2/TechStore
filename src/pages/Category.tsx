@@ -31,6 +31,31 @@ const categorySlugMap: Record<string, string> = {
   'pro-equipment': 'Profi-Equipment & 3D-Druck',
 };
 
+// Slug -> existing translation key, so category display names translate.
+const categorySlugLabelKey: Record<string, string> = {
+  'smartphones': 'smartphones',
+  'computer': 'computers',
+  'computer-laptops': 'computers',
+  'computer-&-laptops': 'computers',
+  'tv-video': 'tvVideo',
+  'tv-projektoren': 'tvVideo',
+  'tv-&-projektoren': 'tvVideo',
+  'audio': 'audio',
+  'e-mobility': 'eMobility',
+  'e-mobilitaet': 'eMobility',
+  'e-mobilität': 'eMobility',
+  'smart-home': 'smartHome',
+  'haushalt': 'household',
+  'zubehor': 'accessories',
+  'zubehoer': 'accessories',
+  'zubehör': 'accessories',
+  'gaming': 'gaming',
+  'beauty': 'beauty',
+  'wellness': 'wellness',
+  'recovery': 'recovery',
+  'pro-equipment': 'proEquipment',
+};
+
 const ITEMS_PER_PAGE = 16;
 
 export const Category = () => {
@@ -237,21 +262,13 @@ export const Category = () => {
       ? t('topDeals')
       : slug === 'all'
         ? t('allProductsTitle')
-        : cleanSlug === 'gaming'
-          ? t('gaming')
-          : cleanSlug === 'beauty'
-            ? t('beauty')
-            : cleanSlug === 'wellness'
-              ? t('wellness')
-              : cleanSlug === 'recovery'
-                ? t('recovery')
-                : cleanSlug === 'pro-equipment'
-                  ? t('proEquipment')
-                  : (matchedCategory || slug || t('categories'));
+        : cleanSlug && categorySlugLabelKey[cleanSlug]
+          ? t(categorySlugLabelKey[cleanSlug])
+          : (slug || t('categories'));
 
   useSEO({
     title: `${displayTitle} | TechnikWelt`,
-    description: `Entdecken Sie ${displayTitle} bei TechnikWelt.`,
+    description: t('categorySeoDescription').replace('{category}', displayTitle),
     canonical: isAngebote ? '/angebote' : `/category/${slug || 'all'}`,
     schema: {
       '@context': 'https://schema.org',
@@ -260,7 +277,7 @@ export const Category = () => {
         {
           '@type': 'ListItem',
           position: 1,
-          name: 'Start',
+          name: t('navHome'),
           item: 'https://technikwelt.shop/'
         },
         {
@@ -310,22 +327,22 @@ export const Category = () => {
     <div className="container-custom py-5 sm:py-6">
       {catalogueStatus === 'loading' && (
         <p className="text-sm text-neutral-600 font-medium mb-4" role="status">
-          Produkte werden geladen…
+          {t('catalogueLoading')}
         </p>
       )}
       {catalogueStatus === 'error' && (
         <p className="text-sm text-status-error font-medium mb-4">
-          Der Produktkatalog ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
+          {t('catalogueError')}
         </p>
       )}
       {catalogueStatus === 'ready' && catalogueProducts.length === 0 && (
         <p className="text-sm text-neutral-600 font-medium mb-4">
-          Derzeit sind keine Produkte verfügbar. Unser Sortiment wird gerade vorbereitet.
+          {t('catalogueEmpty')}
         </p>
       )}
       <div className="text-xs text-neutral-500 mb-3 sm:mb-4 flex items-center justify-between">
         <div className="flex items-center gap-1.5 truncate">
-          <Link to="/" className="hover:text-electric-500 font-medium transition-colors">Start</Link>
+          <Link to="/" className="hover:text-electric-500 font-medium transition-colors">{t('navHome')}</Link>
           <span className="text-neutral-300">/</span>
           <span className="text-navy-900 capitalize font-semibold truncate">{displayTitle}</span>
         </div>
@@ -364,7 +381,7 @@ export const Category = () => {
                 <div className="relative mb-2">
                   <input
                     type="text"
-                    placeholder="Marke suchen..."
+                    placeholder={t('searchBrandPlaceholder')}
                     value={brandSearch}
                     onChange={e => setBrandSearch(e.target.value)}
                     className="w-full text-[11px] bg-neutral-50 border border-neutral-200 rounded-md py-1 pl-2 pr-6 outline-none focus:border-electric-500"
@@ -372,6 +389,7 @@ export const Category = () => {
                   {brandSearch && (
                     <button
                       type="button"
+                      aria-label={t('clearBrandSearch')}
                       onClick={() => setBrandSearch('')}
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                     >
@@ -406,7 +424,7 @@ export const Category = () => {
                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]">€</span>
                   <input
                     type="number"
-                    placeholder="Min"
+                    placeholder={t('minPricePlaceholder')}
                     value={minPrice}
                     onChange={e => handlePriceChange(e.target.value, maxPrice)}
                     className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60"
@@ -417,7 +435,7 @@ export const Category = () => {
                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]">€</span>
                   <input
                     type="number"
-                    placeholder="Max"
+                    placeholder={t('maxPricePlaceholder')}
                     value={maxPrice}
                     onChange={e => handlePriceChange(minPrice, e.target.value)}
                     className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60"
@@ -437,11 +455,11 @@ export const Category = () => {
                   onChange={() => setInStockOnly(!inStockOnly)}
                   className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                 />
-                <span className="font-medium">Nur sofort lieferbar</span>
+                <span className="font-medium">{t('inStockOnlyLabel')}</span>
               </label>
 
               <div className="pt-1">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">Bewertung</span>
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">{t('ratingLabel')}</span>
                 <button
                   type="button"
                   onClick={() => setMinRating(minRating === 4 ? 0 : 4)}
@@ -450,7 +468,7 @@ export const Category = () => {
                   }`}
                 >
                   <span className="flex items-center gap-1 text-amber-500">
-                    {'★'.repeat(4)}<span className="text-neutral-300">★</span> <span className="text-neutral-600 text-[11px]">& mehr</span>
+                    {'★'.repeat(4)}<span className="text-neutral-300">★</span> <span className="text-neutral-600 text-[11px]">{t('ratingAndMore')}</span>
                   </span>
                   {minRating === 4 && <Check size={12} className="text-electric-500" />}
                 </button>
@@ -484,8 +502,8 @@ export const Category = () => {
               <h1 className="text-lg sm:text-xl font-extrabold text-navy-900 tracking-tight capitalize">{displayTitle}</h1>
               <span className="text-xs text-neutral-500 mt-0.5 block">
                 {catalogueStatus === 'loading'
-                  ? 'Produkte werden geladen…'
-                  : `${filteredProducts.length} ${t('productsFound')}`} {filteredProducts.length > ITEMS_PER_PAGE && `(Seite ${currentPage} von ${totalPages})`}
+                  ? t('catalogueLoading')
+                  : `${filteredProducts.length} ${t('productsFound')}`} {filteredProducts.length > ITEMS_PER_PAGE && t('pageOfPages').replace('{page}', String(currentPage)).replace('{total}', String(totalPages))}
               </span>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -505,7 +523,7 @@ export const Category = () => {
 
           {catalogueStatus === 'loading' && filteredProducts.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200 shadow-2xs p-8" role="status">
-              <p className="text-navy-900 font-bold mb-2 text-base">Produkte werden geladen…</p>
+              <p className="text-navy-900 font-bold mb-2 text-base">{t('catalogueLoading')}</p>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200 shadow-2xs p-8">
@@ -600,7 +618,7 @@ export const Category = () => {
                             <span className="text-sm sm:text-base font-extrabold text-navy-900 tracking-tight block">
                               {formatPrice(product.price)}
                             </span>
-                            <span className="text-[10px] text-neutral-400 block leading-tight">inkl. MwSt.</span>
+                            <span className="text-[10px] text-neutral-400 block leading-tight">{t('vatIncludedShort')}</span>
                           </div>
                           <button
                             type="button"
@@ -618,9 +636,9 @@ export const Category = () => {
                             aria-pressed={compareIds.includes(product.id)}
                             className={`ml-1.5 px-2 py-2 rounded-lg border text-[10px] font-bold cursor-pointer ${compareIds.includes(product.id) ? 'bg-navy-900 text-white border-navy-900' : 'border-neutral-300 text-neutral-600 hover:border-electric-500'}`}
                             onClick={(e) => { e.preventDefault(); toggleCompare(product.id); }}
-                            title="Zum Vergleich hinzufügen (max. 4)"
+                            title={t('compareAddTitle')}
                           >
-                            Vergleich
+                            {t('compareButton')}
                           </button>
                         </div>
                       </div>
@@ -639,7 +657,7 @@ export const Category = () => {
                       updateUrlParams(selectedBrands, minPrice, maxPrice, sortOrder, next);
                     }}
                     className="p-1.5 border border-neutral-200 rounded-lg bg-white text-navy-900 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
-                    aria-label="Vorherige Seite"
+                    aria-label={t('previousPage')}
                   >
                     <ChevronLeft size={16} />
                   </button>
@@ -667,7 +685,7 @@ export const Category = () => {
                       updateUrlParams(selectedBrands, minPrice, maxPrice, sortOrder, next);
                     }}
                     className="p-1.5 border border-neutral-200 rounded-lg bg-white text-navy-900 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
-                    aria-label="Nächste Seite"
+                    aria-label={t('nextPage')}
                   >
                     <ChevronRight size={16} />
                   </button>
@@ -685,7 +703,7 @@ export const Category = () => {
             <div>
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-neutral-100">
                 <h3 className="font-bold text-navy-900 text-base">{t('filters')}</h3>
-                <button onClick={() => setIsMobileFilterOpen(false)} className="p-1 text-neutral-400 hover:text-navy-900 cursor-pointer">
+                <button onClick={() => setIsMobileFilterOpen(false)} aria-label={t('closeFilters')} className="p-1 text-neutral-400 hover:text-navy-900 cursor-pointer">
                   <X size={18} />
                 </button>
               </div>
@@ -715,7 +733,7 @@ export const Category = () => {
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
-                      placeholder="Min €"
+                      placeholder={t('minPriceEuroPlaceholder')}
                       value={minPrice}
                       onChange={e => handlePriceChange(e.target.value, maxPrice)}
                       className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50"
@@ -723,7 +741,7 @@ export const Category = () => {
                     <span>-</span>
                     <input
                       type="number"
-                      placeholder="Max €"
+                      placeholder={t('maxPriceEuroPlaceholder')}
                       value={maxPrice}
                       onChange={e => handlePriceChange(minPrice, e.target.value)}
                       className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50"
@@ -740,7 +758,7 @@ export const Category = () => {
                     onChange={() => setInStockOnly(!inStockOnly)}
                     className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                   />
-                  <span className="font-medium">Nur sofort lieferbar</span>
+                  <span className="font-medium">{t('inStockOnlyLabel')}</span>
                 </label>
               </div>
             </div>
@@ -750,7 +768,7 @@ export const Category = () => {
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="btn-primary w-full text-xs py-2.5 cursor-pointer"
               >
-                Ergebnisse ({filteredProducts.length})
+                {t('resultsCount').replace('{count}', String(filteredProducts.length))}
               </button>
               {hasActiveFilters && (
                 <button

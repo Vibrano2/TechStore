@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, Wrench, RefreshCw } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
 import { LegalNotice } from '../components/common/LegalNotice';
+import { useShop } from '../context/ShopContext';
 
 export const Warranty: React.FC = () => {
+  const { t } = useShop();
   useSEO({
     title: 'Garantie & Gesetzliche Gewährleistung (§ 439 BGB)',
     description: '24 Monate gesetzliche Gewährleistung auf alle Produkte bei TechnikWelt .',
@@ -15,7 +17,7 @@ export const Warranty: React.FC = () => {
     <div className="container-custom py-10 max-w-4xl mx-auto">
       <div className="mb-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-electric-500 transition-colors">
-          <ArrowLeft size={14} /> Zurück zur Startseite
+          <ArrowLeft size={14} /> {t('backToHome')}
         </Link>
       </div>
       <LegalNotice />
@@ -23,11 +25,11 @@ export const Warranty: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-8">
         <div className="border-b border-neutral-100 pb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md">
-            Verbraucherschutz & Qualität
+            {t('warrantyBadge')}
           </span>
-          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Garantie & Gewährleistung</h1>
+          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">{t('warrantyTitle')}</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            24 Monate gesetzliche Gewährleistung nach § 439 BGB auf all unsere Neuwaren
+            {t('warrantySubtitle')}
           </p>
         </div>
 
@@ -35,23 +37,23 @@ export const Warranty: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <ShieldCheck size={22} className="text-electric-500 mb-2" />
-            <h2 className="font-bold text-sm text-navy-900">24 Monate Schutz</h2>
+            <h2 className="font-bold text-sm text-navy-900">{t('warrantyCard1')}</h2>
             <p className="text-xs text-neutral-500 mt-1">Voller gesetzlicher Mängelschutz für alle Verbraucher in Deutschland.</p>
           </div>
           <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <Wrench size={22} className="text-electric-500 mb-2" />
-            <h2 className="font-bold text-sm text-navy-900">Kostenfreie Reparatur</h2>
+            <h2 className="font-bold text-sm text-navy-900">{t('warrantyCard2')}</h2>
             <p className="text-xs text-neutral-500 mt-1">Fachgerechte Reparatur durch autorisierte Servicepartner des Herstellers.</p>
           </div>
           <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <RefreshCw size={22} className="text-electric-500 mb-2" />
-            <h2 className="font-bold text-sm text-navy-900">Ersatzlieferung</h2>
+            <h2 className="font-bold text-sm text-navy-900">{t('warrantyCard3')}</h2>
             <p className="text-xs text-neutral-500 mt-1">Sollte eine Reparatur fehlschlagen, erhalten Sie ein Neugerät oder Kaufpreiserstattung.</p>
           </div>
         </div>
 
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed">
-          <h2 className="text-lg font-bold text-navy-900">Gesetzliche Gewährleistung nach § 439 BGB</h2>
+          <h2 className="text-lg font-bold text-navy-900">{t('warrantyStatutory')}</h2>
           <p>
             Als Fachhändler in Deutschland gewährleisten wir, dass alle gelieferten Waren zum Zeitpunkt der Übergabe frei von Sach- und Rechtsmängeln sind.
           </p>
@@ -61,14 +63,14 @@ export const Warranty: React.FC = () => {
         </section>
 
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed">
-          <h2 className="text-lg font-bold text-navy-900">Herstellergarantie</h2>
+          <h2 className="text-lg font-bold text-navy-900">{t('warrantyManufacturer')}</h2>
           <p>
             Ob für ein Produkt zusätzlich eine Herstellergarantie besteht, entnehmen Sie den Angaben beim jeweiligen Produkt. Ihre gesetzlichen Gewährleistungsrechte bleiben unberührt.
           </p>
         </section>
 
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-5 rounded-xl border border-neutral-200">
-          <h2 className="text-base font-bold text-navy-900">So melden Sie einen Garantiefall</h2>
+          <h2 className="text-base font-bold text-navy-900">{t('warrantyReport')}</h2>
           <ol className="list-decimal pl-5 space-y-1.5 text-xs text-neutral-600">
             <li>Öffnen Sie Ihr <strong>Kundenkonto</strong> und wählen Sie die betroffene Bestellung aus.</li>
             <li>Klicken Sie auf <strong>„Garantie / Reparatur anfordern“</strong> oder schreiben Sie an service@technikwelt.shop.</li>

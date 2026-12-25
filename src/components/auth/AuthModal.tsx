@@ -147,11 +147,11 @@ export const AuthModal: React.FC = () => {
       return;
     }
     if (channel === 'sms' && smsConfigured === false) {
-      setErrorMessage('SMS-Anmeldung ist derzeit nicht verfügbar. Bitte nutzen Sie den E-Mail-Code.');
+      setErrorMessage(t('authSmsUnavailable'));
       return;
     }
     if (channel === 'sms' && phone.trim().length < 7) {
-      setErrorMessage('Bitte eine gültige Telefonnummer angeben.');
+      setErrorMessage(t('authPhoneInvalid'));
       return;
     }
     setIsSubmitting(true);
@@ -315,7 +315,7 @@ export const AuthModal: React.FC = () => {
           <p className="text-neutral-300 text-xs mt-1 max-w-xs mx-auto">
             {step === 'email'
               ? t('authSubtitleEmail')
-              : `${t('authSubtitleOtp')} (${email})`}
+              : `${t('authSubtitleOtp')} (${channel === 'sms' ? phone : email})`}
           </p>
 
           {step === 'email' && (
@@ -362,23 +362,23 @@ export const AuthModal: React.FC = () => {
           )}
 
           {step === 'email' && (
-            <div className="flex gap-2 mb-4" role="tablist" aria-label="Anmeldeart">
+            <div className="flex gap-2 mb-4" role="tablist" aria-label={t('authMethodLabel')}>
               <button type="button" onClick={() => setChannel('email')}
                 className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'email' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'}`}>
-                E-Mail-Code
+                {t('authEmailCode')}
               </button>
               <button type="button" disabled={smsConfigured === false}
                 onClick={() => setChannel('sms')}
                 aria-disabled={smsConfigured === false}
-                title={smsConfigured === false ? 'SMS-Anmeldung ist derzeit nicht verfügbar' : undefined}
+                title={smsConfigured === false ? t('authSmsUnavailableShort') : undefined}
                 className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'sms' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'} ${smsConfigured === false ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                SMS-Code{smsConfigured === false ? ' (bald verfügbar)' : ''}
+                {t('authSmsCode')}{smsConfigured === false ? t('authComingSoonSuffix') : ''}
               </button>
             </div>
           )}
           {step === 'email' && channel === 'sms' && smsConfigured === false && (
             <p className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
-              SMS-Anmeldung ist derzeit nicht verfügbar. Bitte nutzen Sie den E-Mail-Code.
+              {t('authSmsUnavailable')}
             </p>
           )}
           {step === 'email' ? (
@@ -386,7 +386,7 @@ export const AuthModal: React.FC = () => {
               {channel === 'sms' ? (
               <div>
                 <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
-                  Telefonnummer <span className="text-status-error">*</span>
+                  {t('authPhoneLabel')} <span className="text-status-error">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
@@ -411,7 +411,7 @@ export const AuthModal: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@beispiel.de"
+                    placeholder={t('authEmailPlaceholder')}
                     className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#E3E8EF] focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 outline-none text-sm font-medium transition-all"
                     autoFocus
                   />
@@ -429,7 +429,7 @@ export const AuthModal: React.FC = () => {
                       type="text"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Max"
+                      placeholder={t('authFirstNamePlaceholder')}
                       className="w-full px-3 py-2 rounded-lg border border-[#E3E8EF] focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 outline-none text-sm font-medium"
                     />
                   </div>
@@ -441,7 +441,7 @@ export const AuthModal: React.FC = () => {
                       type="text"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      placeholder="Mustermann"
+                      placeholder={t('authLastNamePlaceholder')}
                       className="w-full px-3 py-2 rounded-lg border border-[#E3E8EF] focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 outline-none text-sm font-medium"
                     />
                   </div>

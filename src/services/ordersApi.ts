@@ -1,4 +1,5 @@
 import type { SavedOrder } from '../pages/Checkout';
+import { formatDate } from '../utils/formatPrice';
 import { getStoredUser } from './authApi';
 import { API_BASE, guestHeaders, storeGuestToken, apiFetch} from './apiConfig';
 
@@ -40,7 +41,7 @@ function normalizeBackendOrder(data: any): SavedOrder {
   return {
     id: data.id || data.orderNumber,
     orderNumber: data.orderNumber || data.id,
-    date: data.date || (data.created_at ? new Date(data.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : ''),
+    date: data.date || (data.created_at ? formatDate(data.created_at) : ''),
     items: Array.isArray(data.items)
       ? data.items.map((it: any) => ({
           id: String(it.product || it.id),

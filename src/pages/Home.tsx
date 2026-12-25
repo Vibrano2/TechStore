@@ -11,8 +11,8 @@ export const Home = () => {
   const { products, status: catalogueStatus } = useProducts();
 
   useSEO({
-    title: 'TechnikWelt | Ihr Elektronik- & E-Mobilitäts-Fachhändler',
-    description: 'Entdecken Sie bei TechnikWelt Smartphones, Laptops, TV-Geräte, Audio, Smart Home und E-Mobilität.',
+    title: t('homeSeoTitle'),
+    description: t('homeSeoDescription'),
     canonical: '/'
   });
 
@@ -75,15 +75,13 @@ export const Home = () => {
     <div className="flex-1 bg-white">
       {catalogueStatus === 'loading' && products.length === 0 && (
         <div className="container-custom py-10 text-center" role="status">
-          <p className="text-neutral-600 font-medium">Produkte werden geladen…</p>
+          <p className="text-neutral-600 font-medium">{t('catalogueLoading')}</p>
         </div>
       )}
       {catalogueStatus !== 'loading' && products.length === 0 && (
         <div className="container-custom py-10 text-center">
           <p className="text-neutral-600 font-medium">
-            {catalogueStatus === 'error'
-              ? 'Der Produktkatalog ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.'
-              : 'Derzeit sind keine Produkte verfügbar. Unser Sortiment wird gerade vorbereitet.'}
+            {catalogueStatus === 'error' ? t('catalogueError') : t('catalogueEmpty')}
           </p>
         </div>
       )}
@@ -97,7 +95,7 @@ export const Home = () => {
                 <span className="h-full w-1/3 bg-[#DC2626]"></span>
                 <span className="h-full w-1/3 bg-[#F59E0B]"></span>
               </span>
-              <span>Technik-Fachhandel für Deutschland</span>
+              <span>{t('heroBadge')}</span>
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-[56px] font-bold text-navy-900 leading-[1.15] mb-6 tracking-tight">
@@ -120,19 +118,19 @@ export const Home = () => {
             <div className="mt-8 pt-6 border-t border-neutral-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-neutral-600 font-medium">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-status-success flex-shrink-0" />
-                <span>24 Mon. Gewährleistung</span>
+                <span>{t('trustWarranty24')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Truck size={16} className="text-status-success flex-shrink-0" />
-                <span>Gratis-Versand ab 50 €</span>
+                <span>{t('trustFreeShipping50')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Zap size={16} className="text-status-success flex-shrink-0" />
-                <span>3-15 Tage Lieferzeit</span>
+                <span>{t('trustDeliveryTime')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <RefreshCw size={16} className="text-status-success flex-shrink-0" />
-                <span>14 Tage Widerrufsrecht</span>
+                <span>{t('returnPolicy')}</span>
               </div>
             </div>
           </div>
@@ -142,7 +140,7 @@ export const Home = () => {
                <img
                  src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href}
                  className="absolute left-0 bottom-10 w-[35%] object-contain z-30 drop-shadow-2xl"
-                 alt="Apple iPhone 17 Pro Smartphone"
+                 alt={t('heroIphoneAlt')}
                  width="175"
                  height="175"
                  loading="eager"
@@ -151,7 +149,7 @@ export const Home = () => {
                <img
                  src={new URL('../assets/icons/products/sony-bravia-4k-tv.webp', import.meta.url).href}
                  className="absolute right-0 top-[20%] w-[75%] object-contain z-10 drop-shadow-xl"
-                 alt="Sony Bravia 4K Fernseher"
+                 alt={t('heroTvAlt')}
                  width="375"
                  height="250"
                  loading="eager"
@@ -161,7 +159,7 @@ export const Home = () => {
                <img
                  src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href}
                  className="absolute right-4 bottom-4 w-[45%] object-contain z-20 drop-shadow-2xl"
-                 alt="NAVEE XT5 Ultra E-Scooter"
+                 alt={t('heroScooterAlt')}
                  width="225"
                  height="180"
                  loading="eager"
@@ -170,7 +168,7 @@ export const Home = () => {
                <img
                  src={new URL('../assets/icons/products/sony-wh-1000xm-headphones.webp', import.meta.url).href}
                  className="absolute left-[20%] top-[10%] w-[30%] object-contain z-20 drop-shadow-2xl"
-                 alt="Sony WH-1000XM Premium Kopfhörer"
+                 alt={t('heroHeadphonesAlt')}
                  width="150"
                  height="150"
                  loading="eager"
@@ -183,7 +181,7 @@ export const Home = () => {
                  className="absolute bottom-2 left-6 z-40 bg-white/95 backdrop-blur-md border border-[#E3E8EF] px-3.5 py-2 rounded-xl shadow-lg hover:border-electric-500 transition-all flex items-center gap-2.5 text-xs text-navy-900 font-semibold group"
                >
                  <span className="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
-                 <span>Highlight: BRAVIA XR OLED • 3.299 €</span>
+                 <span>{t('highlightPill').replace('{product}', 'BRAVIA XR OLED').replace('{price}', '3.299 €')}</span>
                  <ArrowRight size={13} className="text-electric-500 group-hover:translate-x-0.5 transition-transform" />
                </Link>
              </div>
@@ -233,29 +231,35 @@ export const Home = () => {
                   <span className="h-full w-1/3 bg-[#DC2626]"></span>
                   <span className="h-full w-1/3 bg-[#F59E0B]"></span>
                 </span>
-                <span>Geprüfte Qualität & Redaktionsempfehlungen</span>
+                <span>{t('highlightsBadge')}</span>
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-navy-900">
-                Top-Bestseller & Technik-Highlights
+                {t('highlightsTitle')}
               </h2>
               <p className="text-sm text-neutral-500 mt-1">
-                Produkte mit gesetzlicher Gewährleistung.
+                {t('highlightsSubtitle')}
               </p>
             </div>
 
             {/* Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              {['Alle', 'Smartphones & Laptops', 'E-Mobilität & Outdoor', 'TV & Audio', 'Smart Home & Haushalt'].map((tab) => (
+              {[
+                { id: 'Alle', label: t('allFilter') },
+                { id: 'Smartphones & Laptops', label: t('highlightTabSmartphonesLaptops') },
+                { id: 'E-Mobilität & Outdoor', label: t('highlightTabEMobilityOutdoor') },
+                { id: 'TV & Audio', label: t('highlightTabTvAudio') },
+                { id: 'Smart Home & Haushalt', label: t('highlightTabSmartHomeHousehold') },
+              ].map((tab) => (
                 <button
-                  key={tab}
-                  onClick={() => setHighlightCategory(tab)}
+                  key={tab.id}
+                  onClick={() => setHighlightCategory(tab.id)}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    highlightCategory === tab
+                    highlightCategory === tab.id
                       ? 'bg-navy-900 text-white shadow-xs'
                       : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
                   }`}
                 >
-                  {tab}
+                  {tab.label}
                 </button>
               ))}
             </div>
@@ -275,7 +279,7 @@ export const Home = () => {
                     </span>
                   ) : (
                     <span className="bg-navy-900 text-white text-[11px] font-bold px-2.5 py-0.5 rounded shadow-xs">
-                      Bestseller
+                      {t('bestsellerBadge')}
                     </span>
                   )}
                   {product.category === 'E-Mobilität' && (
@@ -343,7 +347,7 @@ export const Home = () => {
                     </div>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
                       <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span>
-                      {product.stock > 0 ? 'Auf Lager' : 'Derzeit nicht auf Lager'}
+                      {product.stock > 0 ? t('inStock') : t('outOfStock')}
                     </span>
                   </div>
                 </Link>
@@ -373,7 +377,7 @@ export const Home = () => {
           <div className="flex justify-between items-center mb-8">
             <div>
               <h2 className="text-2xl font-bold text-navy-900">{t('topDeals')}</h2>
-              <p className="text-xs text-neutral-500 mt-1">Stark reduzierte Aktionspreise aus unserem gesamten Sortiment.</p>
+              <p className="text-xs text-neutral-500 mt-1">{t('topDealsSubtitle')}</p>
             </div>
             <Link to="/angebote" className="text-electric-500 font-medium hover:underline flex items-center gap-1 text-sm">{t('viewAll')} <ArrowRight size={16}/></Link>
           </div>
@@ -456,7 +460,7 @@ export const Home = () => {
                        )}
                     </div>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : 'Derzeit nicht auf Lager'}
+                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : t('outOfStock')}
                     </span>
                   </div>
                 </Link>
@@ -483,11 +487,11 @@ export const Home = () => {
         <div className="container-custom">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-navy-900">Neu eingetroffen & Trends</h2>
-              <p className="text-xs text-neutral-500 mt-1">Die neuesten Highlights aus E-Mobilität, Gaming, Smart Home & Profi-Technik.</p>
+              <h2 className="text-2xl font-bold text-navy-900">{t('newArrivalsTitle')}</h2>
+              <p className="text-xs text-neutral-500 mt-1">{t('newArrivalsSubtitle')}</p>
             </div>
             <Link to="/category/all?sort=Neueste" className="text-electric-500 font-medium hover:underline flex items-center gap-1 text-sm">
-              Alle Neuheiten <ArrowRight size={16} />
+              {t('allNewArrivals')} <ArrowRight size={16} />
             </Link>
           </div>
 
@@ -536,7 +540,7 @@ export const Home = () => {
                   <div className="mt-auto flex flex-col items-start gap-1">
                     <span className="text-xl font-bold text-navy-900">{formatPrice(product.price)}</span>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : 'Derzeit nicht auf Lager'}
+                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : t('outOfStock')}
                     </span>
                   </div>
                 </Link>
@@ -562,16 +566,16 @@ export const Home = () => {
         <div className="container-custom grid md:grid-cols-3 gap-6">
            <Link to="/category/e-mobility" className="bg-[#F6F8FB] rounded-[24px] p-8 relative overflow-hidden flex flex-col md:flex-row items-center min-h-[220px] group cursor-pointer border border-[#E3E8EF] hover:border-[#B8CEF5] transition-colors">
               <div className="relative z-20 w-full md:w-1/2 flex flex-col items-start">
-                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">Straßenzulassung ABE</span>
-                <h3 className="text-navy-900 text-2xl font-bold mb-1">E-Mobilität</h3>
-                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">Freiheit auf zwei Rädern mit bis zu 65 km Reichweite.</p>
-                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Jetzt entdecken</span>
+                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">{t('promoEMobilityBadge')}</span>
+                <h3 className="text-navy-900 text-2xl font-bold mb-1">{t('eMobility')}</h3>
+                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">{t('promoEMobilityText')}</p>
+                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">{t('exploreNow')}</span>
               </div>
               <div className="absolute right-[-10%] md:right-[-5%] top-1/2 -translate-y-1/2 w-[60%] h-full flex items-center justify-center p-4">
                 <img
                   src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href}
                   className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                  alt="NAVEE XT5 Ultra E-Scooter mit ABE"
+                  alt={t('promoScooterAlt')}
                   loading="lazy"
                   width="220"
                   height="180"
@@ -581,16 +585,16 @@ export const Home = () => {
 
            <Link to="/category/tv-video" className="bg-[#F6F8FB] rounded-[24px] p-8 relative overflow-hidden flex flex-col md:flex-row items-center min-h-[220px] group cursor-pointer border border-[#E3E8EF] hover:border-[#B8CEF5] transition-colors">
               <div className="relative z-20 w-full md:w-1/2 flex flex-col items-start">
-                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">Cinema 4K HDR</span>
-                <h3 className="text-navy-900 text-2xl font-bold mb-1">TV & Heimkino</h3>
-                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">OLED Bildqualität & echtes Kinoerlebnis zu Hause.</p>
-                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Zur Auswahl</span>
+                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">{t('promoTvBadge')}</span>
+                <h3 className="text-navy-900 text-2xl font-bold mb-1">{t('promoTvTitle')}</h3>
+                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">{t('promoTvText')}</p>
+                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">{t('promoTvCta')}</span>
               </div>
               <div className="absolute right-[-10%] md:right-[-10%] top-1/2 -translate-y-1/2 w-[65%] h-full flex items-center justify-center p-4">
                 <img
                   src={new URL('../assets/icons/products/lg-oled-55-tv.webp', import.meta.url).href}
                   className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                  alt="LG OLED 55 Zoll 4K Smart TV"
+                  alt={t('promoTvAlt')}
                   loading="lazy"
                   width="240"
                   height="180"
@@ -600,16 +604,16 @@ export const Home = () => {
 
            <Link to="/category/smartphones" className="bg-[#F6F8FB] rounded-[24px] p-8 relative overflow-hidden flex flex-col md:flex-row items-center min-h-[220px] group cursor-pointer border border-[#E3E8EF] hover:border-[#B8CEF5] transition-colors">
               <div className="relative z-20 w-full md:w-1/2 flex flex-col items-start">
-                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">Flaggschiff-Technik</span>
-                <h3 className="text-navy-900 text-2xl font-bold mb-1">Smartphones</h3>
-                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">Apple, Samsung & Google mit Titanium-Design & 5G.</p>
-                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Jetzt entdecken</span>
+                <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">{t('promoSmartphonesBadge')}</span>
+                <h3 className="text-navy-900 text-2xl font-bold mb-1">{t('smartphones')}</h3>
+                <p className="text-neutral-600 text-sm mb-4 font-medium leading-snug">{t('promoSmartphonesText')}</p>
+                <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">{t('exploreNow')}</span>
               </div>
               <div className="absolute right-[0%] md:right-[-5%] top-1/2 -translate-y-1/2 w-[55%] h-[80%] flex items-center justify-center p-2">
                 <img
                   src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href}
                   className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                  alt="Apple iPhone 17 Pro Flaggschiff-Smartphone"
+                  alt={t('promoSmartphoneAlt')}
                   loading="lazy"
                   width="180"
                   height="180"

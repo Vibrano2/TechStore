@@ -5,14 +5,143 @@ import { Heart, Shield, Truck, AlertCircle } from 'lucide-react';
 import { useProducts, fetchProductDetail } from '../services/catalogueApi';
 import type { Product } from '../types';
 import { useShop } from '../context/ShopContext';
+import { LOCALES } from '../i18n/translations';
 import { ProductReviews } from '../components/reviews/ProductReviews';
 import { useSEO } from '../utils/useSEO';
 import { complianceRows, sanitizeSpecValue, shouldShowCompliance } from '../lib/compliance';
 import { productImageAlt } from '../lib/productImages';
 
+const SPEC_LABEL_KEYS: Record<string, string> = {
+  "Produktart": "specProductType",
+  "Marke": "brand",
+  "Modell": "specModel",
+  "Kategorie": "specCategory",
+  "Modellreihe": "specModelSeries",
+  "Hersteller": "specManufacturer",
+  "Artikelnummer": "specArticleNumber",
+  "Herstellerartikelnummer": "specManufacturerPartNumber",
+  "EAN": "specEan",
+  "Zustand": "specCondition",
+  "Farbe": "specColor",
+  "Material": "specMaterial",
+  "Gewicht": "specWeight",
+  "Abmessungen": "specDimensions",
+  "Maße": "specDimensions",
+  "Größe": "specSize",
+  "Länge": "specLength",
+  "Breite": "specWidth",
+  "Höhe": "specHeight",
+  "Tiefe": "specDepth",
+  "Durchmesser": "specDiameter",
+  "Kabellänge": "specCableLength",
+  "Display": "specDisplay",
+  "Displaygröße": "specDisplaySize",
+  "Bildschirmdiagonale": "specScreenDiagonal",
+  "Auflösung": "specResolution",
+  "Paneltyp": "specPanelType",
+  "Bildwiederholrate": "specRefreshRate",
+  "Helligkeit": "specBrightness",
+  "Kontrast": "specContrast",
+  "Prozessor": "specProcessor",
+  "Grafikkarte": "specGraphicsCard",
+  "Arbeitsspeicher": "specRam",
+  "RAM": "specRam",
+  "Speicher": "specStorage",
+  "Speicherkapazität": "specStorageCapacity",
+  "Festplatte": "specHardDrive",
+  "SSD": "specSsd",
+  "Betriebssystem": "specOperatingSystem",
+  "Akku": "specBattery",
+  "Akkukapazität": "specBatteryCapacity",
+  "Akkulaufzeit": "specBatteryLife",
+  "Betriebsdauer": "specOperatingTime",
+  "Ladezeit": "specChargingTime",
+  "Ladeanschluss": "specChargingPort",
+  "Schnellladen": "specFastCharging",
+  "Leistung": "specPower",
+  "Motorleistung": "specMotorPower",
+  "Spannung": "specVoltage",
+  "Stromversorgung": "specPowerSupply",
+  "Netzteil": "specPowerAdapter",
+  "Anschlüsse": "specPorts",
+  "Schnittstellen": "specInterfaces",
+  "Konnektivität": "specConnectivity",
+  "Kamera": "specCamera",
+  "Hauptkamera": "specMainCamera",
+  "Frontkamera": "specFrontCamera",
+  "Sensoren": "specSensors",
+  "Wasserschutz": "specWaterResistance",
+  "Schutzart": "specProtectionRating",
+  "Garantie": "warranty",
+  "Lieferumfang": "specScopeOfDelivery",
+  "Lieferzeit": "deliveryTime",
+  "Kompatibilität": "specCompatibility",
+  "Funktionen": "specFeatures",
+  "Besonderheiten": "specSpecialFeatures",
+  "Energieeffizienzklasse": "specEnergyClass",
+  "Lautsprecher": "specSpeaker",
+  "Mikrofon": "specMicrophone",
+  "Bluetooth": "specBluetooth",
+  "WLAN": "specWifi",
+  "Frequenz": "specFrequency",
+  "Kapazität": "specCapacity",
+  "Volumen": "specVolume",
+  "Füllmenge": "specFillQuantity",
+  "Behältervolumen": "specContainerVolume",
+  "Drehzahl": "specSpeedRpm",
+  "Geschwindigkeit": "specSpeed",
+  "Reichweite": "specRange",
+  "Reifengröße": "specTyreSize",
+  "Tragkraft": "specLoadCapacity",
+  "Mobilfunk": "specMobileNetwork",
+  "SIM": "specSim",
+  "GPS": "specGps",
+  "NFC": "specNfc",
+  "Fingerabdrucksensor": "specFingerprintSensor",
+  "Gesichtserkennung": "specFaceRecognition",
+  "Lautstärke": "specVolumeLevel",
+  "Impedanz": "specImpedance",
+  "Treiber": "specDriver",
+  "Bauform": "specDesign",
+  "Passform": "specFit",
+  "Temperaturbereich": "specTemperatureRange",
+  "Druck": "specPressure",
+  "Saugleistung": "specSuctionPower",
+  "Filter": "specFilter",
+  "Eingang": "specInput",
+  "Ausgang": "specOutput",
+  "Preis": "specPrice",
+  "Verfügbarkeit": "specAvailability",
+};
+
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  'Smartphones': 'smartphones',
+  'Computer & Laptops': 'computers',
+  'Computer': 'computers',
+  'TV & Projektoren': 'tvVideo',
+  'TV': 'tvVideo',
+  'Audio': 'audio',
+  'E-Mobilität': 'eMobility',
+  'Smart Home': 'smartHome',
+  'Haushalt': 'household',
+  'Haushaltsgeräte': 'household',
+  'Zubehör': 'accessories',
+  'Angebote': 'deals',
+  'Gaming & Konsolen': 'gaming',
+  'Gaming': 'gaming',
+  'Sport & Recovery': 'recovery',
+  'Beauty & Pflege-Technik': 'beauty',
+  'Beauty': 'beauty',
+  'Wellness & Entspannung': 'wellness',
+  'Wellness': 'wellness',
+  'Profi-Equipment & 3D-Druck': 'proEquipment',
+  'Alle Kategorien': 'allCategories',
+  'Alle Produkte': 'allProductsTitle',
+};
+
 export const ProductDetail = () => {
   const { slug } = useParams();
-  const { addToCart, addToWishlist, removeFromWishlist, wishlist, compareIds, toggleCompare, t } = useShop();
+  const { addToCart, addToWishlist, removeFromWishlist, wishlist, compareIds, toggleCompare, t, language } = useShop();
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
 
@@ -29,7 +158,7 @@ export const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useSEO({
-    title: product ? `${product.name} | TechnikWelt` : 'Produkt | TechnikWelt',
+    title: product ? `${product.name} | TechnikWelt` : `${t('pdpProduct')} | TechnikWelt`,
     description: product ? product.shortDescription : undefined,
     canonical: product ? `/product/${product.slug}` : undefined,
     ogType: 'product',
@@ -66,7 +195,7 @@ export const ProductDetail = () => {
   if (!product && catalogueStatus === 'loading') {
     return (
       <div className="container-custom py-24 text-center">
-        <p className="text-neutral-500">Produkt wird geladen …</p>
+        <p className="text-neutral-500">{t('pdpLoading')}</p>
       </div>
     );
   }
@@ -74,14 +203,15 @@ export const ProductDetail = () => {
   if (!product) {
     return (
       <div className="container-custom py-24 text-center">
-        <h1 className="text-4xl font-bold text-navy-900 mb-4">Produkt nicht gefunden</h1>
-        <p className="text-neutral-500 mb-8">Das von Ihnen gesuchte Produkt existiert leider nicht.</p>
-        <Link to="/" className="btn-primary inline-flex">Zurück zur Startseite</Link>
+        <h1 className="text-4xl font-bold text-navy-900 mb-4">{t('pdpNotFoundTitle')}</h1>
+        <p className="text-neutral-500 mb-8">{t('pdpNotFoundSub')}</p>
+        <Link to="/" className="btn-primary inline-flex">{t('backToHome')}</Link>
       </div>
     );
   }
 
   const isFavorite = wishlist.some(p => p.id === product.id);
+  const categoryLabel = CATEGORY_LABEL_KEYS[product.category] ? t(CATEGORY_LABEL_KEYS[product.category]) : product.category;
   const isOutOfStock = product.stock <= 0;
   const activeImage = selectedImage && product.images.includes(selectedImage)
     ? selectedImage
@@ -90,9 +220,9 @@ export const ProductDetail = () => {
   return (
     <div className="container-custom py-8">
       <div className="text-sm text-neutral-500 mb-8">
-        <Link to="/" className="hover:text-electric-500">Start</Link>
+        <Link to="/" className="hover:text-electric-500">{t('pdpHome')}</Link>
         <span className="mx-2">/</span>
-        <Link to={`/category/${product.category.toLowerCase().replace(/ /g, '-')}`} className="hover:text-electric-500">{product.category}</Link>
+        <Link to={`/category/${product.category.toLowerCase().replace(/ /g, '-')}`} className="hover:text-electric-500">{categoryLabel}</Link>
         <span className="mx-2">/</span>
         <span className="text-navy-900">{product.name}</span>
       </div>
@@ -128,7 +258,7 @@ export const ProductDetail = () => {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(img)}
-                    aria-label={`${productImageAlt(product.name, img, idx)} auswählen`}
+                    aria-label={t('pdpSelectImage').replace('{name}', productImageAlt(product.name, img, idx))}
                     aria-pressed={activeImage === img}
                     className={`w-20 h-20 bg-white border rounded-xl p-2 cursor-pointer transition-all flex items-center justify-center ${
                       activeImage === img ? 'border-electric-500 ring-2 ring-electric-500/20 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'
@@ -158,7 +288,7 @@ export const ProductDetail = () => {
               >
                 {'★'.repeat(Math.floor(product.rating))}
                 <span className="text-neutral-300">{'★'.repeat(5 - Math.floor(product.rating))}</span>
-                <span className="text-sm text-navy-900 ml-2 font-medium">{product.rating}</span>
+                <span className="text-sm text-navy-900 ml-2 font-medium">{product.rating.toLocaleString(LOCALES[language])}</span>
               </button>
               <button
                 type="button"
@@ -172,19 +302,19 @@ export const ProductDetail = () => {
               </button>
               </>
               ) : (
-                <span className="text-sm text-neutral-500">Noch keine Bewertungen</span>
+                <span className="text-sm text-neutral-500">{t('pdpNoReviews')}</span>
               )}
             </div>
           </div>
 
           <div className="mb-6 pb-6 border-b border-neutral-200">
             <div className="flex items-end gap-4 mb-2">
-              <span className="text-4xl font-bold text-navy-900">{formatPrice(product.price)}</span>
+              <span className="text-4xl font-bold text-navy-900">{formatPrice(product.price, language)}</span>
               {product.originalPrice && (
-                <span className="text-lg text-neutral-500 line-through mb-1">{formatPrice(product.originalPrice)}</span>
+                <span className="text-lg text-neutral-500 line-through mb-1">{formatPrice(product.originalPrice, language)}</span>
               )}
             </div>
-            <p className="text-xs text-neutral-500 mb-6">inkl. MwSt. zzgl. <Link to="/shipping" className="underline">Versandkosten</Link></p>
+            <p className="text-xs text-neutral-500 mb-6">{t('pdpVatPlusShipping')} <Link to="/shipping" className="underline">{t('pdpShippingCosts')}</Link></p>
           </div>
 
           {shouldShowCompliance(product) && (() => {
@@ -231,7 +361,7 @@ export const ProductDetail = () => {
             {isOutOfStock ? (
               <div className="flex items-center gap-2 text-sm text-status-error font-semibold bg-red-50 p-3 rounded-xl border border-red-200">
                 <AlertCircle size={18} className="shrink-0" />
-                <span>Derzeit nicht lieferbar (Ausverkauft)</span>
+                <span>{t('pdpUnavailableSoldOut')}</span>
               </div>
             ) : (
               <div className="flex items-center gap-3 text-sm text-status-success font-medium">
@@ -254,6 +384,7 @@ export const ProductDetail = () => {
               <button
                 type="button"
                 className="px-4 py-3 text-neutral-500 hover:text-electric-500 cursor-pointer disabled:opacity-40"
+                aria-label={t('quantityDecrease')}
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 disabled={isOutOfStock || quantity <= 1}
               >
@@ -263,6 +394,7 @@ export const ProductDetail = () => {
               <button
                 type="button"
                 className="px-4 py-3 text-neutral-500 hover:text-electric-500 cursor-pointer disabled:opacity-40"
+                aria-label={t('quantityIncrease')}
                 onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                 disabled={isOutOfStock || quantity >= product.stock}
               >
@@ -275,7 +407,7 @@ export const ProductDetail = () => {
               className="flex-1 btn-primary text-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               onClick={() => addToCart(product, quantity)}
             >
-              {isOutOfStock ? 'Derzeit ausverkauft' : t('addToCart')}
+              {isOutOfStock ? t('pdpSoldOut') : t('addToCart')}
             </button>
             <button
               type="button"
@@ -301,7 +433,7 @@ export const ProductDetail = () => {
               className={`px-4 border rounded-xl text-sm font-bold cursor-pointer ${compareIds.includes(product.id) ? 'bg-navy-900 text-white border-navy-900' : 'border-neutral-200 text-neutral-600 hover:border-electric-500 bg-white'}`}
               onClick={() => toggleCompare(product.id)}
             >
-              Vergleichen
+              {t('pdpCompare')}
             </button>
           </div>
         </div>
@@ -336,7 +468,7 @@ export const ProductDetail = () => {
           <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
             {Object.entries(product.specifications).map(([key, value], idx) => (
               <div key={key} className={`flex px-4 py-3 text-sm ${idx % 2 === 0 ? 'bg-neutral-50' : 'bg-white'}`}>
-                <div className="w-1/3 font-medium text-navy-900">{key}</div>
+                <div className="w-1/3 font-medium text-navy-900">{SPEC_LABEL_KEYS[key] ? t(SPEC_LABEL_KEYS[key]) : key}</div>
                 <div className="w-2/3 text-neutral-600">{sanitizeSpecValue(value, product, t('complianceUnknown'))}</div>
               </div>
             ))}
@@ -351,14 +483,14 @@ export const ProductDetail = () => {
         )}
         {activeTab === 'delivery' && (
           <div className="text-neutral-600 text-sm">
-            <p className="mb-2"><strong>Versandart:</strong> {product.delivery}</p>
-            <p>Die genauen Versandkosten werden im Checkout berechnet. Details: <Link to="/shipping" className="underline">Versand &amp; Versandkosten</Link>.</p>
+            <p className="mb-2"><strong>{t('shippingMethodTitle')}:</strong> {product.delivery}</p>
+            <p>{t('pdpDeliveryCostsNote')} <Link to="/shipping" className="underline">{t('shippingPageTitle')}</Link>.</p>
           </div>
         )}
         {activeTab === 'warranty' && (
           <div className="text-neutral-600 text-sm">
-            <p className="mb-2"><strong>Garantie:</strong> {product.warranty}</p>
-            <p>Für alle Elektronikartikel gilt die gesetzliche Gewährleistung von 24 Monaten.</p>
+            <p className="mb-2"><strong>{t('warranty')}:</strong> {product.warranty}</p>
+            <p>{t('pdpStatutoryWarranty')}</p>
           </div>
         )}
       </div>
@@ -368,7 +500,7 @@ export const ProductDetail = () => {
         if (related.length === 0) return null;
         return (
           <div className="pt-8 border-t border-neutral-200 mb-16">
-            <h2 className="text-2xl font-bold text-navy-900 mb-6">{t('similarProducts')} ({product.category})</h2>
+            <h2 className="text-2xl font-bold text-navy-900 mb-6">{t('similarProducts')} ({categoryLabel})</h2>
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5">
               {related.map(rel => (
                 <Link to={`/product/${rel.slug}`} key={rel.id} className="bg-white rounded-xl border border-neutral-200/90 p-3 sm:p-3.5 hover:shadow-md hover:border-electric-300 transition-all duration-200 group flex flex-col">
@@ -378,8 +510,8 @@ export const ProductDetail = () => {
                   <span className="text-[11px] text-neutral-400 font-medium uppercase tracking-wider mb-1 truncate">{rel.brand}</span>
                   <h4 className="font-semibold text-navy-900 text-xs sm:text-sm line-clamp-2 min-h-[2.4rem] mb-2 leading-snug group-hover:text-electric-500 transition-colors flex-1">{rel.name}</h4>
                   <div className="mt-auto pt-2 border-t border-neutral-100 flex items-baseline justify-between">
-                    <div className="text-sm sm:text-base font-extrabold text-navy-900">{formatPrice(rel.price)}</div>
-                    <span className="text-[10px] text-neutral-400">inkl. MwSt.</span>
+                    <div className="text-sm sm:text-base font-extrabold text-navy-900">{formatPrice(rel.price, language)}</div>
+                    <span className="text-[10px] text-neutral-400">{t('pdpVatIncludedShort')}</span>
                   </div>
                 </Link>
               ))}

@@ -1,4 +1,9 @@
 export type Language = 'de' | 'en' | 'fr' | 'es';
+import { dict as layoutHomeCategory } from './extra/layoutHomeCategory';
+import { dict as pdpCartCheckout } from './extra/pdpCartCheckout';
+import { dict as accountAuthMisc } from './extra/accountAuthMisc';
+import { dict as legal } from './extra/legal';
+export const extraDicts = [layoutHomeCategory, pdpCartCheckout, accountAuthMisc, legal];
 
 export interface LanguageOption {
   code: Language;
@@ -806,7 +811,13 @@ export const translations = {
 
 export type TranslationKey = keyof typeof translations.de;
 
-export function getTranslation(key: TranslationKey, lang: Language): string {
-  const langDict = translations[lang] || translations.de;
-  return langDict[key] || translations.de[key] || key;
+export function getTranslation(key: string, lang: Language): string {
+  const base = translations[lang] as Record<string, string>;
+  if (base[key]) return base[key];
+  for (const d of extraDicts) { if (d[lang][key]) return d[lang][key]; }
+  const deBase = translations.de as Record<string, string>;
+  if (deBase[key]) return deBase[key];
+  for (const d of extraDicts) { if (d.de[key]) return d.de[key]; }
+  return key;
 }
+export const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR', es: 'es-ES' };

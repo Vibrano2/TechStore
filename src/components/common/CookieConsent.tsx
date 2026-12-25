@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie, ShieldCheck } from 'lucide-react';
 import { setConsent } from '../../services/authApi';
+import { useShop } from '../../context/ShopContext';
 
 const STORAGE_KEY = 'technikwelt_cookie_consent_choice';
 
 export const CookieConsent: React.FC = () => {
+  const { t } = useShop();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export const CookieConsent: React.FC = () => {
   return (
     <div 
       role="dialog" 
-      aria-label="Cookie-Einstellungen"
+      aria-label={t('cookieAriaLabel')}
       className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6 bg-white/95 backdrop-blur-md border-t border-neutral-200 shadow-2xl animate-fadeIn"
     >
       <div className="container-custom max-w-5xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -52,19 +54,19 @@ export const CookieConsent: React.FC = () => {
           </div>
           <div className="text-xs text-neutral-600 leading-relaxed max-w-2xl">
             <p className="font-bold text-navy-900 text-sm mb-1 flex items-center gap-1.5">
-              <span>Privatsphäre & Cookie-Einstellungen</span>
+              <span>{t('cookieTitle')}</span>
               <span className="text-[10px] font-semibold text-status-success bg-green-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                <ShieldCheck size={11} /> DSGVO-konform
+                <ShieldCheck size={11} /> {t('cookieGdpr')}
               </span>
             </p>
             <p>
-              Wir nutzen technisch notwendige Cookies, um grundlegende Funktionen unseres Online-Shops (wie den Warenkorb und Ihre Merkliste) zu gewährleisten. Sie können entscheiden, ob Sie der Nutzung zustimmen oder nur technisch notwendige Cookies zulassen möchten. Weitere Details finden Sie in unserer{' '}
+              {t('cookieBody')}{' '}
               <Link to="/datenschutz" className="text-electric-600 font-semibold underline hover:text-electric-700">
-                Datenschutzerklärung
+                {t('cookiePrivacyLink')}
               </Link>{' '}
-              und im{' '}
+              {t('cookieAndIn')}{' '}
               <Link to="/impressum" className="text-electric-600 font-semibold underline hover:text-electric-700">
-                Impressum
+                {t('cookieImprintLink')}
               </Link>.
             </p>
           </div>
@@ -75,13 +77,13 @@ export const CookieConsent: React.FC = () => {
             onClick={handleAcceptEssential}
             className="flex-1 md:flex-none px-4 py-2.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors whitespace-nowrap"
           >
-            Nur Notwendige
+            {t('cookieEssentialOnly')}
           </button>
           <button
             onClick={handleAcceptAll}
             className="flex-1 md:flex-none px-5 py-2.5 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-900/90 rounded-xl transition-colors shadow-sm whitespace-nowrap"
           >
-            Alle akzeptieren
+            {t('cookieAcceptAll')}
           </button>
         </div>
       </div>

@@ -4,8 +4,10 @@ import { RotateCcw, ArrowLeft, FileText, CheckCircle2, Send } from 'lucide-react
 import { useSEO } from '../utils/useSEO';
 import { LegalNotice } from '../components/common/LegalNotice';
 import { API_BASE, apiFetch } from '../services/apiConfig';
+import { useShop } from '../context/ShopContext';
 
 export const Widerruf: React.FC = () => {
+  const { t } = useShop();
   useSEO({
     title: 'Widerrufsbelehrung & Elektronischer Widerruf | TechnikWelt',
     description: 'Gesetzliche Widerrufsbelehrung (14 Tage gem. § 355 BGB) und elektronische Widerrufsfunktion bei TechnikWelt.',
@@ -41,10 +43,10 @@ export const Widerruf: React.FC = () => {
       if (res.ok && data?.success) {
         setSubmitted(true);
       } else {
-        setSubmitError(data?.error || 'Der Widerruf konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder per E-Mail.');
+        setSubmitError(data?.error || t('widerrufErrorGeneric'));
       }
     } catch {
-      setSubmitError('Der Shop ist derzeit nicht erreichbar. Der Widerruf wurde nicht übermittelt.');
+      setSubmitError(t('widerrufErrorOffline'));
     } finally {
       setIsSubmitting(false);
     }
@@ -54,7 +56,7 @@ export const Widerruf: React.FC = () => {
     <div className="container-custom py-10 max-w-4xl mx-auto">
       <div className="mb-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-electric-500 transition-colors">
-          <ArrowLeft size={14} /> Zurück zur Startseite
+          <ArrowLeft size={14} /> {t('backToHome')}
         </Link>
       </div>
       <LegalNotice />
@@ -62,11 +64,11 @@ export const Widerruf: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-10">
         <div className="border-b border-neutral-100 pb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md">
-            Verbraucherschutz & Widerrufsrecht (§ 355 BGB & § 312k BGB)
+            {t('widerrufBadge')}
           </span>
-          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Widerrufsbelehrung</h1>
+          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">{t('widerrufTitle')}</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Informationen zum gesetzlichen 14-tägigen Widerrufsrecht und zum elektronischen Widerruf
+            {t('widerrufSubtitle')}
           </p>
         </div>
 
@@ -75,15 +77,15 @@ export const Widerruf: React.FC = () => {
           <div className="border-b border-neutral-200 pb-2">
             <h2 className="text-xl font-bold text-navy-900 flex items-center gap-2">
               <RotateCcw size={20} className="text-electric-500" />
-              1. Gesetzliche Widerrufsbelehrung (14 Tage)
+              {t('widerrufS1')}
             </h2>
             <span className="text-xs text-neutral-500 font-medium">
-              Gesetzliche Pflichtinformation gemäß Anlage 1 zu Art. 246a § 1 Abs. 2 Satz 2 EGBGB
+              {t('widerrufS1Sub')}
             </span>
           </div>
 
           <div className="space-y-3">
-            <h3 className="font-bold text-navy-900 text-base">Widerrufsrecht</h3>
+            <h3 className="font-bold text-navy-900 text-base">{t('widerrufRight')}</h3>
             <p>
               Sie haben das Recht, binnen <strong>vierzehn Tagen</strong> ohne Angabe von Gründen diesen Vertrag zu widerrufen.
             </p>
@@ -108,7 +110,7 @@ export const Widerruf: React.FC = () => {
           </div>
 
           <div className="space-y-3 pt-2">
-            <h3 className="font-bold text-navy-900 text-base">Folgen des Widerrufs</h3>
+            <h3 className="font-bold text-navy-900 text-base">{t('widerrufConsequences')}</h3>
             <p>
               Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist.
             </p>
@@ -130,13 +132,13 @@ export const Widerruf: React.FC = () => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-electric-600 bg-electric-100/60 px-2.5 py-0.5 rounded">
-                Elektronische Widerrufsfunktion (§ 312k BGB)
+                {t('widerrufFormBadge')}
               </span>
               <h2 className="text-xl font-bold text-navy-900 mt-2">
-                Vertrag hier online widerrufen
+                {t('widerrufFormTitle')}
               </h2>
               <p className="text-xs text-neutral-600 mt-1">
-                Nutzen Sie diese Schaltfläche, um Ihren Widerruf direkt digital einzureichen.
+                {t('widerrufFormIntro')}
               </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-electric-100 text-electric-600 flex items-center justify-center shrink-0">
@@ -147,20 +149,20 @@ export const Widerruf: React.FC = () => {
           {submitted ? (
             <div className="bg-white p-6 rounded-xl border border-green-200 text-center space-y-3">
               <CheckCircle2 size={40} className="text-status-success mx-auto" />
-              <h3 className="text-base font-bold text-navy-900">Widerruf erfolgreich übermittelt</h3>
+              <h3 className="text-base font-bold text-navy-900">{t('widerrufSuccessTitle')}</h3>
               <p className="text-xs text-neutral-600 max-w-md mx-auto">
-                Ihr Widerruf zur Bestellnummer <strong>{orderNumber}</strong> wurde erfasst. Wir melden uns mit den nächsten Schritten zur Rücksendung.
+                {t('widerrufSuccessBodyA')} <strong>{orderNumber}</strong> {t('widerrufSuccessBodyB')}
               </p>
               <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                 <Link to="/account/returns" className="btn-primary text-xs py-2 px-4">
-                  Zu meinen Retouren
+                  {t('widerrufMyReturns')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => { setSubmitted(false); setOrderNumber(''); }}
                   className="btn-secondary text-xs py-2 px-4"
                 >
-                  Weiteren Widerruf erfassen
+                  {t('widerrufAnother')}
                 </button>
               </div>
             </div>
@@ -170,7 +172,7 @@ export const Widerruf: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="revocation-order" className="block text-xs font-semibold text-navy-900 mb-1">
-                    Bestellnummer *
+                    {t('widerrufOrderNumber')}
                   </label>
                   <input
                     id="revocation-order"
@@ -184,7 +186,7 @@ export const Widerruf: React.FC = () => {
                 </div>
                 <div>
                   <label htmlFor="revocation-name" className="block text-xs font-semibold text-navy-900 mb-1">
-                    Vor- und Nachname *
+                    {t('widerrufName')}
                   </label>
                   <input
                     id="revocation-name"
@@ -200,7 +202,7 @@ export const Widerruf: React.FC = () => {
 
               <div>
                 <label htmlFor="revocation-email" className="block text-xs font-semibold text-navy-900 mb-1">
-                  E-Mail-Adresse der Bestellung *
+                  {t('widerrufEmail')}
                 </label>
                 <input
                   id="revocation-email"
@@ -215,21 +217,21 @@ export const Widerruf: React.FC = () => {
 
               <div>
                 <label htmlFor="revocation-items" className="block text-xs font-semibold text-navy-900 mb-1">
-                  Betroffene Artikel / Anmerkung (optional)
+                  {t('widerrufItems')}
                 </label>
                 <textarea
                   id="revocation-items"
                   rows={2}
                   value={itemsToRevoke}
                   onChange={(e) => setItemsToRevoke(e.target.value)}
-                  placeholder="Ganze Bestellung oder spezifische Artikel..."
+                  placeholder={t('widerrufItemsPlaceholder')}
                   className="w-full bg-white border border-neutral-300 rounded-lg p-2.5 text-xs text-navy-900 focus:border-electric-500 focus:ring-1 focus:ring-electric-500 outline-none resize-none"
                 />
               </div>
 
               <div className="flex items-center justify-between pt-1">
                 <span className="text-[11px] text-neutral-500">
-                  * Pflichtfelder für die gesetzliche Zuordnung
+                  {t('widerrufRequiredNote')}
                 </span>
                 <button
                   type="submit"
@@ -237,7 +239,7 @@ export const Widerruf: React.FC = () => {
                   className="btn-primary text-xs py-2.5 px-5 flex items-center gap-1.5 shadow-xs disabled:opacity-60 cursor-pointer"
                 >
                   <Send size={14} />
-                  {isSubmitting ? 'Wird übermittelt...' : 'Widerruf jetzt absenden'}
+                  {isSubmitting ? t('widerrufSubmitting') : t('widerrufSubmit')}
                 </button>
               </div>
             </form>
@@ -248,10 +250,10 @@ export const Widerruf: React.FC = () => {
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-6 rounded-xl border border-neutral-200">
           <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
             <FileText size={18} className="text-electric-500" />
-            3. Gesetzliches Muster-Widerrufsformular
+            {t('widerrufS3')}
           </h2>
           <p className="text-xs text-neutral-500">
-            (Wenn Sie den Vertrag schriftlich widerrufen wollen, können Sie dieses Musterformular ausfüllen und per Post oder E-Mail an uns senden)
+            {t('widerrufS3Intro')}
           </p>
           <div className="bg-white p-4 rounded-lg border border-neutral-200 font-mono text-xs text-neutral-600 space-y-1.5 leading-relaxed">
             <p><strong>An:</strong> TechnikWelt, Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>

@@ -3,6 +3,7 @@ import { X, ShieldCheck, AlertCircle, CheckCircle, Wrench, RefreshCw, Loader2, A
 import type { SavedOrder } from '../../pages/Checkout';
 import type { WarrantyClaim, DefectCategory, RemedyPreference } from '../../types';
 import { createWarrantyClaim } from '../../services/warrantyApi';
+import { useShop } from '../../context/ShopContext';
 
 interface WarrantyModalProps {
   isOpen: boolean;
@@ -15,13 +16,13 @@ interface WarrantyModalProps {
   onClaimCreated: (claim: WarrantyClaim) => void;
 }
 
-const DEFECT_CATEGORIES: { code: DefectCategory; label: string }[] = [
-  { code: 'technical_fault', label: 'Technischer Defekt / Gerät schaltet nicht ein' },
-  { code: 'display_fault', label: 'Displayfehler / Touchscreen / Pixelfehler' },
-  { code: 'battery_power', label: 'Akku lädt nicht / Schaltet unerwartet ab' },
-  { code: 'transport_damage', label: 'Transportschaden / Gehäuse beschädigt' },
-  { code: 'connectivity', label: 'WLAN / Bluetooth / Verbindungsproblem' },
-  { code: 'other', label: 'Sonstiger Mangel' },
+const DEFECT_CATEGORIES: { code: DefectCategory; labelKey: string }[] = [
+  { code: 'technical_fault', labelKey: 'warrCatTechnical' },
+  { code: 'display_fault', labelKey: 'warrCatDisplay' },
+  { code: 'battery_power', labelKey: 'warrCatBattery' },
+  { code: 'transport_damage', labelKey: 'warrCatTransport' },
+  { code: 'connectivity', labelKey: 'warrCatConnectivity' },
+  { code: 'other', labelKey: 'warrCatOther' },
 ];
 
 export const WarrantyModal: React.FC<WarrantyModalProps> = ({
@@ -34,6 +35,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
   initialProductId,
   onClaimCreated,
 }) => {
+  const { t } = useShop();
   const purchasedProducts = orders.flatMap((o) =>
     o.items.map((it) => ({
       orderId: o.orderNumber || o.id,
@@ -93,12 +95,12 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
     const finalProductName = chosenProduct?.name || customProductName.trim();
 
     if (!finalProductName) {
-      setError('Bitte wählen Sie ein betroffenes Produkt aus oder geben Sie den Produktnamen an.');
+      setError(t('warrSelectProductError'));
       return;
     }
 
     if (!description.trim() || description.trim().length < 10) {
-      setError('Bitte beschreiben Sie den Mangel möglichst präzise (mindestens 10 Zeichen).');
+      setError(t('warrDescriptionError'));
       return;
     }
 
@@ -121,10 +123,10 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
         setCreatedClaim(res.claim);
         onClaimCreated(res.claim);
       } else {
-        setError(res.error || 'Garantieantrag konnte nicht eingereicht werden.');
+        setError(res.error || t('warrCreateError'));
       }
     } catch {
-      setError('Netzwerkfehler beim Absenden des Garantieantrags.');
+      setError(t('warrNetworkError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,16 +150,16 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
             </div>
             <div>
               <h2 id="warranty-modal-title" className="text-lg font-bold text-navy-900">
-                Garantie- / Gewährleistungsfall einreichen
+                {t('warrTitle')}
               </h2>
               <p className="text-xs text-neutral-500">
-                24 Monate gesetzliche Gewährleistung gem. §§ 437, 438, 439 BGB
+                {t('warrSubtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Modal schließen"
+            aria-label={t('authCloseModal')}
             className="text-neutral-400 hover:text-navy-900 p-2 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
           >
             <X size={20} />
@@ -171,27 +173,27 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                 <CheckCircle size={36} />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-navy-900">Garantieantrag erfolgreich eingereicht!</h3>
+                <h3 className="text-xl font-bold text-navy-900">{t('warrSuccessTitle')}</h3>
                 <p className="text-xs text-neutral-500 mt-1">
-                  Ihr Vorgang wurde an unser deutsches Technik-Servicecenter übermittelt.
+                  {t('warrSuccessBody')}
                 </p>
               </div>
 
               <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-5 text-left space-y-3 max-w-md mx-auto">
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Vorgangsnummer:</span>
+                  <span className="text-neutral-500 font-medium">{t('warrCaseNumber')}</span>
                   <span className="font-bold text-electric-600 font-mono text-sm">{createdClaim.claim_number}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Produkt:</span>
+                  <span className="text-neutral-500 font-medium">{t('miscProduct')}:</span>
                   <span className="font-bold text-navy-900">{createdClaim.product_name}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Gewählte Nacherfüllung:</span>
+                  <span className="text-neutral-500 font-medium">{t('warrChosenRemedy')}</span>
                   <span className="text-neutral-800">{createdClaim.remedy_preference_display}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-neutral-500 font-medium">Status:</span>
+                  <span className="text-neutral-500 font-medium">{t('miscStatus')}:</span>
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                     {createdClaim.status_display}
                   </span>
@@ -199,7 +201,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               </div>
 
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 text-left max-w-md mx-auto leading-relaxed">
-                Wir prüfen Ihre Angaben und melden uns mit den nächsten Schritten.
+                {t('warrSuccessNext')}
               </div>
 
               <div className="pt-2">
@@ -208,7 +210,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                   onClick={onClose}
                   className="btn-primary py-2.5 px-6 text-xs cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  Zurück zur Übersicht
+                  {t('warrBackToOverview')}
                 </button>
               </div>
             </div>
@@ -224,13 +226,13 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               <div className="p-3.5 bg-blue-50/60 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2.5">
                 <Info size={16} className="text-electric-500 shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
-                  <strong>Gesetzliche Mängelhaftung (§ 439 BGB):</strong> Als Kunde haben Sie im Gewährleistungsfall das gesetzliche Recht, zwischen kostenloser <strong>Reparatur / Nachbesserung</strong> oder einer <strong>Ersatzlieferung (Neugerät)</strong> zu wählen.
+                  {t('warrLegalInfo')}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  1. Betroffenes Produkt <span className="text-red-500">*</span>
+                  {t('warrStepProduct')} <span className="text-red-500">*</span>
                 </label>
                 {purchasedProducts.length > 0 ? (
                   <select
@@ -245,17 +247,17 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                   >
                     {purchasedProducts.map((p, idx) => (
                       <option key={`${p.productId}-${idx}`} value={p.productId}>
-                        {p.name} (Bestellung: {p.orderId})
+                        {p.name} {t('warrOrderInOption').replace('{order}', p.orderId)}
                       </option>
                     ))}
-                    <option value="other_product">+ Anderes Produkt manuell angeben</option>
+                    <option value="other_product">+ {t('warrOtherProduct')}</option>
                   </select>
                 ) : (
                   <input
                     type="text"
                     value={customProductName}
                     onChange={(e) => setCustomProductName(e.target.value)}
-                    placeholder="Vollständiger Produktname (z. B. Sony WH-1000XM5)"
+                    placeholder={t('warrCustomProductPlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none"
                     required
                   />
@@ -266,7 +268,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                     type="text"
                     value={customProductName}
                     onChange={(e) => setCustomProductName(e.target.value)}
-                    placeholder="Geben Sie hier die genaue Modellbezeichnung ein"
+                    placeholder={t('warrModelPlaceholder')}
                     className="w-full mt-2 border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none"
                     required
                   />
@@ -276,25 +278,25 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                    Bestellnummer (optional)
+                    {t('warrOrderOptional')}
                   </label>
                   <input
                     type="text"
                     value={orderId}
                     onChange={(e) => setOrderId(e.target.value)}
-                    placeholder="z. B. TS-DE-981240"
+                    placeholder={t('warrOrderPlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                    Seriennummer (S/N auf Gerät / Karton)
+                    {t('warrSerialLabel')}
                   </label>
                   <input
                     type="text"
                     value={serialNumber}
                     onChange={(e) => setSerialNumber(e.target.value)}
-                    placeholder="z. B. S/N: 24-9988112-X"
+                    placeholder={t('warrSerialPlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none"
                   />
                 </div>
@@ -302,7 +304,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  2. Art des Mangels / Fehlerkategorie <span className="text-red-500">*</span>
+                  {t('warrStepCategory')} <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={defectCategory}
@@ -311,7 +313,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                 >
                   {DEFECT_CATEGORIES.map((cat) => (
                     <option key={cat.code} value={cat.code}>
-                      {cat.label}
+                      {t(cat.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -319,7 +321,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  3. Ihre gewünschte Nacherfüllung gem. § 439 Abs. 1 BGB <span className="text-red-500">*</span>
+                  {t('warrStepRemedy')} <span className="text-red-500">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
@@ -340,10 +342,10 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                     <div>
                       <div className="font-semibold text-xs text-navy-900 flex items-center gap-1.5">
                         <Wrench size={13} className="text-electric-500" />
-                        Reparatur / Nachbesserung
+                        {t('warrRemedyRepair')}
                       </div>
                       <div className="text-[11px] text-neutral-500 mt-0.5">
-                        Fachgerechte Instandsetzung mit Original-Ersatzteilen
+                        {t('warrRemedyRepairDesc')}
                       </div>
                     </div>
                   </label>
@@ -366,10 +368,10 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                     <div>
                       <div className="font-semibold text-xs text-navy-900 flex items-center gap-1.5">
                         <RefreshCw size={13} className="text-electric-500" />
-                        Ersatzlieferung / Neugerät
+                        {t('warrRemedyReplacement')}
                       </div>
                       <div className="text-[11px] text-neutral-500 mt-0.5">
-                        Lieferung eines fabrikneuen Ersatzgerätes
+                        {t('warrRemedyReplacementDesc')}
                       </div>
                     </div>
                   </label>
@@ -378,12 +380,12 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  4. Detaillierte Fehlerbeschreibung <span className="text-red-500">*</span>
+                  {t('warrStepDescription')} <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Beschreiben Sie bitte genau, wann der Fehler auftritt, wie er sich äußert und welche Schritte bereits unternommen wurden..."
+                  placeholder={t('warrDescriptionPlaceholder')}
                   rows={3}
                   className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none resize-none"
                   required
@@ -393,7 +395,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-3">
                 <div className="text-[11px] text-neutral-500 flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-electric-500 shrink-0" />
-                  <span>Abwicklung nach Prüfung</span>
+                  <span>{t('warrProcessingAfterReview')}</span>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -401,7 +403,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                     onClick={onClose}
                     className="btn-secondary py-2 px-4 text-xs cursor-pointer"
                   >
-                    Abbrechen
+                    {t('miscCancel')}
                   </button>
                   <button
                     type="submit"
@@ -411,11 +413,11 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
                     {isSubmitting ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        <span>Wird eingereicht...</span>
+                        <span>{t('warrSubmitting')}</span>
                       </>
                     ) : (
                       <>
-                        <span>Antrag einreichen</span>
+                        <span>{t('warrSubmit')}</span>
                         <ArrowRight size={14} />
                       </>
                     )}

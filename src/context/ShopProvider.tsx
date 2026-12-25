@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import type { Product, CartItem } from '../types';
-import { useProducts } from '../services/catalogueApi';
+import { useProducts, resetCatalogueForLanguage } from '../services/catalogueApi';
 import { type Language, type TranslationKey, getTranslation } from '../i18n/translations';
 import { ShopContext } from './ShopContext';
 import { toggleCompareId } from '../lib/commerce';
@@ -49,7 +49,7 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
     setCompareIds((prev) => toggleCompareId(prev, productId));
   const clearCompare = () => setCompareIds([]);
 
-  const t = (key: TranslationKey): string => getTranslation(key, language);
+  const t = (key: TranslationKey | string): string => getTranslation(key, language);
   const { products: catalogueProducts, status: catalogueStatus } = useProducts();
 
   useEffect(() => {
@@ -73,6 +73,8 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     localStorage.setItem('technikwelt_lang', language);
+    document.documentElement.lang = language;
+    resetCatalogueForLanguage(language);
   }, [language]);
 
   const addToCart = (product: Product, quantity: number, variantId?: string) => {

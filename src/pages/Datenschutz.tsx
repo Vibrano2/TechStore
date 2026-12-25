@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Shield, Lock, Eye, FileText, ArrowLeft, Mail } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
 import { LegalNotice } from '../components/common/LegalNotice';
+import { useShop } from '../context/ShopContext';
 
 export const Datenschutz: React.FC = () => {
+  const { t } = useShop();
   useSEO({
     title: 'Datenschutzerklärung | DSGVO',
     description: 'Informationen zur Verarbeitung personenbezogener Daten im Online-Shop der TechnikWelt gemäß Art. 13, 14 DSGVO.',
@@ -15,7 +17,7 @@ export const Datenschutz: React.FC = () => {
     <div className="container-custom py-10 max-w-4xl mx-auto">
       <div className="mb-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-electric-500 transition-colors">
-          <ArrowLeft size={14} /> Zurück zur Startseite
+          <ArrowLeft size={14} /> {t('backToHome')}
         </Link>
       </div>
 
@@ -23,11 +25,11 @@ export const Datenschutz: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-8">
         <div className="border-b border-neutral-100 pb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md">
-            Datenschutz & Privatsphäre (DSGVO)
+            {t('privacyBadge')}
           </span>
-          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Datenschutzerklärung</h1>
+          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">{t('privacyTitle')}</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Stand: Oktober 2026 • Gültig für technikwelt.shop
+            {t('privacySubtitle')}
           </p>
         </div>
 
@@ -35,7 +37,7 @@ export const Datenschutz: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Shield size={18} className="text-electric-500" />
-            1. Name und Kontaktdaten des Verantwortlichen
+            {t('privacyS1')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <p className="font-semibold text-navy-900">TechnikWelt</p>
@@ -48,7 +50,7 @@ export const Datenschutz: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Lock size={18} className="text-electric-500" />
-            2. Erhebung und Speicherung personenbezogener Daten sowie Art und Zweck der Verwendung
+            {t('privacyS2')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-3">
             <p>
@@ -64,7 +66,7 @@ export const Datenschutz: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <FileText size={18} className="text-electric-500" />
-            3. Datenverarbeitung bei Bestellungen und Registrierung
+            {t('privacyS3')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-2">
             <p>
@@ -83,7 +85,7 @@ export const Datenschutz: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Eye size={18} className="text-electric-500" />
-            4. Cookies & Lokale Speicherung
+            {t('privacyS4')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-2">
             <p>
@@ -96,7 +98,7 @@ export const Datenschutz: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
             <Mail size={18} className="text-electric-500" />
-            5. Ihre Rechte als betroffene Person
+            {t('privacyS5')}
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-2">
             <p>Sie haben nach der DSGVO das Recht auf:</p>

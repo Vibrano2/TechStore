@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { createOrder, createStripeSession, verifyStripeSession, downloadInvoicePdf, resendOrderConfirmation, uploadPaymentProof, fetchPublicBankDetails, fetchStoreConfig, validateCoupon } from '../services/ordersApi';
 import { computeTotals, DEFAULT_SHIPPING, type ShippingConfig } from '../lib/commerce';
 import { useSEO } from '../utils/useSEO';
+import { LOCALES } from '../i18n/translations';
 
 export interface SavedOrder {
   id: string;
@@ -41,13 +42,13 @@ export interface SavedOrder {
 }
 
 export const Checkout = () => {
-  const { cart, cartTotal, clearCart, t } = useShop();
+  const { cart, cartTotal, clearCart, t, language } = useShop();
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const [searchParams] = useSearchParams();
 
   useSEO({
-    title: 'Kasse & Bestellung abschließen | TechnikWelt',
-    description: 'Kasse bei TechnikWelt.',
+    title: t('checkoutSeoTitle'),
+    description: t('checkoutSeoDescription'),
     canonical: '/checkout'
   });
 
@@ -70,7 +71,7 @@ export const Checkout = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingStripe, setIsVerifyingStripe] = useState(false);
   const [completedOrderNumber, setCompletedOrderNumber] = useState('');
-  const [orderError, setOrderError] = useState(() => searchParams.get('payment_status') === 'cancelled' ? 'Die Zahlung über Stripe wurde abgebrochen. Ihre Artikel befinden sich weiterhin im Warenkorb.' : '');
+  const [orderError, setOrderError] = useState(() => searchParams.get('payment_status') === 'cancelled' ? t('checkoutStripeCancelled') : '');
 
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
   const [paymentMethod, setPaymentMethod] = useState<string>('stripe');
@@ -117,7 +118,7 @@ export const Checkout = () => {
           setIsCompleted(true);
           clearCart();
         } else {
-          setOrderError(res.error || 'Zahlungsverifizierung bei Stripe fehlgeschlagen.');
+          setOrderError(res.error || t('checkoutStripeVerifyFailed'));
         }
         setIsVerifyingStripe(false);
       };
@@ -154,10 +155,10 @@ export const Checkout = () => {
       emailInput, shippingMethod);
     if (res.valid) {
       setCouponDiscount(res.discount || 0);
-      setCouponMessage(`Gutschein angewendet: −${formatPrice(res.discount || 0)}`);
+      setCouponMessage(t('checkoutCouponApplied').replace('{amount}', formatPrice(res.discount || 0, language)));
     } else {
       setCouponDiscount(0);
-      setCouponMessage(res.error || 'Gutscheincode nicht gültig.');
+      setCouponMessage(res.error || t('checkoutCouponInvalid'));
     }
   };
 
@@ -179,7 +180,7 @@ export const Checkout = () => {
     setInvoiceDownloadError('');
     const res = await downloadInvoicePdf(completedOrderNumber);
     if (!res.success) {
-      setInvoiceDownloadError(res.error || 'Fehler beim Herunterladen der Rechnung.');
+      setInvoiceDownloadError(res.error || t('checkoutInvoiceDownloadFailed'));
     }
     setIsDownloadingInvoice(false);
   };
@@ -193,7 +194,7 @@ export const Checkout = () => {
     if (res.success) {
       setConfirmationSentMessage(t('confirmationResentSuccess'));
     } else {
-      setInvoiceDownloadError(res.error || 'Bestellbestätigung konnte nicht erneut gesendet werden.');
+      setInvoiceDownloadError(res.error || t('checkoutResendFailed'));
     }
     setIsResendingConfirmation(false);
   };
@@ -217,7 +218,7 @@ export const Checkout = () => {
     if (res.success) {
       setProofSuccessMessage(res.message || t('paymentProofSuccess'));
     } else {
-      setProofError(res.error || 'Fehler beim Übertragen des Zahlungsnachweises.');
+      setProofError(res.error || t('checkoutProofUploadFailed'));
     }
     setIsUploadingProof(false);
   };
@@ -257,7 +258,7 @@ export const Checkout = () => {
         window.location.href = res.checkout_url;
         return;
       } else {
-        setOrderError(res.error || 'Fehler beim Starten der Stripe-Zahlung. Bitte versuchen Sie es erneut.');
+        setOrderError(res.error || t('checkoutStripeStartFailed'));
         setIsSubmitting(false);
         return;
       }
@@ -270,7 +271,7 @@ export const Checkout = () => {
       setIsCompleted(true);
       clearCart();
     } else {
-      setOrderError(res.error || 'Fehler beim Aufgeben der Bestellung. Bitte versuchen Sie es erneut.');
+      setOrderError(res.error || t('checkoutOrderFailed'));
     }
     setIsSubmitting(false);
   };
@@ -281,9 +282,9 @@ export const Checkout = () => {
         <div className="w-16 h-16 bg-electric-50 text-electric-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
           <Loader2 size={36} className="animate-spin" />
         </div>
-        <h1 className="text-2xl font-bold text-navy-900 mb-2">Zahlung wird verifiziert...</h1>
+        <h1 className="text-2xl font-bold text-navy-900 mb-2">{t('checkoutVerifyingTitle')}</h1>
         <p className="text-neutral-600 text-sm leading-relaxed">
-          Ihre Zahlung über Stripe wird geprüft. Einen Moment bitte, Sie werden gleich zur offiziellen Bestellbestätigung weitergeleitet.
+          {t('checkoutVerifyingSub')}
         </p>
       </div>
     );
@@ -313,7 +314,7 @@ export const Checkout = () => {
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-navy-900 text-base">{t('bankTransfer')}</h3>
                   <span className="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                    Zahlung ausstehend
+                    {t('checkoutPaymentPending')}
                   </span>
                 </div>
                 <p className="text-xs text-neutral-600 mt-1 leading-relaxed">
@@ -384,8 +385,8 @@ export const Checkout = () => {
               </div>
 
               <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-200/60">
-                <span className="text-neutral-500 font-medium">Zu überweisender Betrag</span>
-                <span className="font-bold text-navy-900 text-sm">{formatPrice(total)}</span>
+                <span className="text-neutral-500 font-medium">{t('checkoutAmountToTransfer')}</span>
+                <span className="font-bold text-navy-900 text-sm">{formatPrice(total, language)}</span>
               </div>
             </div>
 
@@ -426,7 +427,7 @@ export const Checkout = () => {
                 <div>
                   <p className="text-navy-900 font-bold mb-0.5">{proofSuccessMessage}</p>
                   <p className="text-neutral-500 font-normal">
-                    Übermittelter Beleg: <strong className="font-mono text-navy-900">{proofFile?.name || 'ueberweisungsbeleg.pdf'}</strong>
+                    {t('checkoutSubmittedReceipt')} <strong className="font-mono text-navy-900">{proofFile?.name || 'ueberweisungsbeleg.pdf'}</strong>
                   </p>
                 </div>
               </div>
@@ -466,7 +467,7 @@ export const Checkout = () => {
                         <FileText size={18} className="text-electric-500 shrink-0" />
                         <div className="min-w-0">
                           <span className="font-semibold text-navy-900 truncate block">{proofFile.name}</span>
-                          <span className="text-[10px] text-neutral-400 block">{(proofFile.size / 1024).toFixed(0)} KB</span>
+                          <span className="text-[10px] text-neutral-400 block">{Math.round(proofFile.size / 1024).toLocaleString(LOCALES[language])} KB</span>
                         </div>
                       </div>
                       <button
@@ -476,7 +477,7 @@ export const Checkout = () => {
                           setProofFile(null);
                         }}
                         className="text-neutral-400 hover:text-status-error p-1 rounded hover:bg-neutral-100 cursor-pointer"
-                        title="Entfernen"
+                        title={t('removeLabel')}
                       >
                         <X size={15} />
                       </button>
@@ -531,7 +532,7 @@ export const Checkout = () => {
               <FileText size={20} />
             </div>
             <div>
-              <h3 className="font-bold text-navy-900 text-sm">Offizielle Rechnung (§14 UStG)</h3>
+              <h3 className="font-bold text-navy-900 text-sm">{t('checkoutOfficialInvoice')}</h3>
               <p className="text-xs text-neutral-500 mt-0.5 leading-relaxed">
                 {t('officialInvoiceNotice')}
               </p>
@@ -576,7 +577,7 @@ export const Checkout = () => {
             >
               {isResendingConfirmation ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> Sende...
+                  <Loader2 size={16} className="animate-spin" /> {t('checkoutSending')}
                 </>
               ) : (
                 <>
@@ -651,7 +652,7 @@ export const Checkout = () => {
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="name@beispiel.de"
+                    placeholder={t('checkoutPlaceholderEmail')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 outline-none text-sm"
                   />
                 </div>
@@ -684,7 +685,7 @@ export const Checkout = () => {
                       required
                       value={firstNameInput}
                       onChange={(e) => setFirstNameInput(e.target.value)}
-                      placeholder="Max"
+                      placeholder={t('checkoutPlaceholderFirstName')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 outline-none text-sm focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
@@ -697,7 +698,7 @@ export const Checkout = () => {
                       required
                       value={lastNameInput}
                       onChange={(e) => setLastNameInput(e.target.value)}
-                      placeholder="Mustermann"
+                      placeholder={t('checkoutPlaceholderLastName')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 outline-none text-sm focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
@@ -711,7 +712,7 @@ export const Checkout = () => {
                     required
                     value={streetInput}
                     onChange={(e) => setStreetInput(e.target.value)}
-                    placeholder="Musterstraße 12"
+                    placeholder={t('checkoutPlaceholderStreet')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 outline-none text-sm focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                   />
                 </div>
@@ -725,7 +726,7 @@ export const Checkout = () => {
                       required
                       value={postalCodeInput}
                       onChange={(e) => setPostalCodeInput(e.target.value)}
-                      placeholder="10115"
+                      placeholder={t('checkoutPlaceholderPostalCode')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 outline-none text-sm focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
@@ -738,7 +739,7 @@ export const Checkout = () => {
                       required
                       value={cityInput}
                       onChange={(e) => setCityInput(e.target.value)}
-                      placeholder="Berlin"
+                      placeholder={t('checkoutPlaceholderCity')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 outline-none text-sm focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20"
                     />
                   </div>
@@ -783,7 +784,7 @@ export const Checkout = () => {
                         <div className="text-xs text-neutral-500">{t('standardShippingTime')}</div>
                       </div>
                     </div>
-                    <div className="font-bold text-navy-900 text-sm">{standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee)}</div>
+                    <div className="font-bold text-navy-900 text-sm">{standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee, language)}</div>
                   </label>
                   <label className={`flex items-center justify-between border rounded-xl p-4 cursor-pointer transition-colors ${shippingMethod === 'express' ? 'border-electric-500 bg-electric-50/20' : 'border-neutral-200 hover:bg-neutral-50'}`}>
                     <div className="flex items-center gap-3">
@@ -800,7 +801,7 @@ export const Checkout = () => {
                         <div className="text-xs text-neutral-500">{t('expressShippingTime')}</div>
                       </div>
                     </div>
-                    <div className="font-bold text-navy-900 text-sm">{formatPrice(shippingConfig.expressShipping)}</div>
+                    <div className="font-bold text-navy-900 text-sm">{formatPrice(shippingConfig.expressShipping, language)}</div>
                   </label>
                 </div>
                 <div className="flex gap-3">
@@ -811,7 +812,7 @@ export const Checkout = () => {
             )}
             {step > 3 && (
               <p className="text-sm text-neutral-600 font-medium">
-                {shippingMethod === 'express' ? `${t('expressShippingTitle')} (${formatPrice(shippingConfig.expressShipping)})` : `${t('standardShippingTitle')} (${standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee)})`}
+                {shippingMethod === 'express' ? `${t('expressShippingTitle')} (${formatPrice(shippingConfig.expressShipping, language)})` : `${t('standardShippingTitle')} (${standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee, language)})`}
               </p>
             )}
           </div>
@@ -824,7 +825,7 @@ export const Checkout = () => {
               <form onSubmit={handlePlaceOrder}>
                 <div className="space-y-3 mb-6">
                   {[
-                    { id: 'stripe', label: 'Kreditkarte (Stripe)', isBank: false, isStripe: true },
+                    { id: 'stripe', label: t('checkoutCreditCardStripe'), isBank: false, isStripe: true },
                     { id: 'bank_transfer', label: t('bankTransfer'), isBank: true, isStripe: false },
                   ].map((method) => {
                     const isSelected = paymentMethod === method.id || paymentMethod === method.label;
@@ -851,12 +852,12 @@ export const Checkout = () => {
                             </span>
                             {method.isStripe && (
                               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                Sofort & Sicher
+                                {t('checkoutInstantSecure')}
                               </span>
                             )}
                             {method.isBank && (
                               <span className="text-[11px] font-semibold text-electric-600 bg-electric-50 border border-electric-200 px-2 py-0.5 rounded-full">
-                                Vorkasse
+                                {t('checkoutPrepayment')}
                               </span>
                             )}
                           </div>
@@ -867,20 +868,20 @@ export const Checkout = () => {
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-navy-900 flex items-center gap-1.5">
                                 <CreditCard size={15} className="text-electric-500" />
-                                Sichere Stripe-Zahlungsabwicklung
+                                {t('checkoutStripeProcessingTitle')}
                               </span>
                               <span className="text-[10px] font-semibold text-neutral-600 bg-white border border-neutral-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                                <Shield size={11} className="text-status-success" /> 256-Bit SSL
+                                <Shield size={11} className="text-status-success" /> {t('checkoutSsl256')}
                               </span>
                             </div>
 
                             <p className="text-xs text-neutral-600 leading-relaxed">
-                              Sie werden nach Klick auf <strong>„Weiter zu Stripe“</strong> direkt zur offiziellen, geschützten Zahlungsseite von Stripe weitergeleitet, um Ihren Einkauf sicher abzuschließen.
+                              {t('checkoutStripeRedirectBefore')}<strong>{t('checkoutContinueToStripe')}</strong>{t('checkoutStripeRedirectAfter')}
                             </p>
 
                             <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
                               <span className="flex items-center gap-1">
-                                <Lock size={12} className="text-status-success" /> 3D Secure 2.0 Authentifizierung
+                                <Lock size={12} className="text-status-success" /> {t('checkout3dSecure')}
                               </span>
                               <span className="font-semibold text-neutral-600">Stripe PCI-DSS Level 1</span>
                             </div>
@@ -894,7 +895,7 @@ export const Checkout = () => {
                             </p>
                             {!bankDetails && (
                               <p className="text-status-error font-medium">
-                                Banküberweisung ist derzeit nicht verfügbar. Bitte wählen Sie eine andere Zahlungsart.
+                                {t('checkoutBankUnavailable')}
                               </p>
                             )}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-neutral-50 p-2.5 rounded-md border border-neutral-200/60">
@@ -914,7 +915,7 @@ export const Checkout = () => {
                             <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200/80 rounded-md text-[11px] text-amber-900 flex items-start gap-2">
                               <AlertCircle size={15} className="shrink-0 text-amber-600 mt-0.5" />
                               <span className="leading-snug">
-                                <strong>Zahlungsnachweis erbeten:</strong> Nach Abschluss der Bestellung können Sie Ihren Überweisungsbeleg (Screenshot oder PDF) direkt hochladen, um die Bearbeitung und den sofortigen Versand freizugeben.
+                                <strong>{t('checkoutProofRequestedTitle')}</strong> {t('checkoutProofRequestedText')}
                               </span>
                             </div>
                           </div>
@@ -939,15 +940,15 @@ export const Checkout = () => {
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 size={20} className="animate-spin" /> {paymentMethod === 'stripe' ? 'Weiterleitung zu Stripe...' : t('orderProcessing')}
+                        <Loader2 size={20} className="animate-spin" /> {paymentMethod === 'stripe' ? t('checkoutRedirectingToStripe') : t('orderProcessing')}
                       </>
                     ) : paymentMethod === 'stripe' ? (
                       <>
-                        <ExternalLink size={20} /> Weiter zu Stripe & sicher bezahlen ({formatPrice(total)})
+                        <ExternalLink size={20} /> {t('checkoutPayWithStripe').replace('{total}', formatPrice(total, language))}
                       </>
                     ) : (
                       <>
-                        <Shield size={20} /> {t('placeOrder')} ({formatPrice(total)})
+                        <Shield size={20} /> {t('placeOrder')} ({formatPrice(total, language)})
                       </>
                     )}
                   </button>
@@ -976,7 +977,7 @@ export const Checkout = () => {
                   <div className="flex-1 text-sm min-w-0">
                     <div className="font-semibold text-navy-900 truncate">{item.product.name}</div>
                     <div className="text-xs text-neutral-500">{item.product.brand}</div>
-                    <div className="text-xs font-bold text-navy-900 mt-1">{formatPrice(item.product.price * item.quantity)}</div>
+                    <div className="text-xs font-bold text-navy-900 mt-1">{formatPrice(item.product.price * item.quantity, language)}</div>
                   </div>
                 </div>
               ))}
@@ -985,41 +986,41 @@ export const Checkout = () => {
             <div className="space-y-3 text-sm mb-6 pb-6 border-t border-b border-neutral-200 pt-6">
               <div className="flex justify-between text-neutral-600">
                 <span>{t('subtotal')}</span>
-                <span className="font-semibold text-navy-900">{formatPrice(cartTotal)}</span>
+                <span className="font-semibold text-navy-900">{formatPrice(cartTotal, language)}</span>
               </div>
               <div className="flex justify-between text-neutral-500 text-xs">
                 <span>{t('taxIncluded')} (19%)</span>
-                <span>{formatPrice(vatAmount)}</span>
+                <span>{formatPrice(vatAmount, language)}</span>
               </div>
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-green-700">
-                  <span>Gutschein ({couponCode.trim().toUpperCase()})</span>
-                  <span>−{formatPrice(couponDiscount)}</span>
+                  <span>{t('checkoutCouponLabel').replace('{code}', couponCode.trim().toUpperCase())}</span>
+                  <span>−{formatPrice(couponDiscount, language)}</span>
                 </div>
               )}
               <div className="flex gap-2 pt-1">
                 <input value={couponCode} onChange={(e) => setCouponCode(e.target.value)}
-                  placeholder="Gutscheincode" aria-label="Gutscheincode"
+                  placeholder={t('checkoutCouponCode')} aria-label={t('checkoutCouponCode')}
                   className="flex-1 min-w-0 border border-neutral-300 rounded-lg px-3 py-2 text-sm" />
                 <button type="button" onClick={handleApplyCoupon}
                   className="bg-navy-900 text-white rounded-lg px-4 py-2 text-sm font-bold">
-                  Einlösen
+                  {t('checkoutRedeem')}
                 </button>
               </div>
               {couponMessage && <p className="text-xs text-neutral-600">{couponMessage}</p>}
               <p className="text-[11px] text-neutral-400">
-                Gratis-Versand ab {formatPrice(shippingConfig.freeShippingThreshold)} (nach Rabatt), sonst {formatPrice(shippingConfig.standardShipping)}.
+                {t('checkoutFreeShippingNote').replace('{threshold}', formatPrice(shippingConfig.freeShippingThreshold, language)).replace('{fee}', formatPrice(shippingConfig.standardShipping, language))}
               </p>
               <div className="flex justify-between text-neutral-600">
                 <span>{t('shipping')}</span>
-                <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee)}</span>
+                <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee, language)}</span>
               </div>
             </div>
 
             <div className="flex justify-between items-end">
               <span className="font-bold text-navy-900">{t('total')}</span>
               <span className="text-2xl font-bold text-navy-900">
-                {formatPrice(total)}
+                {formatPrice(total, language)}
               </span>
             </div>
           </div>

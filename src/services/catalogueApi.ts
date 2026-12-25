@@ -1,6 +1,28 @@
 import { useEffect, useState } from 'react';
 import type { Product } from '../types';
 import { API_BASE, apiFetch} from './apiConfig';
+type DescMap = Record<string, { en: string; fr: string; es: string }>;
+let descShort: DescMap | null = null;
+let descFull: DescMap | null = null;
+// Lazy-load the ~155KB description translations only for non-German UI,
+// keeping the initial bundle (and first paint) lean.
+async function ensureDescriptions(): Promise<void> {
+  if (!activeDescriptionLanguage() || descShort) return;
+  const mod = await import('../i18n/productDescriptions');
+  descShort = mod.productShortDescriptions;
+  descFull = mod.productDescriptions;
+}
+
+// The backend serves German descriptions. For a non-German UI
+// language, swap in the translated short/full description for the
+// product id when one exists; otherwise keep the German text.
+function activeDescriptionLanguage(): 'en' | 'fr' | 'es' | null {
+  try {
+    const saved = localStorage.getItem('technikwelt_lang') || localStorage.getItem('techstore_lang');
+    if (saved === 'en' || saved === 'fr' || saved === 'es') return saved;
+  } catch { /* ignore */ }
+  return null;
+}
 
 // Storefront catalogue comes from the backend API only (C6). There is
 // no mock fallback: on failure or an empty catalogue the UI shows an
@@ -27,14 +49,18 @@ function mapProduct(raw: Record<string, unknown>): Product {
   const reviewCount = Number(raw.review_count ?? 0);
   const rating = reviewCount > 0 && raw.rating != null ? Number(raw.rating) : 0;
   const compliance = raw.emobility_compliance as Record<string, unknown> | null | undefined;
+  const id = String(raw.id);
+  const lang = activeDescriptionLanguage();
+  const translatedShort = lang ? descShort?.[id]?.[lang] : undefined;
+  const translatedFull = lang ? descFull?.[id]?.[lang] : undefined;
   return {
-    id: String(raw.id),
+    id,
     slug: String(raw.slug ?? raw.id),
     name: String(raw.name ?? ''),
     brand: String(raw.brand ?? ''),
     category: String(raw.category ?? ''),
-    shortDescription: String(raw.short_description ?? ''),
-    description: String(raw.description ?? raw.short_description ?? ''),
+    shortDescription: translatedShort ?? String(raw.short_description ?? ''),
+    description: translatedFull ?? String(raw.description ?? raw.short_description ?? ''),
     price,
     originalPrice,
     discountPercentage: originalPrice
@@ -107,6 +133,7 @@ async function fetchCataloguePage(url: string): Promise<{ results: unknown[]; ne
 }
 
 async function fetchAllProducts(firstUrl: string): Promise<Product[]> {
+  await ensureDescriptions();
   const products: Product[] = [];
   let url: string | null = firstUrl;
   while (url) {
@@ -141,6 +168,17 @@ async function loadCatalogue(): Promise<void> {
   return inflight;
 }
 
+let cacheLanguage = '';
+export function resetCatalogueForLanguage(lang: string): void {
+  if (cacheLanguage === lang) return;
+  const first = cacheLanguage === '';
+  cacheLanguage = lang;
+  if (first) return;
+  cache = { products: [], status: 'loading' };
+  emit();
+  void loadCatalogue();
+}
+
 export function useProducts(): CatalogueState {
   const [state, setState] = useState<CatalogueState>(cache);
   useEffect(() => {
@@ -161,6 +199,7 @@ export function useProducts(): CatalogueState {
 
 export async function fetchProductDetail(slugOrId: string): Promise<Product | null> {
   try {
+    await ensureDescriptions();
     const res = await apiFetch(`${API_BASE}/products/${encodeURIComponent(slugOrId)}/`, { cache: 'no-store' });
     if (!res.ok) return null;
     return mapProduct(await res.json());

@@ -4,6 +4,7 @@ import type { SavedOrder } from '../../pages/Checkout';
 import type { OrderReturn, ReturnReason, RefundMethod, ReturnItemData } from '../../types';
 import { createOrderReturn, downloadReturnLabelPdf } from '../../services/returnsApi';
 import { formatPrice } from '../../utils/formatPrice';
+import { useShop } from '../../context/ShopContext';
 
 interface ReturnModalProps {
   isOpen: boolean;
@@ -15,14 +16,14 @@ interface ReturnModalProps {
   onReturnCreated: (returnData: OrderReturn) => void;
 }
 
-const REASONS: { code: ReturnReason; label: string }[] = [
-  { code: 'not_liked', label: 'Artikel gefällt nicht / entspricht nicht den Erwartungen' },
-  { code: 'not_as_described', label: 'Artikel weicht von der Beschreibung ab' },
-  { code: 'wrong_item', label: 'Falscher Artikel geliefert' },
-  { code: 'defective_on_arrival', label: 'Defekt bei Lieferung (Transportschaden)' },
-  { code: 'better_price', label: 'Günstigeren Preis gefunden' },
-  { code: 'ordered_by_mistake', label: 'Versehentlich bestellt' },
-  { code: 'other', label: 'Sonstiger Grund' },
+const REASONS: { code: ReturnReason; labelKey: string }[] = [
+  { code: 'not_liked', labelKey: 'retReasonNotLiked' },
+  { code: 'not_as_described', labelKey: 'retReasonNotAsDescribed' },
+  { code: 'wrong_item', labelKey: 'retReasonWrongItem' },
+  { code: 'defective_on_arrival', labelKey: 'retReasonDefective' },
+  { code: 'better_price', labelKey: 'retReasonBetterPrice' },
+  { code: 'ordered_by_mistake', labelKey: 'retReasonMistake' },
+  { code: 'other', labelKey: 'retReasonOther' },
 ];
 
 export const ReturnModal: React.FC<ReturnModalProps> = ({
@@ -34,6 +35,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
   initialOrderId,
   onReturnCreated,
 }) => {
+  const { t, language } = useShop();
   const [selectedOrderId, setSelectedOrderId] = useState<string>(initialOrderId || (orders[0]?.orderNumber || orders[0]?.id || ''));
   const activeOrder = orders.find((o) => (o.orderNumber || o.id) === selectedOrderId) || orders[0];
 
@@ -120,7 +122,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
     setError(null);
 
     if (!selectedOrderId.trim()) {
-      setError('Bitte wählen Sie eine gültige Bestellnummer aus.');
+      setError(t('retSelectOrderError'));
       return;
     }
 
@@ -140,7 +142,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
     }
 
     if (activeOrder && activeOrder.items.length > 0 && itemsToReturn.length === 0) {
-      setError('Bitte wählen Sie mindestens einen Artikel zur Rücksendung aus.');
+      setError(t('retSelectItemError'));
       return;
     }
 
@@ -161,10 +163,10 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
         setCreatedReturn(res.returnData);
         onReturnCreated(res.returnData);
       } else {
-        setError(res.error || 'Rücksendung konnte nicht erstellt werden.');
+        setError(res.error || t('retCreateError'));
       }
     } catch {
-      setError('Netzwerkfehler beim Absenden der Rücksendung.');
+      setError(t('retNetworkError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -195,16 +197,16 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
             </div>
             <div>
               <h2 id="return-modal-title" className="text-lg font-bold text-navy-900">
-                Rücksendung veranlassen (14 Tage Widerrufsrecht)
+                {t('retTitle')}
               </h2>
               <p className="text-xs text-neutral-500">
-                Retourenlabel nach Prüfung • Gesetzlicher Widerruf gem. § 355 BGB
+                {t('retSubtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Modal schließen"
+            aria-label={t('authCloseModal')}
             className="text-neutral-400 hover:text-navy-900 p-2 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
           >
             <X size={20} />
@@ -218,33 +220,33 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                 <CheckCircle size={36} />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-navy-900">Rücksendeantrag erfolgreich erstellt!</h3>
+                <h3 className="text-xl font-bold text-navy-900">{t('retSuccessTitle')}</h3>
                 <p className="text-xs text-neutral-500 mt-1">
-                  Ihr Rücksendeantrag wurde erfasst. Das Retourenlabel erhalten Sie nach Prüfung.
+                  {t('retSuccessBody')}
                 </p>
               </div>
 
               <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-5 text-left space-y-3 max-w-md mx-auto">
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Retouren-Nummer (RMA):</span>
+                  <span className="text-neutral-500 font-medium">{t('retRmaLabel')}</span>
                   <span className="font-bold text-electric-600 font-mono text-sm">{createdReturn.id}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Bestellnummer:</span>
+                  <span className="text-neutral-500 font-medium">{t('miscOrderNumber')}:</span>
                   <span className="font-bold text-navy-900">{createdReturn.order_id}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">Sendungsnummer:</span>
+                  <span className="text-neutral-500 font-medium">{t('retTrackingLabel')}</span>
                   <span className="font-mono text-neutral-800">{createdReturn.return_tracking_number}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-neutral-500 font-medium">Erstattungsbetrag:</span>
-                  <span className="font-bold text-navy-900">{formatPrice(createdReturn.refund_amount)}</span>
+                  <span className="text-neutral-500 font-medium">{t('retRefundAmountLabel')}</span>
+                  <span className="font-bold text-navy-900">{formatPrice(createdReturn.refund_amount, language)}</span>
                 </div>
               </div>
 
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 text-left max-w-md mx-auto leading-relaxed">
-                <strong>Nächste Schritte:</strong> Wir prüfen Ihren Antrag und teilen Ihnen mit, wie die Rücksendung erfolgt.
+                {t('retNextSteps')}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2 max-w-md mx-auto">
@@ -257,12 +259,12 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                   {isDownloadingPdf ? (
                     <>
                       <Loader2 size={15} className="animate-spin" />
-                      <span>PDF wird erstellt...</span>
+                      <span>{t('retPdfCreating')}</span>
                     </>
                   ) : (
                     <>
                       <Download size={15} />
-                      <span>Retourenschein (PDF)</span>
+                      <span>{t('retLabelPdf')}</span>
                     </>
                   )}
                 </button>
@@ -271,7 +273,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                   onClick={onClose}
                   className="btn-secondary py-2.5 px-5 text-xs cursor-pointer"
                 >
-                  Fertigstellen
+                  {t('retFinish')}
                 </button>
               </div>
             </div>
@@ -286,7 +288,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  1. Zugehörige Bestellung wählen <span className="text-red-500">*</span>
+                  {t('retStepOrder')} <span className="text-red-500">*</span>
                 </label>
                 {orders.length > 0 ? (
                   <select
@@ -297,7 +299,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                   >
                     {orders.map((ord) => (
                       <option key={ord.id} value={ord.orderNumber || ord.id}>
-                        {ord.orderNumber || ord.id} • {ord.date} • {formatPrice(ord.total)} ({ord.items.length} Artikel)
+                        {ord.orderNumber || ord.id} • {ord.date} • {formatPrice(ord.total, language)} ({t('retItemsCount').replace('{count}', String(ord.items.length))})
                       </option>
                     ))}
                   </select>
@@ -306,7 +308,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                     type="text"
                     value={selectedOrderId}
                     onChange={(e) => setSelectedOrderId(e.target.value)}
-                    placeholder="z. B. TS-DE-123456"
+                    placeholder={t('miscExampleOrder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs font-medium bg-white focus:border-electric-500 outline-none"
                     required
                   />
@@ -316,7 +318,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
               {activeOrder && activeOrder.items.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                    2. Zu retournierende Artikel auswählen <span className="text-red-500">*</span>
+                    {t('retStepItems')} <span className="text-red-500">*</span>
                   </label>
                   <div className="border border-neutral-200 rounded-xl divide-y divide-neutral-100 overflow-hidden bg-neutral-50/50">
                     {activeOrder.items.map((item) => {
@@ -346,13 +348,13 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="font-semibold text-xs text-navy-900 truncate">{item.name}</div>
-                              <div className="text-[11px] text-neutral-500">{formatPrice(item.price)} pro Stück</div>
+                              <div className="text-[11px] text-neutral-500">{t('retPerPiece').replace('{price}', formatPrice(item.price, language))}</div>
                             </div>
                           </label>
 
                           {isChecked && item.quantity > 1 && (
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[11px] text-neutral-500">Menge:</span>
+                              <span className="text-[11px] text-neutral-500">{t('miscQuantity')}:</span>
                               <input
                                 type="number"
                                 min={1}
@@ -372,7 +374,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  3. Rücksendegrund <span className="text-red-500">*</span>
+                  {t('retStepReason')} <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={reason}
@@ -381,7 +383,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                 >
                   {REASONS.map((r) => (
                     <option key={r.code} value={r.code}>
-                      {r.label}
+                      {t(r.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -389,7 +391,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  4. Bevorzugter Erstattungsweg <span className="text-red-500">*</span>
+                  {t('retStepRefund')} <span className="text-red-500">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
@@ -408,9 +410,9 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                       className="mt-0.5 text-electric-600 cursor-pointer"
                     />
                     <div>
-                      <div className="font-semibold text-xs text-navy-900">Ursprüngliche Zahlungsart</div>
+                      <div className="font-semibold text-xs text-navy-900">{t('retRefundOriginal')}</div>
                       <div className="text-[11px] text-neutral-500 mt-0.5">
-                        Rücküberweisung auf Stripe (Kreditkarte/Wallets) oder Bankkonto
+                        {t('retRefundOriginalDesc')}
                       </div>
                     </div>
                   </label>
@@ -431,9 +433,9 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                       className="mt-0.5 text-electric-600 cursor-pointer"
                     />
                     <div>
-                      <div className="font-semibold text-xs text-navy-900">Guthaben auf Kundenkonto</div>
+                      <div className="font-semibold text-xs text-navy-900">{t('retRefundCredit')}</div>
                       <div className="text-[11px] text-neutral-500 mt-0.5">
-                        Sofort nach Eingang für zukünftige Einkäufe verfügbar
+                        {t('retRefundCreditDesc')}
                       </div>
                     </div>
                   </label>
@@ -442,12 +444,12 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-                  5. Zusätzliche Anmerkungen (optional)
+                  {t('retStepNotes')}
                 </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Geben Sie hier zusätzliche Details oder Bemerkungen für unser Prüfteam an..."
+                  placeholder={t('retNotesPlaceholder')}
                   rows={2}
                   className="w-full border border-neutral-300 rounded-lg p-2.5 text-xs bg-white focus:border-electric-500 outline-none resize-none"
                 />
@@ -456,7 +458,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
               <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-3">
                 <div className="text-[11px] text-neutral-500 flex items-center gap-1.5">
                   <Package size={14} className="text-electric-500 shrink-0" />
-                  <span>Rückversand nach Prüfung des Antrags</span>
+                  <span>{t('retShippingAfterReview')}</span>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -464,7 +466,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                     onClick={onClose}
                     className="btn-secondary py-2 px-4 text-xs cursor-pointer"
                   >
-                    Abbrechen
+                    {t('miscCancel')}
                   </button>
                   <button
                     type="submit"
@@ -474,11 +476,11 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                     {isSubmitting ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        <span>Wird angelegt...</span>
+                        <span>{t('retCreating')}</span>
                       </>
                     ) : (
                       <>
-                        <span>Retourenlabel anfordern</span>
+                        <span>{t('retRequestLabel')}</span>
                         <ArrowRight size={14} />
                       </>
                     )}

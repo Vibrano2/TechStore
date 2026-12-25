@@ -23,32 +23,30 @@ import {
   saveStoredChatHistory
 } from '../../services/aiChatService';
 import logoSvg from '../../assets/logo.webp';
+import { useShop } from '../../context/ShopContext';
+import { formatPrice } from '../../utils/formatPrice';
+import { LOCALES, type Language } from '../../i18n/translations';
 
-const getFormattedTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const getFormattedTime = (lang: Language) => new Date().toLocaleTimeString(LOCALES[lang], { hour: '2-digit', minute: '2-digit' });
 const makeMessageId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
-const INITIAL_MESSAGES: ChatMessage[] = [
-  {
-    id: 'welcome-msg',
-    sender: 'assistant',
-    text: `Hallo! Ich helfe Ihnen bei Fragen zu Bestellungen, Widerruf und Gewährleistung. Wie kann ich Sie unterstützen?`,
-    timestamp: '09:00',
-  },
-];
-
-const QUICK_PROMPTS = [
-  '📱 Welches Smartphone empfehlen Sie?',
-  '📦 Wo ist meine Bestellung?',
-  '🔄 Wie funktioniert die Retoure?',
-  '🛡️ Wie läuft ein Garantiefall ab?',
-  '⚡ E-Scooter mit Straßenzulassung',
+const QUICK_PROMPT_KEYS = [
+  'chatQuickSmartphone',
+  'chatQuickOrder',
+  'chatQuickReturn',
+  'chatQuickWarranty',
+  'chatQuickScooter',
 ];
 
 export const ChatbotWidget: React.FC = () => {
+  const { t, language } = useShop();
+  const initialMessages: ChatMessage[] = [
+    { id: 'welcome-msg', sender: 'assistant', text: t('chatWelcome'), timestamp: '09:00' },
+  ];
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const saved = getStoredChatHistory();
-    return saved.length > 0 ? saved : INITIAL_MESSAGES;
+    return saved.length > 0 ? saved : initialMessages;
   });
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -91,7 +89,7 @@ export const ChatbotWidget: React.FC = () => {
       id: makeMessageId('user'),
       sender: 'user',
       text: textToSend,
-      timestamp: getFormattedTime(),
+      timestamp: getFormattedTime(language),
     };
 
     const newMessages = [...messages, userMessage];
@@ -105,7 +103,7 @@ export const ChatbotWidget: React.FC = () => {
         id: makeMessageId('assistant'),
         sender: 'assistant',
         text: result.text,
-        timestamp: getFormattedTime(),
+        timestamp: getFormattedTime(language),
         suggestedProducts: result.products,
       };
       setMessages([...newMessages, assistantMessage]);
@@ -113,8 +111,8 @@ export const ChatbotWidget: React.FC = () => {
       const errorMsg: ChatMessage = {
         id: makeMessageId('err'),
         sender: 'assistant',
-        text: 'Entschuldigung, es gab einen kurzen Verbindungsfehler. Bitte versuchen Sie es erneut oder wenden Sie sich an kontakt@technikwelt.de.',
-        timestamp: getFormattedTime(),
+        text: t('chatError'),
+        timestamp: getFormattedTime(language),
       };
       setMessages([...newMessages, errorMsg]);
     } finally {
@@ -123,8 +121,8 @@ export const ChatbotWidget: React.FC = () => {
   };
 
   const handleResetChat = () => {
-    if (window.confirm('Möchten Sie den Chatverlauf wirklich zurücksetzen?')) {
-      setMessages(INITIAL_MESSAGES);
+    if (window.confirm(t('chatResetConfirm'))) {
+      setMessages(initialMessages);
       saveStoredChatHistory([]);
     }
   };
@@ -233,18 +231,18 @@ export const ChatbotWidget: React.FC = () => {
             <Sparkles size={16} />
           </div>
           <div className="flex-1 text-xs text-navy-900 leading-snug">
-            <p className="font-semibold text-navy-900">Fragen zum Einkauf?</p>
-            <p className="text-neutral-500 mt-0.5">Unser KI-Berater hilft Ihnen bei Produkten, Retouren & Garantie.</p>
+            <p className="font-semibold text-navy-900">{t('chatGreetingTitle')}</p>
+            <p className="text-neutral-500 mt-0.5">{t('chatGreetingBody')}</p>
             <button
               onClick={handleOpenWidget}
               className="mt-2 text-electric-500 hover:text-electric-600 font-bold inline-flex items-center gap-1 text-[11px]"
             >
-              Jetzt Chat starten <ArrowRight size={12} />
+              {t('chatStart')} <ArrowRight size={12} />
             </button>
           </div>
           <button
             onClick={() => setShowGreetingBubble(false)}
-            aria-label="Hinweis schließen"
+            aria-label={t('chatCloseHint')}
             className="text-neutral-400 hover:text-neutral-600 p-0.5"
           >
             <X size={14} />
@@ -255,7 +253,7 @@ export const ChatbotWidget: React.FC = () => {
       {/* Floating Chat Launcher Button */}
       <button
         onClick={() => (isOpen ? setIsOpen(false) : handleOpenWidget())}
-        aria-label={isOpen ? 'Chatbot schließen' : 'KI-Berater öffnen'}
+        aria-label={isOpen ? t('chatClose') : t('chatOpen')}
         className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-14 h-14 bg-navy-900 hover:bg-navy-900/90 text-white rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-electric-500/20 group border-2 border-white"
       >
         <div className="relative">
@@ -280,25 +278,25 @@ export const ChatbotWidget: React.FC = () => {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="TechnikWelt KI-Berater Chatfenster"
+          aria-label={t('chatWindowAria')}
           className="fixed bottom-20 md:bottom-22 right-3 sm:right-6 z-50 w-[94vw] sm:w-[410px] h-[min(540px,calc(100dvh-130px))] max-h-[calc(100dvh-130px)] bg-white rounded-2xl shadow-2xl border border-[#E3E8EF] flex flex-col overflow-hidden animate-fadeIn"
         >
           {/* Header */}
           <div className="bg-navy-900 text-white p-3.5 px-4 flex items-center justify-between shadow-md">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 bg-white rounded-lg p-1 flex items-center justify-center shrink-0 shadow-sm">
-                <img src={logoSvg} alt="TechnikWelt Logo" className="w-full h-full object-contain" />
+                <img src={logoSvg} alt={t('chatLogoAlt')} className="w-full h-full object-contain" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm tracking-tight">TechnikWelt KI-Berater</h3>
+                  <h3 className="font-bold text-sm tracking-tight">{t('chatTitle')}</h3>
                   <span className="inline-flex items-center gap-1 bg-electric-500/20 text-gold-400 border border-electric-500/30 text-[10px] font-semibold px-1.5 py-0.2 rounded-full">
-                    <Sparkles size={9} /> AI
+                    <Sparkles size={9} /> {t('chatAiBadge')}
                   </span>
                 </div>
                 <p className="text-[11px] text-neutral-300 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-ping" />
-                  <span>Online • Antwortet sofort</span>
+                  <span>{t('chatOnline')}</span>
                 </p>
               </div>
             </div>
@@ -306,8 +304,8 @@ export const ChatbotWidget: React.FC = () => {
             <div className="flex items-center gap-1">
               <button
                 onClick={handleToggleSettings}
-                aria-label="KI-Einstellungen"
-                title="API-Schlüssel konfigurieren"
+                aria-label={t('chatSettingsAria')}
+                title={t('chatSettingsTitle')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   showSettings ? 'bg-white/20 text-white' : 'text-neutral-300 hover:text-white hover:bg-white/10'
                 }`}
@@ -316,15 +314,15 @@ export const ChatbotWidget: React.FC = () => {
               </button>
               <button
                 onClick={handleResetChat}
-                aria-label="Chat zurücksetzen"
-                title="Chatverlauf leeren"
+                aria-label={t('chatResetAria')}
+                title={t('chatResetTitle')}
                 className="p-1.5 text-neutral-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
               >
                 <RotateCcw size={16} />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                aria-label="Fenster minimieren"
+                aria-label={t('chatMinimise')}
                 className="p-1.5 text-neutral-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
               >
                 <ChevronDown size={18} />
@@ -338,7 +336,7 @@ export const ChatbotWidget: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold flex items-center gap-1.5">
                   <Key size={14} className="text-electric-500" />
-                  Gemini API-Schlüssel (Optional)
+                  {t('chatApiKeyLabel')}
                 </span>
                 <button
                   onClick={() => setShowSettings(false)}
@@ -348,7 +346,7 @@ export const ChatbotWidget: React.FC = () => {
                 </button>
               </div>
               <p className="text-[11px] text-neutral-500 mb-2 leading-relaxed">
-                Hinterlegen Sie Ihren kostenlosen Google Gemini API-Schlüssel für noch tiefere KI-Dialoge. Ohne Schlüssel antwortet der intelligente Katalog-Assistent.
+                {t('chatApiKeyHint')}
               </p>
               <form onSubmit={handleSaveApiKey} className="flex gap-2">
                 <input
@@ -362,7 +360,7 @@ export const ChatbotWidget: React.FC = () => {
                   type="submit"
                   className="bg-electric-500 hover:bg-electric-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition-colors flex items-center gap-1 shadow-xs"
                 >
-                  {apiKeySavedNotice ? <Check size={14} /> : 'Speichern'}
+                  {apiKeySavedNotice ? <Check size={14} /> : t('miscSave')}
                 </button>
               </form>
               <div className="mt-2 text-[10px] text-neutral-400 flex items-center justify-between">
@@ -372,7 +370,7 @@ export const ChatbotWidget: React.FC = () => {
                   rel="noopener noreferrer"
                   className="text-electric-500 hover:underline flex items-center gap-0.5"
                 >
-                  Kostenlosen Key bei Google AI Studio holen <ExternalLink size={10} />
+                  {t('chatGetKey')} <ExternalLink size={10} />
                 </a>
                 {getStoredApiKey() && (
                   <button
@@ -383,7 +381,7 @@ export const ChatbotWidget: React.FC = () => {
                     }}
                     className="text-status-error hover:underline"
                   >
-                    Key entfernen
+                    {t('chatRemoveKey')}
                   </button>
                 )}
               </div>
@@ -406,7 +404,7 @@ export const ChatbotWidget: React.FC = () => {
                 >
                   {msg.sender === 'assistant' ? (
                     <div className="space-y-1">
-                      {renderFormattedText(msg.text)}
+                      {renderFormattedText(msg.id === 'welcome-msg' ? t('chatWelcome') : msg.id.startsWith('err-') ? t('chatError') : msg.text)}
                     </div>
                   ) : (
                     <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -417,7 +415,7 @@ export const ChatbotWidget: React.FC = () => {
                 {msg.suggestedProducts && msg.suggestedProducts.length > 0 && (
                   <div className="w-full mt-2.5 space-y-2">
                     <p className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">
-                      Empfohlene Artikel:
+                      {t('chatRecommended')}
                     </p>
                     <div className="grid grid-cols-1 gap-2">
                       {msg.suggestedProducts.map((prod) => (
@@ -445,7 +443,7 @@ export const ChatbotWidget: React.FC = () => {
                               {prod.name}
                             </h4>
                             <div className="flex items-center gap-2 mt-0.5 text-[11px]">
-                              <span className="font-bold text-navy-900">{prod.price.toFixed(2)} €</span>
+                              <span className="font-bold text-navy-900">{formatPrice(prod.price, language)}</span>
                               <span className="flex items-center text-amber-500 text-[10px]">
                                 <Star size={10} className="fill-current mr-0.5" />
                                 {prod.rating}
@@ -453,7 +451,7 @@ export const ChatbotWidget: React.FC = () => {
                             </div>
                           </div>
                           <span className="text-electric-500 font-semibold text-[11px] shrink-0 group-hover:translate-x-0.5 transition-transform">
-                            Details →
+                            {t('chatDetails')}
                           </span>
                         </Link>
                       ))}
@@ -482,13 +480,13 @@ export const ChatbotWidget: React.FC = () => {
           {/* Quick Prompts */}
           {messages.length <= 3 && !isLoading && (
             <div className="p-2 px-3 bg-white border-t border-[#E3E8EF] overflow-x-auto scrollbar-none flex gap-1.5">
-              {QUICK_PROMPTS.map((prompt, pIdx) => (
+              {QUICK_PROMPT_KEYS.map((promptKey, pIdx) => (
                 <button
                   key={pIdx}
-                  onClick={() => handleSendMessage(prompt)}
+                  onClick={() => handleSendMessage(t(promptKey))}
                   className="bg-neutral-50 hover:bg-neutral-100 text-navy-900 border border-[#E3E8EF] hover:border-electric-500/40 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors shrink-0"
                 >
-                  {prompt}
+                  {t(promptKey)}
                 </button>
               ))}
             </div>
@@ -507,13 +505,13 @@ export const ChatbotWidget: React.FC = () => {
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Frage zu Produkten, Retouren, Garantie..."
+              placeholder={t('chatInputPlaceholder')}
               className="flex-1 px-3.5 py-2.5 bg-[#F6F8FB] border border-[#E3E8EF] focus:bg-white focus:border-electric-500 focus:ring-2 focus:ring-electric-500/10 rounded-full text-xs font-medium outline-none transition-all placeholder:text-neutral-400"
             />
             <button
               type="submit"
               disabled={!inputText.trim() || isLoading}
-              aria-label="Nachricht absenden"
+              aria-label={t('chatSendAria')}
               className="w-9 h-9 bg-electric-500 hover:bg-electric-600 disabled:opacity-40 text-white rounded-full flex items-center justify-center transition-all shrink-0 shadow-sm"
             >
               <Send size={15} />

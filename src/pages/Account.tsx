@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Package, MapPin, RefreshCw, ShieldCheck, Heart, User, Lock, LogOut, CheckCircle, Mail, Plus, Trash2, Eye, FileText, Download, Loader2, AlertCircle, UploadCloud, Printer } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { formatPrice } from '../utils/formatPrice';
+import { formatPrice, formatDate } from '../utils/formatPrice';
+import { useShop } from '../context/ShopContext';
 import type { SavedOrder } from './Checkout';
 import type { OrderReturn, WarrantyClaim } from '../types';
 import { fetchUserOrders, downloadInvoicePdf, cancelOrder } from '../services/ordersApi';
@@ -26,11 +27,25 @@ interface Address {
 
 export const Account = () => {
   const { user, isAuthenticated, logout, openAuthModal, updateUser } = useAuth();
+  const { t, language } = useShop();
   const location = useLocation();
 
+  // Backend/order data carries German display values; map the known ones.
+  const statusLabel = (status: string) => ({
+    'Bezahlt': t('acctStatusPaid'), 'Versendet': t('acctStatusShipped'),
+    'Geliefert': t('acctStatusDelivered'), 'Storniert': t('acctStatusCancelled'),
+    'Zahlung ausstehend': t('acctStatusPendingPayment'), 'In Bearbeitung': t('acctStatusProcessing'),
+  } as Record<string, string>)[status] || status;
+  const shippingLabel = (method: string) => method === 'Expressversand' ? t('expressShippingTitle')
+    : method === 'Standardversand' ? t('standardShippingTitle') : method;
+  const paymentLabel = (method: string) => method === 'Manuelle Banküberweisung (Vorkasse)' ? t('bankTransfer')
+    : method === 'Kreditkarte (Stripe)' ? t('acctCreditCardStripe') : method;
+  const addressNameLabel = (name: string) => name === 'Standard-Lieferadresse' ? t('acctDefaultAddressName')
+    : name.replace(/^Lieferadresse (\d+)$/, (_m, n) => t('acctDeliveryAddressName').replace('{number}', n));
+
   useSEO({
-    title: 'Mein Kundenkonto | TechnikWelt',
-    description: 'Verwalten Sie Ihre Bestellungen, Sendungsverfolgung, Rücksendungen und persönliche Daten bei TechnikWelt.',
+    title: t('acctSeoTitle'),
+    description: t('acctSeoDesc'),
   });
 
   const getTabFromPath = () => {
@@ -66,7 +81,7 @@ export const Account = () => {
     setInvoiceError(null);
     const res = await downloadInvoicePdf(id);
     if (!res.success) {
-      setInvoiceError(res.error || 'Rechnung konnte nicht heruntergeladen werden.');
+      setInvoiceError(res.error || t('acctInvoiceDownloadError'));
     }
     setDownloadingOrderId(null);
   };
@@ -94,7 +109,7 @@ export const Account = () => {
     setReturnError(null);
     const res = await downloadReturnLabelPdf(ret.id, ret.order_id);
     if (!res.success) {
-      setReturnError(res.error || 'Retourenschein konnte nicht heruntergeladen werden.');
+      setReturnError(res.error || t('acctReturnLabelDownloadError'));
     }
     setDownloadingReturnId(null);
   };
@@ -111,7 +126,7 @@ export const Account = () => {
     return [
       {
         id: 'addr_1',
-        name: 'Standard-Lieferadresse',
+        name: t('acctDefaultAddressName'),
         street: user?.street || '',
         postalCode: user?.postal_code || '',
         city: user?.city || '',
@@ -192,7 +207,7 @@ export const Account = () => {
           setIsLoadingWarranty(false);
         })
         .catch(() => {
-          setWarrantyError('Garantieanträge konnten nicht geladen werden.');
+          setWarrantyError(t('acctWarrantyLoadError'));
           setIsLoadingWarranty(false);
         });
     }
@@ -208,15 +223,15 @@ export const Account = () => {
   });
 
   const tabs = [
-    { id: 'overview', label: 'Übersicht', icon: <User size={18} /> },
-    { id: 'orders', label: 'Bestellungen', icon: <Package size={18} /> },
-    { id: 'addresses', label: 'Adressen', icon: <MapPin size={18} /> },
-    { id: 'profile', label: 'Profil & Daten', icon: <User size={18} /> },
-    { id: 'security', label: 'Sicherheit & OTP', icon: <Lock size={18} /> },
-    { id: 'returns', label: 'Rücksendungen', icon: <RefreshCw size={18} /> },
-    { id: 'warranty', label: 'Garantie & BGB', icon: <ShieldCheck size={18} /> },
-    { id: 'favorites', label: 'Favoriten', icon: <Heart size={18} /> },
-    { id: 'privacy', label: 'Datenschutz & Daten', icon: <ShieldCheck size={18} /> },
+    { id: 'overview', label: t('acctTabOverview'), icon: <User size={18} /> },
+    { id: 'orders', label: t('acctTabOrders'), icon: <Package size={18} /> },
+    { id: 'addresses', label: t('acctTabAddresses'), icon: <MapPin size={18} /> },
+    { id: 'profile', label: t('acctTabProfile'), icon: <User size={18} /> },
+    { id: 'security', label: t('acctTabSecurity'), icon: <Lock size={18} /> },
+    { id: 'returns', label: t('acctTabReturns'), icon: <RefreshCw size={18} /> },
+    { id: 'warranty', label: t('acctTabWarranty'), icon: <ShieldCheck size={18} /> },
+    { id: 'favorites', label: t('acctTabFavorites'), icon: <Heart size={18} /> },
+    { id: 'privacy', label: t('acctTabPrivacy'), icon: <ShieldCheck size={18} /> },
   ];
 
   const handleProfileSave = async (e: React.FormEvent) => {
@@ -242,7 +257,7 @@ export const Account = () => {
     if (!newAddressStreet || !newAddressCity) return;
     const newAddr: Address = {
       id: `addr_${Date.now()}`,
-      name: `Lieferadresse ${addresses.length + 1}`,
+      name: t('acctDeliveryAddressName').replace('{number}', String(addresses.length + 1)),
       street: newAddressStreet,
       postalCode: newAddressPostalCode,
       city: newAddressCity,
@@ -269,22 +284,22 @@ export const Account = () => {
         <div className="w-16 h-16 rounded-2xl bg-electric-500/10 text-electric-500 flex items-center justify-center mx-auto mb-5 shadow-sm">
           <User size={32} />
         </div>
-        <h1 className="text-3xl font-bold text-navy-900 mb-3">Mein Kundenkonto</h1>
+        <h1 className="text-3xl font-bold text-navy-900 mb-3">{t('acctSignedOutTitle')}</h1>
         <p className="text-neutral-600 text-sm mb-8 leading-relaxed">
-          Melden Sie sich sicher mit Ihrer E-Mail-Adresse an. Wir senden Ihnen einen kostenlosen 6-stelligen Bestätigungscode (OTP) – ganz ohne Passwort.
+          {t('acctSignedOutBody')}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => openAuthModal('signin')}
             className="btn-primary py-3 px-6 text-sm font-bold shadow-md"
           >
-            Jetzt anmelden
+            {t('acctSignInNow')}
           </button>
           <button
             onClick={() => openAuthModal('signup')}
             className="btn-secondary py-3 px-6 text-sm font-semibold"
           >
-            Konto erstellen
+            {t('authCreateAccount')}
           </button>
         </div>
       </div>
@@ -295,9 +310,9 @@ export const Account = () => {
     <div className="container-custom py-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-navy-900">Mein Konto</h1>
+          <h1 className="text-3xl font-bold text-navy-900">{t('myAccount')}</h1>
           <p className="text-neutral-500 text-sm mt-1">
-            Angemeldet als <strong className="text-navy-900">{user?.email}</strong>
+            {t('acctSignedInAs')} <strong className="text-navy-900">{user?.email}</strong>
           </p>
         </div>
         <button
@@ -305,7 +320,7 @@ export const Account = () => {
           className="inline-flex items-center gap-2 text-xs font-semibold text-status-error hover:bg-red-50 border border-red-200 px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
         >
           <LogOut size={16} />
-          Abmelden
+          {t('logout')}
         </button>
       </div>
 
@@ -342,44 +357,44 @@ export const Account = () => {
                 <div className="p-5 bg-[#F6F8FB] rounded-xl border border-neutral-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
                     <h3 className="font-bold text-navy-900 text-base">
-                      Willkommen zurück, {user?.first_name || user?.email.split('@')[0]}!
+                      {t('acctWelcomeBack').replace('{name}', user?.first_name || user?.email.split('@')[0] || '')}
                     </h3>
                     <p className="text-xs text-neutral-500 mt-1">
-                      E-Mail: {user?.email} • Status: Verifiziert per Einmal-Code (OTP)
+                      {t('acctEmailStatusLine').replace('{email}', user?.email || '')}
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-status-success">
                     <CheckCircle size={14} />
-                    Verifiziertes Konto
+                    {t('acctVerifiedAccount')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="bg-white rounded-xl p-4 border border-neutral-200 shadow-xs">
                     <div className="text-2xl font-bold text-navy-900 mb-1">{userOrders.length}</div>
-                    <div className="text-xs text-neutral-500">Getätigte Bestellungen</div>
+                    <div className="text-xs text-neutral-500">{t('acctOrdersPlaced')}</div>
                   </div>
                   <div className="bg-white rounded-xl p-4 border border-neutral-200 shadow-xs">
                     <div className="text-2xl font-bold text-navy-900 mb-1">{addresses.length}</div>
-                    <div className="text-xs text-neutral-500">Hinterlegte Adressen</div>
+                    <div className="text-xs text-neutral-500">{t('acctSavedAddresses')}</div>
                   </div>
                   <div className="bg-white rounded-xl p-4 border border-neutral-200 shadow-xs">
-                    <div className="text-2xl font-bold text-status-success mb-1">Aktiv</div>
-                    <div className="text-xs text-neutral-500">OTP-Sicherheitsstatus</div>
+                    <div className="text-2xl font-bold text-status-success mb-1">{t('acctActive')}</div>
+                    <div className="text-xs text-neutral-500">{t('acctOtpSecurityStatus')}</div>
                   </div>
                 </div>
 
                 {userOrders.length > 0 && (
                   <div className="mt-6">
-                    <h4 className="font-bold text-navy-900 text-sm mb-3">Letzte Bestellung</h4>
+                    <h4 className="font-bold text-navy-900 text-sm mb-3">{t('acctLastOrder')}</h4>
                     <div className="border border-neutral-200 rounded-xl p-4 bg-neutral-50/50">
                       <div className="flex justify-between items-center text-sm mb-2">
                         <span className="font-bold text-navy-900">#{userOrders[0].orderNumber}</span>
-                        <span className="font-bold text-navy-900">{formatPrice(userOrders[0].total)}</span>
+                        <span className="font-bold text-navy-900">{formatPrice(userOrders[0].total, language)}</span>
                       </div>
                       <div className="text-xs text-neutral-500 flex justify-between">
-                        <span>{userOrders[0].date} • {userOrders[0].items.length} Artikel</span>
-                        <span className="text-status-success font-semibold">{userOrders[0].status}</span>
+                        <span>{userOrders[0].date} • {t('acctItemsSuffix').replace('{count}', String(userOrders[0].items.length))}</span>
+                        <span className="text-status-success font-semibold">{statusLabel(userOrders[0].status)}</span>
                       </div>
                     </div>
                   </div>
@@ -392,10 +407,10 @@ export const Account = () => {
                 {userOrders.length === 0 ? (
                   <div className="text-center py-12 text-neutral-500">
                     <Package size={40} className="mx-auto mb-3 text-neutral-300" />
-                    <p className="font-medium text-navy-900">Noch keine Bestellungen vorhanden.</p>
-                    <p className="text-xs text-neutral-400 mt-1">Sobald Sie eine Bestellung aufgeben, erscheint diese hier.</p>
+                    <p className="font-medium text-navy-900">{t('acctNoOrders')}</p>
+                    <p className="text-xs text-neutral-400 mt-1">{t('acctNoOrdersHint')}</p>
                     <Link to="/category/all" className="btn-primary inline-flex text-xs mt-4">
-                      Jetzt einkaufen
+                      {t('acctShopNow')}
                     </Link>
                   </div>
                 ) : (
@@ -403,13 +418,13 @@ export const Account = () => {
                     <div key={ord.id} className="border border-neutral-200 rounded-xl p-5 hover:border-[#B8CEF5] transition-all bg-white">
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-4 border-b border-neutral-100">
                         <div>
-                          <div className="font-bold text-navy-900 text-base">Bestellung #{ord.orderNumber}</div>
-                          <div className="text-xs text-neutral-500 mt-0.5">Bestellt am: {ord.date} • {ord.paymentMethod}</div>
+                          <div className="font-bold text-navy-900 text-base">{t('acctOrderHeading').replace('{number}', String(ord.orderNumber))}</div>
+                          <div className="text-xs text-neutral-500 mt-0.5">{t('acctOrderedOn').replace('{date}', ord.date).replace('{method}', paymentLabel(ord.paymentMethod))}</div>
                         </div>
                         <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto">
-                          <div className="font-bold text-navy-900 text-lg">{formatPrice(ord.total)}</div>
+                          <div className="font-bold text-navy-900 text-lg">{formatPrice(ord.total, language)}</div>
                           <span className="inline-block bg-status-success/10 text-status-success text-xs px-2.5 py-0.5 rounded-full font-semibold mt-1">
-                            {ord.status}
+                            {statusLabel(ord.status)}
                           </span>
                         </div>
                       </div>
@@ -422,52 +437,52 @@ export const Account = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-navy-900 text-sm truncate">{item.name}</div>
-                              <div className="text-xs text-neutral-500">Menge: {item.quantity} • {formatPrice(item.price)}</div>
+                              <div className="text-xs text-neutral-500">{t('acctQuantityPrice').replace('{quantity}', String(item.quantity)).replace('{price}', formatPrice(item.price, language))}</div>
                             </div>
                           </div>
                         ))}
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-neutral-100 flex flex-wrap justify-between items-center gap-2 text-xs text-neutral-500">
-                        <span>{ord.shippingMethod}</span>
+                        <span>{shippingLabel(ord.shippingMethod)}</span>
                         <div className="flex items-center gap-2.5">
                           <button
                             onClick={() => printOrDownloadReceipt(ord)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-navy-900 bg-neutral-100 hover:bg-neutral-200/80 rounded-md transition-colors cursor-pointer"
-                            title="Kaufbeleg & Quittung für diese Bestellung als PDF drucken oder speichern"
+                            title={t('acctReceiptTitle')}
                           >
                             <Printer size={13} className="text-electric-500" />
-                            <span>Quittung</span>
+                            <span>{t('acctReceipt')}</span>
                           </button>
                           <button
                             onClick={() => handleDownloadInvoice(ord)}
                             disabled={downloadingOrderId === (ord.orderNumber || ord.id)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-navy-900 bg-neutral-100 hover:bg-neutral-200/80 rounded-md transition-colors cursor-pointer disabled:opacity-50"
-                            title="Offizielle Rechnung (PDF) gem. §14 UStG herunterladen"
+                            title={t('acctInvoiceTitle')}
                           >
                             {downloadingOrderId === (ord.orderNumber || ord.id) ? (
                               <>
                                 <Loader2 size={13} className="animate-spin text-electric-500" />
-                                <span>Laden...</span>
+                                <span>{t('miscLoading')}</span>
                               </>
                             ) : (
                               <>
                                 <FileText size={13} className="text-electric-500" />
-                                <span>Rechnung (PDF)</span>
+                                <span>{t('acctInvoicePdf')}</span>
                               </>
                             )}
                           </button>
                           {ord.status !== 'Storniert' && ord.status !== 'Geliefert' && ord.status !== 'Versendet' && (
                           <button
                             onClick={async () => {
-                              if (!window.confirm('Bestellung wirklich stornieren?')) return;
+                              if (!window.confirm(t('acctCancelConfirm'))) return;
                               const res = await cancelOrder(ord.orderNumber || ord.id);
-                              window.alert(res.success ? 'Bestellung storniert.' : (res.error || 'Stornierung nicht möglich.'));
+                              window.alert(res.success ? t('acctCancelledMsg') : (res.error || t('trackCancelImpossible')));
                               if (res.success) window.location.reload();
                             }}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors cursor-pointer"
                           >
-                            Stornieren
+                            {t('acctCancelBtn')}
                           </button>
                           )}
                           <button
@@ -476,10 +491,10 @@ export const Account = () => {
                               setIsReturnModalOpen(true);
                             }}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-neutral-600 hover:text-navy-900 bg-neutral-100 hover:bg-neutral-200/80 rounded-md transition-colors cursor-pointer"
-                            title="Artikel aus dieser Bestellung zurücksenden (14 Tage Widerrufsrecht)"
+                            title={t('acctReturnTitle')}
                           >
                             <RefreshCw size={12} className="text-electric-500" />
-                            <span>Retoure</span>
+                            <span>{t('acctReturnBtn')}</span>
                           </button>
                           <button
                             onClick={() => {
@@ -488,10 +503,10 @@ export const Account = () => {
                               setIsWarrantyModalOpen(true);
                             }}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-neutral-600 hover:text-navy-900 bg-neutral-100 hover:bg-neutral-200/80 rounded-md transition-colors cursor-pointer"
-                            title="Gewährleistungsfall melden (§ 439 BGB)"
+                            title={t('acctWarrantyTitle')}
                           >
                             <ShieldCheck size={12} className="text-electric-500" />
-                            <span>Garantie</span>
+                            <span>{t('acctWarrantyBtn')}</span>
                           </button>
                           {(ord.paymentMethod.toLowerCase().includes('überweis') || ord.paymentMethod.toLowerCase().includes('bank')) && (
                             <button
@@ -500,17 +515,17 @@ export const Account = () => {
                                 setIsProofModalOpen(true);
                               }}
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100/90 border border-amber-200 rounded-md transition-colors cursor-pointer"
-                              title="Zahlungsnachweis / Überweisungsbeleg übermitteln"
+                              title={t('acctProofTitle')}
                             >
                               <UploadCloud size={13} className="text-amber-700" />
-                              <span>Zahlungsnachweis</span>
+                              <span>{t('acctProofBtn')}</span>
                             </button>
                           )}
                           <button
                             onClick={() => setSelectedOrder(selectedOrder?.id === ord.id ? null : ord)}
                             className="text-electric-500 font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <Eye size={14} /> {selectedOrder?.id === ord.id ? 'Weniger anzeigen' : 'Details ansehen'}
+                            <Eye size={14} /> {selectedOrder?.id === ord.id ? t('acctShowLess') : t('acctShowDetails')}
                           </button>
                         </div>
                       </div>
@@ -523,13 +538,13 @@ export const Account = () => {
 
                       {selectedOrder?.id === ord.id && (
                         <div className="mt-4 p-4 bg-neutral-50 rounded-xl text-xs space-y-2 border border-neutral-200 animate-fadeIn">
-                          <div className="font-semibold text-navy-900 text-sm mb-2">Liefer- & Rechnungsdetails:</div>
-                          <div><strong>Empfänger:</strong> {ord.customer.firstName} {ord.customer.lastName}</div>
-                          <div><strong>Lieferadresse:</strong> {ord.customer.street}, {ord.customer.postalCode} {ord.customer.city}</div>
-                          <div><strong>Zwischensumme:</strong> {formatPrice(ord.subtotal)}</div>
-                          <div><strong>Enthaltene MwSt. (19%):</strong> {formatPrice(ord.vatAmount)}</div>
-                          <div><strong>Versandkosten:</strong> {ord.shipping === 0 ? 'Kostenlos' : formatPrice(ord.shipping)}</div>
-                          <div className="pt-2 font-bold text-navy-900 text-sm">Gesamtsumme: {formatPrice(ord.total)}</div>
+                          <div className="font-semibold text-navy-900 text-sm mb-2">{t('acctDeliveryBillingDetails')}</div>
+                          <div><strong>{t('acctRecipient')}</strong> {ord.customer.firstName} {ord.customer.lastName}</div>
+                          <div><strong>{t('acctDeliveryAddressLabel')}</strong> {ord.customer.street}, {ord.customer.postalCode} {ord.customer.city}</div>
+                          <div><strong>{t('subtotal')}:</strong> {formatPrice(ord.subtotal, language)}</div>
+                          <div><strong>{t('acctVatIncluded')}</strong> {formatPrice(ord.vatAmount, language)}</div>
+                          <div><strong>{t('acctShippingCosts')}</strong> {ord.shipping === 0 ? t('freeShipping') : formatPrice(ord.shipping, language)}</div>
+                          <div className="pt-2 font-bold text-navy-900 text-sm">{t('acctGrandTotal').replace('{total}', formatPrice(ord.total, language))}</div>
                           <div className="pt-2">
                             <button
                               onClick={() => handleDownloadInvoice(ord)}
@@ -537,7 +552,7 @@ export const Account = () => {
                               className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                             >
                               <Download size={13} />
-                              Rechnung (PDF) erneut herunterladen
+                              {t('acctDownloadInvoiceAgain')}
                             </button>
                           </div>
                         </div>
@@ -551,32 +566,32 @@ export const Account = () => {
             {activeTab === 'addresses' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <p className="text-xs text-neutral-500">Verwalten Sie Ihre Liefer- und Rechnungsadressen für schnellere Bestellungen.</p>
+                  <p className="text-xs text-neutral-500">{t('acctAddressesIntro')}</p>
                   <button
                     onClick={() => setShowAddressForm(!showAddressForm)}
                     className="btn-primary text-xs py-2 px-3 flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Plus size={14} /> Neue Adresse
+                    <Plus size={14} /> {t('acctNewAddress')}
                   </button>
                 </div>
 
                 {showAddressForm && (
                   <form onSubmit={handleAddAddress} className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl space-y-3">
-                    <h4 className="font-bold text-navy-900 text-sm">Neue Lieferadresse anlegen</h4>
+                    <h4 className="font-bold text-navy-900 text-sm">{t('acctNewAddressTitle')}</h4>
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-600 mb-1">Straße & Hausnummer</label>
+                      <label className="block text-xs font-semibold text-neutral-600 mb-1">{t('streetAndNumber')}</label>
                       <input
                         type="text"
                         required
                         value={newAddressStreet}
                         onChange={(e) => setNewAddressStreet(e.target.value)}
-                        placeholder="Musterweg 10"
+                        placeholder={t('acctStreetPlaceholder')}
                         className="w-full border border-neutral-300 rounded-lg p-2 text-xs outline-none bg-white focus:border-electric-500"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-neutral-600 mb-1">PLZ</label>
+                        <label className="block text-xs font-semibold text-neutral-600 mb-1">{t('postalCode')}</label>
                         <input
                           type="text"
                           required
@@ -587,20 +602,20 @@ export const Account = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-neutral-600 mb-1">Stadt</label>
+                        <label className="block text-xs font-semibold text-neutral-600 mb-1">{t('city')}</label>
                         <input
                           type="text"
                           required
                           value={newAddressCity}
                           onChange={(e) => setNewAddressCity(e.target.value)}
-                          placeholder="München"
+                          placeholder={t('acctCityPlaceholderMunich')}
                           className="w-full border border-neutral-300 rounded-lg p-2 text-xs outline-none bg-white focus:border-electric-500"
                         />
                       </div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="btn-primary text-xs py-2 px-4">Speichern</button>
-                      <button type="button" onClick={() => setShowAddressForm(false)} className="btn-secondary text-xs py-2 px-4">Abbrechen</button>
+                      <button type="submit" className="btn-primary text-xs py-2 px-4">{t('miscSave')}</button>
+                      <button type="button" onClick={() => setShowAddressForm(false)} className="btn-secondary text-xs py-2 px-4">{t('miscCancel')}</button>
                     </div>
                   </form>
                 )}
@@ -610,17 +625,17 @@ export const Account = () => {
                     <div key={addr.id} className="border border-neutral-200 rounded-xl p-4 relative bg-white flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start mb-2">
-                          <span className="font-bold text-navy-900 text-sm">{addr.name}</span>
+                          <span className="font-bold text-navy-900 text-sm">{addressNameLabel(addr.name)}</span>
                           {addr.isDefault && (
                             <span className="bg-electric-50 text-electric-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-electric-200">
-                              Standard
+                              {t('acctDefaultBadge')}
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-neutral-600 leading-relaxed">
                           {addr.street}<br />
                           {addr.postalCode} {addr.city}<br />
-                          Deutschland
+                          {t('miscGermany')}
                         </p>
                       </div>
                       <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
@@ -629,7 +644,7 @@ export const Account = () => {
                             onClick={() => handleSetDefaultAddress(addr.id)}
                             className="text-electric-500 hover:underline font-medium cursor-pointer"
                           >
-                            Als Standard setzen
+                            {t('acctSetDefault')}
                           </button>
                         )}
                         {addresses.length > 1 && (
@@ -637,7 +652,7 @@ export const Account = () => {
                             onClick={() => handleDeleteAddress(addr.id)}
                             className="text-status-error hover:text-red-700 ml-auto flex items-center gap-1 cursor-pointer"
                           >
-                            <Trash2 size={13} /> Löschen
+                            <Trash2 size={13} /> {t('acctDelete')}
                           </button>
                         )}
                       </div>
@@ -652,11 +667,11 @@ export const Account = () => {
                 {isSaved && (
                   <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-status-success text-xs font-semibold flex items-center gap-2">
                     <CheckCircle size={16} />
-                    Profil erfolgreich aktualisiert!
+                    {t('acctProfileSaved')}
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-navy-900 mb-1">E-Mail (verifiziert)</label>
+                  <label className="block text-xs font-semibold text-navy-900 mb-1">{t('acctEmailVerifiedLabel')}</label>
                   <input
                     type="email"
                     disabled
@@ -666,7 +681,7 @@ export const Account = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-navy-900 mb-1">Vorname</label>
+                    <label className="block text-xs font-semibold text-navy-900 mb-1">{t('firstName')}</label>
                     <input
                       type="text"
                       value={firstName}
@@ -675,7 +690,7 @@ export const Account = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-navy-900 mb-1">Nachname</label>
+                    <label className="block text-xs font-semibold text-navy-900 mb-1">{t('lastName')}</label>
                     <input
                       type="text"
                       value={lastName}
@@ -685,7 +700,7 @@ export const Account = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-navy-900 mb-1">Telefonnummer</label>
+                  <label className="block text-xs font-semibold text-navy-900 mb-1">{t('authPhoneLabel')}</label>
                   <input
                     type="tel"
                     value={phone}
@@ -695,18 +710,18 @@ export const Account = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-navy-900 mb-1">Straße & Hausnummer</label>
+                  <label className="block text-xs font-semibold text-navy-900 mb-1">{t('streetAndNumber')}</label>
                   <input
                     type="text"
                     value={street}
                     onChange={(e) => setStreet(e.target.value)}
-                    placeholder="Musterstraße 12"
+                    placeholder={t('acctProfileStreetPlaceholder')}
                     className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-navy-900 mb-1">PLZ</label>
+                    <label className="block text-xs font-semibold text-navy-900 mb-1">{t('postalCode')}</label>
                     <input
                       type="text"
                       value={postalCode}
@@ -716,18 +731,18 @@ export const Account = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-navy-900 mb-1">Stadt</label>
+                    <label className="block text-xs font-semibold text-navy-900 mb-1">{t('city')}</label>
                     <input
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      placeholder="Berlin"
+                      placeholder={t('acctCityPlaceholderBerlin')}
                       className="w-full border border-neutral-300 rounded-lg p-2.5 text-sm outline-none focus:border-electric-500"
                     />
                   </div>
                 </div>
                 <button type="submit" className="btn-primary py-2.5 px-5 text-sm font-bold cursor-pointer">
-                  Änderungen speichern
+                  {t('acctSaveChanges')}
                 </button>
               </form>
             )}
@@ -737,18 +752,18 @@ export const Account = () => {
                 <div className="p-5 bg-neutral-50 rounded-xl border border-neutral-200">
                   <div className="flex items-center gap-3 mb-3">
                     <ShieldCheck className="text-electric-500" size={24} />
-                    <h3 className="font-bold text-navy-900 text-base">Passwortlose OTP-Sicherheit</h3>
+                    <h3 className="font-bold text-navy-900 text-base">{t('acctOtpSecurityTitle')}</h3>
                   </div>
                   <p className="text-xs text-neutral-600 leading-relaxed mb-4">
-                    Ihr Konto bei <strong>TechnikWelt</strong> wird über kryptografisch sichere Einmal-Codes (OTP) geschützt. Sie benötigen kein statisches Passwort, das gestohlen oder kompromittiert werden könnte.
+                    {t('acctOtpSecurityBody')}
                   </p>
                   <div className="text-xs text-neutral-700 bg-white p-3 rounded-lg border border-neutral-200 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Mail size={16} className="text-electric-500" />
-                      <span>Verifizierte E-Mail: <strong>{user?.email}</strong></span>
+                      <span>{t('acctVerifiedEmailLine')} <strong>{user?.email}</strong></span>
                     </div>
                     <span className="text-status-success font-semibold flex items-center gap-1">
-                      <CheckCircle size={14} /> Aktiv
+                      <CheckCircle size={14} /> {t('acctActive')}
                     </span>
                   </div>
                 </div>
@@ -759,9 +774,9 @@ export const Account = () => {
               <div className="space-y-6 animate-fadeIn">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-neutral-100 pb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-navy-900">Rücksendungen & Retouren</h3>
+                    <h3 className="text-xl font-bold text-navy-900">{t('acctReturnsHeading')}</h3>
                     <p className="text-xs text-neutral-500 mt-0.5">
-                      14 Tage Widerrufsrecht • Retourenlabel nach Prüfung • Gesetzlicher Widerruf gem. § 355 BGB
+                      {t('acctReturnsSub')}
                     </p>
                   </div>
                   <button
@@ -772,7 +787,7 @@ export const Account = () => {
                     className="btn-primary py-2 px-4 text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Plus size={14} />
-                    <span>Neue Rücksendung anlegen</span>
+                    <span>{t('acctNewReturn')}</span>
                   </button>
                 </div>
 
@@ -786,14 +801,14 @@ export const Account = () => {
                 {isLoadingReturns ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center">
                     <Loader2 size={24} className="animate-spin text-electric-500 mb-2" />
-                    <span className="text-xs text-neutral-400">Rücksendungen werden geladen...</span>
+                    <span className="text-xs text-neutral-400">{t('acctReturnsLoading')}</span>
                   </div>
                 ) : returnsList.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-neutral-200 p-6">
                     <RefreshCw size={36} className="mx-auto mb-3 text-neutral-300" />
-                    <p className="font-semibold text-navy-900">Keine aktiven Rücksendungen</p>
+                    <p className="font-semibold text-navy-900">{t('acctNoReturns')}</p>
                     <p className="text-xs text-neutral-500 max-w-md mx-auto mt-1 leading-relaxed">
-                      Möchten Sie einen Artikel aus einer Ihrer Bestellungen zurücksenden? Bei TechnikWelt genießen Sie 14 Tage Widerrufsrecht mit Retoure nach Prüfung.
+                      {t('acctNoReturnsBody')}
                     </p>
                     <button
                       onClick={() => {
@@ -803,7 +818,7 @@ export const Account = () => {
                       className="btn-secondary py-2 px-5 text-xs inline-flex items-center gap-1.5 mt-4 cursor-pointer"
                     >
                       <Plus size={14} />
-                      <span>Rücksendung veranlassen</span>
+                      <span>{t('acctStartReturn')}</span>
                     </button>
                   </div>
                 ) : (
@@ -822,41 +837,41 @@ export const Account = () => {
                               </span>
                             </div>
                             <div className="text-xs text-neutral-500 mt-1">
-                              Zugehörige Bestellung: <strong className="text-navy-900">{ret.order_id}</strong> • Erstellt am {new Date(ret.created_at).toLocaleDateString('de-DE')}
+                              {t('acctRelatedOrderCreated').replace('{order}', ret.order_id).replace('{date}', formatDate(ret.created_at, language))}
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className="text-xs text-neutral-500 block">Erstattung</span>
-                            <span className="font-bold text-navy-900 text-sm">{formatPrice(ret.refund_amount)}</span>
+                            <span className="text-xs text-neutral-500 block">{t('acctRefundLabel')}</span>
+                            <span className="font-bold text-navy-900 text-sm">{formatPrice(ret.refund_amount, language)}</span>
                           </div>
                         </div>
 
                         <div className="py-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div>
-                            <span className="text-neutral-500">Grund:</span>{' '}
+                            <span className="text-neutral-500">{t('acctReasonLabel')}</span>{' '}
                             <span className="font-medium text-navy-900">{ret.reason_display}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-500">Erstattungsweg:</span>{' '}
+                            <span className="text-neutral-500">{t('acctRefundMethodLabel')}</span>{' '}
                             <span className="font-medium text-navy-900">{ret.refund_method_display}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-500">Logistikdienstleister:</span>{' '}
+                            <span className="text-neutral-500">{t('acctCarrierLabel')}</span>{' '}
                             <span className="font-medium text-navy-900">{ret.carrier}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-500">Sendungsnummer:</span>{' '}
+                            <span className="text-neutral-500">{t('acctTrackingNumberLabel')}</span>{' '}
                             <span className="font-mono text-navy-900 font-medium">{ret.return_tracking_number}</span>
                           </div>
                         </div>
 
                         {ret.items_data && ret.items_data.length > 0 && (
                           <div className="bg-neutral-50 rounded-lg p-3 text-xs space-y-1.5 border border-neutral-100">
-                            <span className="font-semibold text-navy-900 block mb-1">Retournierte Artikel:</span>
+                            <span className="font-semibold text-navy-900 block mb-1">{t('acctReturnedItems')}</span>
                             {ret.items_data.map((it, idx) => (
                               <div key={idx} className="flex justify-between items-center text-neutral-600">
                                 <span>{it.quantity}x {it.product_name}</span>
-                                <span className="font-medium text-navy-900">{formatPrice(it.unit_price * it.quantity)}</span>
+                                <span className="font-medium text-navy-900">{formatPrice(it.unit_price * it.quantity, language)}</span>
                               </div>
                             ))}
                           </div>
@@ -874,12 +889,12 @@ export const Account = () => {
                             {downloadingReturnId === ret.id ? (
                               <>
                                 <Loader2 size={13} className="animate-spin text-electric-500" />
-                                <span>Laden...</span>
+                                <span>{t('miscLoading')}</span>
                               </>
                             ) : (
                               <>
                                 <Download size={13} />
-                                <span>Retourenschein (PDF)</span>
+                                <span>{t('retLabelPdf')}</span>
                               </>
                             )}
                           </button>
@@ -895,9 +910,9 @@ export const Account = () => {
               <div className="space-y-6 animate-fadeIn">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-neutral-100 pb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-navy-900">Garantie & Gesetzliche Gewährleistung</h3>
+                    <h3 className="text-xl font-bold text-navy-900">{t('acctWarrantyHeading')}</h3>
                     <p className="text-xs text-neutral-500 mt-0.5">
-                      24 Monate gesetzliche Gewährleistung gem. §§ 437, 438 BGB • Recht auf Nacherfüllung gem. § 439 BGB
+                      {t('acctWarrantySub')}
                     </p>
                   </div>
                   <button
@@ -909,7 +924,7 @@ export const Account = () => {
                     className="btn-primary py-2 px-4 text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Plus size={14} />
-                    <span>Neuen Garantieantrag stellen</span>
+                    <span>{t('acctNewWarrantyClaim')}</span>
                   </button>
                 </div>
 
@@ -923,14 +938,14 @@ export const Account = () => {
                 {isLoadingWarranty ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center">
                     <Loader2 size={24} className="animate-spin text-electric-500 mb-2" />
-                    <span className="text-xs text-neutral-400">Garantieanträge werden geladen...</span>
+                    <span className="text-xs text-neutral-400">{t('acctWarrantyLoading')}</span>
                   </div>
                 ) : warrantyList.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-neutral-200 p-6">
                     <ShieldCheck size={36} className="mx-auto mb-3 text-neutral-300" />
-                    <p className="font-semibold text-navy-900">Keine Garantie- oder Gewährleistungsfälle</p>
+                    <p className="font-semibold text-navy-900">{t('acctNoWarranty')}</p>
                     <p className="text-xs text-neutral-500 max-w-md mx-auto mt-1 leading-relaxed">
-                      Weist ein bei TechnikWelt gekauftes Gerät einen technischen Defekt auf? Sie haben vollen Anspruch auf kostenfreie Reparatur oder Austausch gem. § 439 BGB.
+                      {t('acctNoWarrantyBody')}
                     </p>
                     <button
                       onClick={() => {
@@ -941,7 +956,7 @@ export const Account = () => {
                       className="btn-secondary py-2 px-5 text-xs inline-flex items-center gap-1.5 mt-4 cursor-pointer"
                     >
                       <Plus size={14} />
-                      <span>Garantieantrag stellen</span>
+                      <span>{t('acctSubmitWarrantyClaim')}</span>
                     </button>
                   </div>
                 ) : (
@@ -960,41 +975,41 @@ export const Account = () => {
                               </span>
                             </div>
                             <div className="text-xs text-neutral-500 mt-1">
-                              Produkt: <strong className="text-navy-900">{claim.product_name}</strong> • Eingereicht am {new Date(claim.created_at).toLocaleDateString('de-DE')}
+                              {t('acctProductSubmitted').replace('{product}', claim.product_name).replace('{date}', formatDate(claim.created_at, language))}
                             </div>
                           </div>
                           {claim.order_id && (
                             <div className="text-xs text-neutral-500">
-                              Bestellnummer: <strong className="text-navy-900">{claim.order_id}</strong>
+                              {t('acctOrderNumberLine')} <strong className="text-navy-900">{claim.order_id}</strong>
                             </div>
                           )}
                         </div>
 
                         <div className="py-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div>
-                            <span className="text-neutral-500">Fehlerkategorie:</span>{' '}
+                            <span className="text-neutral-500">{t('acctDefectCategoryLabel')}</span>{' '}
                             <span className="font-medium text-navy-900">{claim.defect_category_display}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-500">Gewählte Nacherfüllung (§ 439 BGB):</span>{' '}
+                            <span className="text-neutral-500">{t('acctChosenRemedyLabel')}</span>{' '}
                             <span className="font-medium text-navy-900">{claim.remedy_preference_display}</span>
                           </div>
                           {claim.serial_number && (
                             <div>
-                              <span className="text-neutral-500">Seriennummer:</span>{' '}
+                              <span className="text-neutral-500">{t('acctSerialLabel')}</span>{' '}
                               <span className="font-mono text-neutral-800">{claim.serial_number}</span>
                             </div>
                           )}
                         </div>
 
                         <div className="bg-neutral-50 rounded-lg p-3 text-xs text-neutral-700 border border-neutral-100 space-y-1">
-                          <span className="font-semibold text-navy-900 block">Fehlerbeschreibung:</span>
+                          <span className="font-semibold text-navy-900 block">{t('acctFaultDescription')}</span>
                           <p className="italic text-neutral-600 leading-relaxed">{claim.description}</p>
                         </div>
 
                         <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
-                          <span>Prüfung läuft</span>
-                          <span className="text-electric-500 font-medium">TechnikWelt Servicestatus: Aktiv</span>
+                          <span>{t('acctReviewInProgress')}</span>
+                          <span className="text-electric-500 font-medium">{t('acctServiceStatusActive')}</span>
                         </div>
                       </div>
                     ))}
@@ -1006,41 +1021,40 @@ export const Account = () => {
             {activeTab === 'privacy' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-bold text-navy-900 mb-2">Telefon</h3>
+                  <h3 className="font-bold text-navy-900 mb-2">{t('acctPhoneHeading')}</h3>
                   <p className="text-sm text-neutral-600">
-                    {user?.phone ? `${user.phone} · ${user.phone_verified ? 'verifiziert' : 'nicht verifiziert'}` : 'Keine Telefonnummer hinterlegt.'}
+                    {user?.phone ? `${user.phone} · ${user.phone_verified ? t('acctPhoneVerified') : t('acctPhoneNotVerified')}` : t('acctNoPhone')}
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-bold text-navy-900 mb-2">Meine Daten (DSGVO)</h3>
+                  <h3 className="font-bold text-navy-900 mb-2">{t('acctMyDataGdpr')}</h3>
                   <button onClick={() => exportMyData()} className="btn-primary px-5 py-2.5 text-sm">
-                    Daten exportieren (JSON)
+                    {t('acctExportData')}
                   </button>
                 </div>
                 <div>
-                  <h3 className="font-bold text-navy-900 mb-2">Einwilligungen</h3>
+                  <h3 className="font-bold text-navy-900 mb-2">{t('acctConsentsHeading')}</h3>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={async () => { await setConsent('analytics', false); window.alert('Analyse-Einwilligung widerrufen.'); }}
-                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">Analyse widerrufen</button>
-                    <button onClick={async () => { await setConsent('marketing', false); window.alert('Marketing-Einwilligung widerrufen.'); }}
-                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">Marketing widerrufen</button>
+                    <button onClick={async () => { await setConsent('analytics', false); window.alert(t('acctAnalyticsRevoked')); }}
+                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">{t('acctRevokeAnalytics')}</button>
+                    <button onClick={async () => { await setConsent('marketing', false); window.alert(t('acctMarketingRevoked')); }}
+                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">{t('acctRevokeMarketing')}</button>
                   </div>
                 </div>
                 <div className="border border-red-200 bg-red-50 rounded-xl p-4">
-                  <h3 className="font-bold text-red-700 mb-2">Konto löschen</h3>
+                  <h3 className="font-bold text-red-700 mb-2">{t('acctDeleteAccountHeading')}</h3>
                   <p className="text-sm text-neutral-600 mb-3">
-                    Ihr Konto und Ihre Profildaten werden gelöscht. Bestelldaten werden
-                    anonymisiert und nur zur steuerlichen Aufbewahrung behalten.
+                    {t('acctDeleteAccountBody')}
                   </p>
                   <button onClick={async () => {
-                      const confirmEmail = window.prompt('Zur Bestätigung Ihre E-Mail-Adresse eingeben:');
+                      const confirmEmail = window.prompt(t('acctDeleteConfirmPrompt'));
                       if (!confirmEmail) return;
                       const res = await deleteMyAccount(confirmEmail);
-                      if (res.success) { window.alert('Konto gelöscht.'); window.location.href = '/'; }
-                      else window.alert(res.error || 'Löschung fehlgeschlagen.');
+                      if (res.success) { window.alert(t('acctAccountDeleted')); window.location.href = '/'; }
+                      else window.alert(res.error || t('acctDeleteFailed'));
                     }}
                     className="bg-red-600 text-white rounded-lg px-5 py-2.5 text-sm font-bold">
-                    Konto endgültig löschen
+                    {t('acctDeleteAccountBtn')}
                   </button>
                 </div>
               </div>
@@ -1048,10 +1062,10 @@ export const Account = () => {
             {activeTab === 'favorites' && (
               <div className="text-center py-12">
                 <Heart size={40} className="mx-auto mb-3 text-neutral-300" />
-                <p className="font-medium text-navy-900">Ihre gemerkten Artikel</p>
-                <p className="text-xs text-neutral-400 mt-1">Sehen und verwalten Sie alle Ihre Favoriten in der Wunschliste.</p>
+                <p className="font-medium text-navy-900">{t('acctFavoritesHeading')}</p>
+                <p className="text-xs text-neutral-400 mt-1">{t('acctFavoritesBody')}</p>
                 <Link to="/wishlist" className="btn-primary inline-flex text-xs px-5 py-2.5 mt-4">
-                  Zur Wunschliste
+                  {t('acctToWishlist')}
                 </Link>
               </div>
             )}
@@ -1064,7 +1078,7 @@ export const Account = () => {
         onClose={() => setIsReturnModalOpen(false)}
         orders={userOrders}
         userEmail={user?.email || ''}
-        userName={user?.full_name || user?.email || 'Kunde'}
+        userName={user?.full_name || user?.email || t('miscCustomer')}
         initialOrderId={returnModalOrderId}
         onReturnCreated={(ret) => {
           setReturnsList((prev) => [ret, ...prev.filter((r) => r.id !== ret.id)]);
@@ -1076,7 +1090,7 @@ export const Account = () => {
         onClose={() => setIsWarrantyModalOpen(false)}
         orders={userOrders}
         userEmail={user?.email || ''}
-        userName={user?.full_name || user?.email || 'Kunde'}
+        userName={user?.full_name || user?.email || t('miscCustomer')}
         initialOrderId={warrantyModalOrderId}
         initialProductId={warrantyModalProductId}
         onClaimCreated={(claim) => {

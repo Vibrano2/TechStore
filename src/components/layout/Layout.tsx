@@ -16,6 +16,24 @@ const NewsletterForm = lazy(() => import('../common/NewsletterForm').then(m => (
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+// DB category values (German) -> existing translation keys for display.
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  'Smartphones': 'smartphones',
+  'Computer & Laptops': 'computers',
+  'TV & Projektoren': 'tvVideo',
+  'Audio': 'audio',
+  'E-Mobilität': 'eMobility',
+  'Smart Home': 'smartHome',
+  'Haushalt': 'household',
+  'Zubehör': 'accessories',
+  'Gaming & Konsolen': 'gaming',
+  'Beauty & Pflege-Technik': 'beauty',
+  'Wellness & Entspannung': 'wellness',
+  'Sport & Recovery': 'recovery',
+  'Recovery & Sport-Regeneration': 'recovery',
+  'Profi-Equipment & 3D-Druck': 'proEquipment',
+};
+
 export const Layout = () => {
   const { cartCount, wishlist, language, setLanguage, t } = useShop();
   const { products: catalogueProducts } = useProducts();
@@ -73,7 +91,7 @@ export const Layout = () => {
                 <span className="h-full w-1/3 bg-[#DC2626]"></span>
                 <span className="h-full w-1/3 bg-[#F59E0B]"></span>
               </span>
-              Deutscher Fachhandel
+              {t('germanSpecialistRetailer')}
             </span>
             <span className="flex items-center gap-2"><Truck size={14} className="text-electric-500" /> {t('shippingNotice')}</span>
             <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-electric-500" /> {t('warrantyNotice')}</span>
@@ -82,10 +100,11 @@ export const Layout = () => {
           </div>
           <div className="flex items-center gap-4 ml-auto">
             <div className="flex items-center gap-1.5 cursor-pointer hover:text-electric-500">
-              <span role="img" aria-label="Flag">
+              <span role="img" aria-label={t('languageFlag')}>
                 {LANGUAGES.find(l => l.code === language)?.flag || '🇩🇪'}
               </span>
               <select
+                aria-label={t('languageSelect')}
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as Language)}
                 className="bg-transparent border-none outline-none font-medium cursor-pointer text-xs"
@@ -112,7 +131,7 @@ export const Layout = () => {
           <div className="flex items-center gap-4">
             <button
               className="md:hidden text-neutral-900 p-1 hover:text-electric-500 transition-colors"
-              aria-label="Kategorien anzeigen"
+              aria-label={t('showCategories')}
               onClick={() => navigate('/category/all')}
             >
               <Menu size={24} />
@@ -120,7 +139,7 @@ export const Layout = () => {
             <Link to="/" className="text-2xl md:text-[28px] font-bold text-navy-900 tracking-tight flex items-center gap-2.5 group">
               <img
                 src={logoSvg}
-                alt="TechnikWelt Logo"
+                alt={t('technikweltLogoAlt')}
                 className="w-9 h-9 object-contain transition-transform duration-200 group-hover:scale-105"
                 width="36"
                 height="36"
@@ -155,6 +174,7 @@ export const Layout = () => {
                 <button
                   type="button"
                   onClick={() => { setSearchTerm(''); setIsSearchOpen(false); }}
+                  aria-label={t('clearSearch')}
                   className="absolute right-12 top-3 text-neutral-400 hover:text-neutral-600"
                 >
                   <X size={18} />
@@ -162,6 +182,7 @@ export const Layout = () => {
               )}
               <button
                 type="submit"
+                aria-label={t('searchSubmit')}
                 className="absolute right-1.5 top-1.5 bottom-1.5 bg-electric-500 text-white w-10 rounded-full hover:bg-electric-600 transition-colors flex items-center justify-center shadow-sm"
               >
                 <Search size={18} />
@@ -193,7 +214,7 @@ export const Layout = () => {
                         <div className="flex items-center gap-2 text-xs text-neutral-500">
                           <span>{p.brand}</span>
                           <span>•</span>
-                          <span>{p.category}</span>
+                          <span>{CATEGORY_LABEL_KEYS[p.category] ? t(CATEGORY_LABEL_KEYS[p.category]) : p.category}</span>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
@@ -227,7 +248,7 @@ export const Layout = () => {
                     {user?.first_name ? user.first_name[0].toUpperCase() : user?.email[0].toUpperCase()}
                   </div>
                   <span className="text-[11px] font-bold uppercase tracking-wider max-w-[70px] truncate">
-                    {user?.first_name || 'Konto'}
+                    {user?.first_name || t('accountLabel')}
                   </span>
                 </button>
 
@@ -320,7 +341,7 @@ export const Layout = () => {
                 <div className="w-8 h-8 bg-white rounded-lg p-1 flex items-center justify-center shadow-sm shrink-0 transition-transform duration-200 group-hover:scale-105">
                   <img
                     src={logoSvg}
-                    alt="TechnikWelt Logo"
+                    alt={t('technikweltLogoAlt')}
                     className="w-full h-full object-contain"
                     width="24"
                     height="24"
@@ -329,7 +350,7 @@ export const Layout = () => {
                 <span>TechnikWelt<span className="text-electric-500">.</span></span>
               </Link>
               <p className="text-sm text-neutral-400 leading-relaxed pr-4">
-                Moderne Technologie. Klar erklärt. Zuverlässig geliefert. Ihr Premium-Elektronikhändler in Deutschland.
+                {t('footerTagline')}
               </p>
             </div>
             <div>
@@ -346,12 +367,12 @@ export const Layout = () => {
             <div>
               <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">{t('customerService')}</h4>
               <ul className="space-y-3 text-sm text-neutral-400 font-medium">
-                <li><Link to="/account/orders" className="hover:text-electric-500 transition-colors">Bestellungen</Link></li>
-                <li><Link to="/account/returns" className="hover:text-electric-500 transition-colors">Rücksendungen</Link></li>
-                <li><Link to="/warranty" className="hover:text-electric-500 transition-colors">Garantie</Link></li>
-                <li><Link to="/contact" className="hover:text-electric-500 transition-colors">Kontakt</Link></li>
-                <li><Link to="/order-tracking" className="hover:text-electric-500 transition-colors">Bestellung verfolgen</Link></li>
-                <li><Link to="/compare" className="hover:text-electric-500 transition-colors">Produktvergleich</Link></li>
+                <li><Link to="/account/orders" className="hover:text-electric-500 transition-colors">{t('ordersLink')}</Link></li>
+                <li><Link to="/account/returns" className="hover:text-electric-500 transition-colors">{t('returnsLink')}</Link></li>
+                <li><Link to="/warranty" className="hover:text-electric-500 transition-colors">{t('warranty')}</Link></li>
+                <li><Link to="/contact" className="hover:text-electric-500 transition-colors">{t('contactLink')}</Link></li>
+                <li><Link to="/order-tracking" className="hover:text-electric-500 transition-colors">{t('trackOrderLink')}</Link></li>
+                <li><Link to="/compare" className="hover:text-electric-500 transition-colors">{t('productComparisonLink')}</Link></li>
               </ul>
             </div>
             <div>
@@ -360,7 +381,7 @@ export const Layout = () => {
                 <li><Link to="/impressum" className="hover:text-electric-500 transition-colors">{t('imprint')}</Link></li>
                 <li><Link to="/datenschutz" className="hover:text-electric-500 transition-colors">{t('privacy')}</Link></li>
                 <li><Link to="/agb" className="hover:text-electric-500 transition-colors">{t('terms')}</Link></li>
-                <li><Link to="/widerruf" className="hover:text-electric-500 transition-colors">Widerrufsbelehrung</Link></li>
+                <li><Link to="/widerruf" className="hover:text-electric-500 transition-colors">{t('withdrawalNoticeLink')}</Link></li>
                 <li><Link to="/shipping" className="hover:text-electric-500 transition-colors">{t('shippingPageTitle')}</Link></li>
                 <li><button type="button" onClick={() => window.dispatchEvent(new Event('techstore:cookie-settings'))} className="hover:text-electric-500 transition-colors cursor-pointer">{t('cookieSettings')}</button></li>
               </ul>
@@ -377,18 +398,18 @@ export const Layout = () => {
                 <span className="h-full w-1/3 bg-[#DC2626]"></span>
                 <span className="h-full w-1/3 bg-[#F59E0B]"></span>
               </span>
-              <span className="font-medium text-neutral-300">TechnikWelt • Gesetzliche Gewährleistung</span>
+              <span className="font-medium text-neutral-300">{t('statutoryWarrantyNotice')}</span>
             </div>
             <div className="flex items-center gap-5 text-neutral-400">
-              <span className="flex items-center gap-1.5"><Truck size={14} className="text-electric-500" /> Versand innerhalb Deutschlands</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-electric-500" /> Sichere SSL-Zahlung</span>
+              <span className="flex items-center gap-1.5"><Truck size={14} className="text-electric-500" /> {t('shippingWithinGermany')}</span>
+              <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-electric-500" /> {t('secureSslPayment')}</span>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-center text-xs text-neutral-500 font-medium">
             <p>&copy; {CURRENT_YEAR} {t('copyright')}</p>
             <div className="flex items-center gap-4 mt-4 md:mt-0">
-              <span>Preise inkl. gesetzlicher MwSt.</span>
+              <span>{t('pricesIncludeVat')}</span>
             </div>
           </div>
         </div>
@@ -399,7 +420,7 @@ export const Layout = () => {
         <div className="flex justify-between items-center text-xs text-neutral-500">
           <Link to="/" className="flex flex-col items-center hover:text-electric-500">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mb-1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Start</span>
+            <span>{t('navHome')}</span>
           </Link>
           <Link to="/category/all" className="flex flex-col items-center hover:text-electric-500">
             <Menu size={20} className="mb-1" />

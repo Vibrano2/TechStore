@@ -18,7 +18,7 @@ export interface ShopContextType {
   cartCount: number;
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: TranslationKey) => string;
+  t: (key: TranslationKey | string) => string;
 }
 
 export const ShopContext = createContext<ShopContextType | undefined>(undefined);

@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { FileCheck, ArrowLeft, Shield, Truck, RefreshCw } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
 import { LegalNotice } from '../components/common/LegalNotice';
+import { useShop } from '../context/ShopContext';
 
 export const AGB: React.FC = () => {
+  const { t } = useShop();
   useSEO({
     title: 'Allgemeine Geschäftsbedingungen (AGB)',
     description: 'Allgemeine Geschäftsbedingungen der TechnikWelt für Bestellungen im Online-Shop technikwelt.shop.',
@@ -15,7 +17,7 @@ export const AGB: React.FC = () => {
     <div className="container-custom py-10 max-w-4xl mx-auto">
       <div className="mb-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-electric-500 transition-colors">
-          <ArrowLeft size={14} /> Zurück zur Startseite
+          <ArrowLeft size={14} /> {t('backToHome')}
         </Link>
       </div>
 
@@ -23,17 +25,17 @@ export const AGB: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-8">
         <div className="border-b border-neutral-100 pb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md">
-            Vertragsbedingungen
+            {t('agbBadge')}
           </span>
-          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Allgemeine Geschäftsbedingungen (AGB)</h1>
+          <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">{t('agbTitle')}</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Gültig für alle Bestellungen über technikwelt.shop • Stand: Oktober 2026
+            {t('agbSubtitle')}
           </p>
         </div>
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <FileCheck size={18} className="text-electric-500" /> § 1 Geltungsbereich und Vertragspartner
+            <FileCheck size={18} className="text-electric-500" /> {t('agbS1')}
           </h2>
           <p>
             (1) Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge über die Lieferung von Waren, die ein Verbraucher oder Unternehmer über unseren Online-Shop <strong>technikwelt.shop</strong> mit der:
@@ -45,7 +47,7 @@ export const AGB: React.FC = () => {
         </section>
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
-          <h2 className="text-lg font-bold text-navy-900">§ 2 Vertragsschluss</h2>
+          <h2 className="text-lg font-bold text-navy-900">{t('agbS2')}</h2>
           <p>
             (1) Die Präsentation der Produkte im Online-Shop stellt kein rechtlich bindendes Angebot, sondern eine Aufforderung zur Bestellung dar.
           </p>
@@ -56,7 +58,7 @@ export const AGB: React.FC = () => {
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <Truck size={18} className="text-electric-500" /> § 3 Preise, Versandkosten und Zahlung
+            <Truck size={18} className="text-electric-500" /> {t('agbS3')}
           </h2>
           <p>
             (1) Alle angegebenen Preise sind Endpreise in Euro (EUR) und enthalten die gesetzliche deutsche Mehrwertsteuer (19% MwSt.).
@@ -71,7 +73,7 @@ export const AGB: React.FC = () => {
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <RefreshCw size={18} className="text-electric-500" /> § 4 Gesetzliches Widerrufsrecht
+            <RefreshCw size={18} className="text-electric-500" /> {t('agbS4')}
           </h2>
           <p>
             Verbrauchern steht das gesetzliche Widerrufsrecht von 14 Tagen zu. Einzelheiten entnehmen Sie der Widerrufsbelehrung.
@@ -80,7 +82,7 @@ export const AGB: React.FC = () => {
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <Shield size={18} className="text-electric-500" /> § 5 Gesetzliche Gewährleistung (§ 439 BGB)
+            <Shield size={18} className="text-electric-500" /> {t('agbS5')}
           </h2>
           <p>
             (1) Es gelten die gesetzlichen Mängelhaftungsrechte nach §§ 437 ff. BGB. Die gesetzliche Verjährungsfrist für Mängelansprüche beträgt für Verbraucher <strong>24 Monate</strong> ab Übergabe der Ware.

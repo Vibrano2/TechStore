@@ -5,6 +5,7 @@ import { Home } from './pages/Home';
 import { ShopProvider } from './context/ShopProvider';
 import { AuthProvider } from './context/AuthProvider';
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { useShop } from './context/ShopContext';
 
 const Category = lazy(() => import('./pages/Category').then(m => ({ default: m.Category })));
 const ProductDetail = lazy(() => import('./pages/ProductDetail').then(m => ({ default: m.ProductDetail })));
@@ -26,12 +27,15 @@ const NewsletterAction = lazy(() => import('./pages/NewsletterAction').then(m =>
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin').then(m => ({ default: m.AdminLogin })));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 
-const RouteLoadingFallback = () => (
-  <div className="container-custom py-24 flex flex-col items-center justify-center text-center">
-    <div className="w-8 h-8 border-3 border-neutral-200 border-t-electric-500 rounded-full animate-spin mb-3"></div>
-    <span className="text-xs font-semibold text-neutral-400">Wird geladen...</span>
-  </div>
-);
+const RouteLoadingFallback = () => {
+  const { t } = useShop();
+  return (
+    <div className="container-custom py-24 flex flex-col items-center justify-center text-center">
+      <div className="w-8 h-8 border-3 border-neutral-200 border-t-electric-500 rounded-full animate-spin mb-3"></div>
+      <span className="text-xs font-semibold text-neutral-400">{t('miscLoading')}</span>
+    </div>
+  );
+};
 
 function App() {
   return (

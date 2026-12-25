@@ -5,11 +5,11 @@ import { useShop } from '../context/ShopContext';
 import { useSEO } from '../utils/useSEO';
 
 export const Cart = () => {
-  const { cart, removeFromCart, updateQuantity, cartTotal, t } = useShop();
+  const { cart, removeFromCart, updateQuantity, cartTotal, t, language } = useShop();
 
   useSEO({
-    title: 'Warenkorb | TechnikWelt',
-    description: 'Ihr Warenkorb bei TechnikWelt. 14 Tage Widerrufsrecht & 24 Monate Gewährleistung.',
+    title: `${t('cart')} | TechnikWelt`,
+    description: t('cartSeoDescription'),
     canonical: '/cart'
   });
 
@@ -46,17 +46,19 @@ export const Cart = () => {
                 </Link>
                 <div className="text-sm text-neutral-500 mb-2">{item.product.brand}</div>
                 <div className="text-lg font-bold text-navy-900">
-                  {formatPrice(item.product.price)}
+                  {formatPrice(item.product.price, language)}
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4 shrink-0">
                 <div className="flex items-center border border-neutral-200 rounded-lg bg-white overflow-hidden">
-                  <button className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.max(1, item.quantity - 1), item.variantId)}>-</button>
+                  <button aria-label={t('quantityDecrease')} className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.max(1, item.quantity - 1), item.variantId)}>-</button>
                   <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
-                  <button className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.min(item.product.stock, item.quantity + 1), item.variantId)}>+</button>
+                  <button aria-label={t('quantityIncrease')} className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.min(item.product.stock, item.quantity + 1), item.variantId)}>+</button>
                 </div>
                 <button
+                  aria-label={t('cartRemoveItem')}
+                  title={t('cartRemoveItem')}
                   className="text-neutral-400 hover:text-status-error p-2"
                   onClick={() => removeFromCart(item.product.id, item.variantId)}
                 >
@@ -74,22 +76,22 @@ export const Cart = () => {
             <div className="space-y-3 text-sm mb-6 pb-6 border-b border-neutral-200">
               <div className="flex justify-between text-neutral-600">
                 <span>{t('subtotal')}</span>
-                <span className="font-semibold text-navy-900">{formatPrice(cartTotal)}</span>
+                <span className="font-semibold text-navy-900">{formatPrice(cartTotal, language)}</span>
               </div>
               <div className="flex justify-between text-neutral-500 text-xs">
                 <span>{t('taxIncluded')} (19%)</span>
-                <span>{formatPrice(vatAmount)}</span>
+                <span>{formatPrice(vatAmount, language)}</span>
               </div>
               <div className="flex justify-between text-neutral-600">
                 <span>{t('shipping')}</span>
-                <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee)}</span>
+                <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee, language)}</span>
               </div>
             </div>
 
             <div className="flex justify-between items-end mb-6">
               <span className="font-bold text-navy-900">{t('total')}</span>
               <span className="text-2xl font-bold text-navy-900">
-                {formatPrice(grandTotal)}
+                {formatPrice(grandTotal, language)}
               </span>
             </div>
 
