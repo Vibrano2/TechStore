@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db.models import F, Sum
 from django.utils import timezone
 from .models import EmailOTP, UserProfile, AuthToken, User
+from .i18n_messages import msg, normalize_language
 
 from email import charset as email_charset
 from django.core.mail import EmailMultiAlternatives, message as django_mail_message
@@ -39,7 +40,8 @@ def generate_secure_otp() -> str:
     return f"{secrets.randbelow(900000) + 100000}"
 
 
-def send_otp_email(email: str, ip_address: str = None) -> dict:
+def send_otp_email(email: str, ip_address: str = None, language: str = 'de') -> dict:
+    language = normalize_language(language)
     email_clean = email.lower().strip()
     if ip_address:
         import ipaddress
@@ -70,7 +72,7 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
         logger.error(f"Database error on EmailOTP query: {db_err}")
         return {
             "success": False,
-            "error": "Der Bestätigungscode konnte derzeit nicht erstellt werden. Bitte versuchen Sie es in Kürze erneut.",
+            "error": msg('otp_create_failed', language),
         }
 
     if recent:
@@ -78,7 +80,7 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
         if seconds_left > 0:
             return {
                 "success": False,
-                "error": f"Bitte warten Sie noch {seconds_left} Sekunden, bevor Sie einen neuen Code anfordern.",
+                "error": msg('otp_cooldown', language, seconds=seconds_left),
                 "cooldown_seconds": seconds_left
             }
 
@@ -87,7 +89,7 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
             or codes_last_hour_global >= MAX_CODES_PER_HOUR_GLOBAL):
         return {
             "success": False,
-            "error": "Zu viele Code-Anforderungen. Bitte versuchen Sie es in einer Stunde erneut.",
+            "error": msg('otp_too_many_requests', language),
             "cooldown_seconds": 3600,
         }
 
@@ -106,13 +108,13 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
         logger.error(f"Failed to create EmailOTP record: {create_err}")
         return {
             "success": False,
-            "error": "Der Bestätigungscode konnte derzeit nicht erstellt werden. Bitte versuchen Sie es in Kürze erneut.",
+            "error": msg('otp_create_failed', language),
         }
 
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', '')
     # Never put the code in the subject (M2): subjects leak into
     # lock-screen previews, mail logs and forwarding rules.
-    subject = "Ihr TechnikWelt Bestätigungscode"
+    subject = msg('email_subject', language)
 
     html_content = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #E3E8EF; border-radius: 12px; overflow: hidden;">
@@ -120,20 +122,20 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
             <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">
                 TechnikWelt<span style="color: #0F5BD8;">.</span>
             </h1>
-            <p style="color: #94A3B8; margin: 4px 0 0 0; font-size: 13px;">Sicherer Einmal-Login & Registrierung</p>
+            <p style="color: #94A3B8; margin: 4px 0 0 0; font-size: 13px;">{msg('email_tagline', language)}</p>
         </div>
         <div style="padding: 32px; color: #111827;">
             <h2 style="font-size: 20px; font-weight: 700; margin-top: 0; margin-bottom: 12px; color: #0B1F33;">
-                Ihr Bestätigungscode (OTP)
+                {msg('email_heading', language)}
             </h2>
             <p style="font-size: 15px; line-height: 1.5; color: #4B5563; margin-bottom: 24px;">
-                Verwenden Sie den folgenden 6-stelligen Code, um sich sicher bei TechnikWelt anzumelden oder Ihr Konto zu erstellen:
+                {msg('email_intro', language)}
             </p>
             <div style="background-color: #F6F8FB; border: 2px dashed #0F5BD8; border-radius: 10px; padding: 18px 24px; text-align: center; margin-bottom: 24px;">
                 <span style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #0B1F33; font-family: monospace;">{otp}</span>
             </div>
             <p style="font-size: 13px; color: #6B7280; line-height: 1.5;">
-                Dieser Code ist <strong>10 Minuten</strong> gültig. Falls Sie diesen Code nicht angefordert haben, können Sie diese Nachricht ignorieren.
+                {msg('email_expiry', language)}
             </p>
         </div>
         <div style="background-color: #F6F8FB; border-top: 1px solid #E3E8EF; padding: 16px 32px; text-align: center; font-size: 12px; color: #64748B;">
@@ -142,33 +144,24 @@ def send_otp_email(email: str, ip_address: str = None) -> dict:
     </div>
     """
 
-    text_content = f"""TechnikWelt - Ihr Bestätigungscode (OTP)
-
-Ihr 6-stelliger Bestätigungscode lautet: {otp}
-
-Dieser Code ist 10 Minuten gültig.
-
-Falls Sie diesen Code nicht angefordert haben, können Sie diese Nachricht ignorieren.
-
-TechnikWelt
-"""
+    text_content = msg('email_text_body', language, code=otp)
 
     sent_successfully = False
     delivery_note = ""
 
     # cPanel SMTP only (owner choice); no provider fallback.
     try:
-        msg = EmailMultiAlternatives(
+        email_msg = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
             from_email=from_email,
             to=[email_clean]
         )
-        msg.encoding = 'utf-8'
-        msg.attach_alternative(html_content, "text/html")
-        msg.send(fail_silently=False)
+        email_msg.encoding = 'utf-8'
+        email_msg.attach_alternative(html_content, "text/html")
+        email_msg.send(fail_silently=False)
         sent_successfully = True
-        delivery_note = "Code wurde erfolgreich an Ihre E-Mail gesendet."
+        delivery_note = msg('otp_email_sent', language)
         logger.info(f"OTP successfully delivered via SMTP to {email_clean}")
     except Exception as smtp_err:
         logger.warning(f"SMTP delivery failed for {email_clean}: {smtp_err}")
@@ -187,7 +180,7 @@ TechnikWelt
         if getattr(settings, 'DEBUG', False):
             return {
                 "success": True,
-                "message": f"Dev-Modus: Ihr Bestätigungscode lautet: {otp}",
+                "message": msg('otp_dev_mode', language, code=otp),
                 "dev_code": otp,
                 "sent_successfully": False,
                 "expires_in_minutes": OTP_EXPIRY_MINUTES
@@ -195,13 +188,13 @@ TechnikWelt
         else:
             return {
                 "success": False,
-                "error": "Der Bestätigungscode konnte per E-Mail nicht zugestellt werden. Bitte prüfen Sie Ihre E-Mail-Adresse oder versuchen Sie es in Kürze erneut.",
+                "error": msg('otp_delivery_failed', language),
                 "sent_successfully": False
             }
 
     result = {
         "success": True,
-        "message": delivery_note or "Bestätigungscode wurde versendet.",
+        "message": delivery_note or msg('otp_sent', language),
         "sent_successfully": sent_successfully,
         "expires_in_minutes": OTP_EXPIRY_MINUTES
     }
@@ -213,6 +206,7 @@ TechnikWelt
 
 
 def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name: str = '', language: str = 'de') -> dict:
+    language = normalize_language(language)
     email_clean = email.lower().strip()
     code_clean = code.strip()
     now = timezone.now()
@@ -226,13 +220,13 @@ def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name:
     if not otp_record:
         return {
             "success": False,
-            "error": "Der Bestätigungscode ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an."
+            "error": msg('otp_invalid_expired', language)
         }
 
     if otp_record.attempts >= MAX_ATTEMPTS:
         return {
             "success": False,
-            "error": "Zu viele Fehlversuche. Bitte fordern Sie einen neuen Code an."
+            "error": msg('otp_too_many_attempts', language)
         }
 
     # Hourly attempt budget across all codes for this email (M2):
@@ -244,7 +238,7 @@ def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name:
     if attempts_last_hour >= MAX_ATTEMPTS_PER_HOUR_EMAIL:
         return {
             "success": False,
-            "error": "Zu viele Fehlversuche. Bitte versuchen Sie es in einer Stunde erneut."
+            "error": msg('otp_too_many_attempts_hour', language)
         }
 
     expected_hash = _hash_otp(email_clean, code_clean)
@@ -257,7 +251,7 @@ def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name:
         remaining = max(0, MAX_ATTEMPTS - otp_record.attempts)
         return {
             "success": False,
-            "error": f"Falscher Code. Noch {remaining} Versuch(e) übrig."
+            "error": msg('otp_wrong_code', language, remaining=remaining)
         }
 
     # Single-use, claimed atomically so a parallel verify of the same
@@ -267,7 +261,7 @@ def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name:
     if not claimed:
         return {
             "success": False,
-            "error": "Der Bestätigungscode ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an."
+            "error": msg('otp_invalid_expired', language)
         }
 
     user = User.objects.filter(email__iexact=email_clean).first()

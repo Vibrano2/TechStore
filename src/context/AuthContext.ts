@@ -19,8 +19,8 @@ export interface AuthContextType {
     lastName?: string,
     language?: Language
   ) => Promise<VerifyOtpResult>;
-  sendSmsOtp: (phone: string) => Promise<SendOtpResult>;
-  verifySmsOtp: (phone: string, otp: string, firstName?: string, lastName?: string) => Promise<VerifyOtpResult>;
+  sendSmsOtp: (phone: string, language?: Language) => Promise<SendOtpResult>;
+  verifySmsOtp: (phone: string, otp: string, firstName?: string, lastName?: string, language?: Language) => Promise<VerifyOtpResult>;
   logout: () => Promise<void>;
   updateUser: (updated: User) => Promise<void>;
 }

@@ -63,9 +63,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return result;
   };
 
-  const sendSmsOtp = async (phone: string) => authApi.sendSmsOtp(phone);
-  const verifySmsOtp = async (phone: string, otp: string, firstName?: string, lastName?: string) => {
-    const result = await authApi.verifySmsOtp(phone, otp, firstName, lastName);
+  const sendSmsOtp = async (phone: string, language?: Language) => authApi.sendSmsOtp(phone, language);
+  const verifySmsOtp = async (phone: string, otp: string, firstName?: string, lastName?: string, language?: Language) => {
+    const result = await authApi.verifySmsOtp(phone, otp, firstName, lastName, language);
     if (result.success && result.user) { setUser(result.user); setIsAuthModalOpen(false); }
     return result;
   };

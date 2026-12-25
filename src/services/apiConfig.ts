@@ -48,6 +48,13 @@ export function csrfToken(): string | null {
 export async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers || {});
   headers.set('X-TechStore-Client', 'web');
+  // Selected UI language drives backend notification language.
+  try {
+    const lang = localStorage.getItem('technikwelt_lang') || localStorage.getItem('techstore_lang');
+    if (lang && ['de', 'en', 'fr', 'es'].includes(lang) && !headers.has('Accept-Language')) {
+      headers.set('Accept-Language', lang);
+    }
+  } catch { /* ignore */ }
   const method = (init.method || 'GET').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     const token = csrfToken();

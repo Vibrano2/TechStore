@@ -5,6 +5,7 @@ from .models import UserProfile
 
 class SendOTPSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
+    language = serializers.ChoiceField(choices=['de', 'en', 'fr', 'es'], required=False, default='de')
 
     def validate_email(self, value):
         return value.lower().strip()

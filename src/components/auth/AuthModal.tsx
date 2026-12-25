@@ -156,8 +156,9 @@ export const AuthModal: React.FC = () => {
     }
     setIsSubmitting(true);
     try {
-      const res = channel === 'sms' ? await sendSmsOtp(phone.trim()) : await sendOtp(cleanEmail, language);
+      const res = channel === 'sms' ? await sendSmsOtp(phone.trim(), language) : await sendOtp(cleanEmail, language);
       if (res.success) {
+        setErrorMessage('');
         setStep('otp');
         setCooldown(res.cooldownSeconds || 60);
         setSuccessNotice(res.message || t('authSubtitleOtp'));
@@ -169,6 +170,7 @@ export const AuthModal: React.FC = () => {
           digitInputRefs.current[0]?.focus();
         }, 100);
       } else {
+        setSuccessNotice('');
         setErrorMessage(res.error || t('authServiceUnavailable') || t('authErrorGeneral'));
         if (res.cooldownSeconds) setCooldown(res.cooldownSeconds);
       }
@@ -250,6 +252,7 @@ export const AuthModal: React.FC = () => {
   const handleVerifyCode = async (codeToVerify?: string) => {
     const fullCode = codeToVerify || otpDigits.join('');
     if (fullCode.length !== 6) {
+      setSuccessNotice('');
       setErrorMessage(t('authErrorIncompleteCode'));
       return;
     }
@@ -260,16 +263,18 @@ export const AuthModal: React.FC = () => {
     try {
       const res = channel === 'sms'
         ? await verifySmsOtp(phone.trim(), fullCode,
-            mode === 'signup' ? firstName : '', mode === 'signup' ? lastName : '')
+            mode === 'signup' ? firstName : '', mode === 'signup' ? lastName : '', language)
         : await verifyOtp(email, fullCode,
             mode === 'signup' ? firstName : '', mode === 'signup' ? lastName : '', language);
 
       if (!res.success) {
+        setSuccessNotice('');
         setErrorMessage(res.error || t('authErrorInvalidCode'));
         setOtpDigits(['', '', '', '', '', '']);
         digitInputRefs.current[0]?.focus();
       }
     } catch {
+      setSuccessNotice('');
       setErrorMessage(t('authServiceUnavailable') || t('authErrorGeneral'));
     } finally {
       setIsSubmitting(false);

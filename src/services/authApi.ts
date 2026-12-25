@@ -80,26 +80,26 @@ export const sendOtp = async (email: string, language?: Language): Promise<SendO
     const res = await apiFetch(`${API_BASE}/auth/send-otp/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: cleanEmail }),
+      body: JSON.stringify({ email: cleanEmail, language: getActiveLanguage(language) }),
     });
     const data = await res.json().catch(() => null);
     if (res.ok && data?.success) {
       return {
         success: true,
-        message: data.message || 'Bestätigungscode versendet.',
+        message: data.message || getTranslation('authSubtitleOtp', getActiveLanguage(language)),
         devCode: data.dev_code || undefined,
       };
     }
     if (res.status === 429) {
       return {
         success: false,
-        error: data?.error || 'Bitte warten Sie kurz, bevor Sie einen neuen Code anfordern.',
+        error: data?.error || getTranslation('authServiceUnavailable', getActiveLanguage(language)),
         cooldownSeconds: data?.cooldown_seconds || 60,
       };
     }
     return {
       success: false,
-      error: data?.error || data?.email?.[0] || 'Fehler beim Versenden des Codes.',
+      error: data?.error || data?.email?.[0] || getTranslation('authErrorGeneral', getActiveLanguage(language)),
     };
   } catch {
     return {
@@ -224,8 +224,8 @@ export const deleteMyAccount = async (confirmEmail: string): Promise<{ success: 
     });
     const data = await res.json().catch(() => null);
     if (res.ok) { clearSession(); return { success: true }; }
-    return { success: false, error: data?.error || 'Löschung fehlgeschlagen.' };
-  } catch { return { success: false, error: 'Server nicht erreichbar.' }; }
+    return { success: false, error: data?.error || getTranslation('authErrorGeneral', getActiveLanguage()) };
+  } catch { return { success: false, error: getTranslation('authServiceUnavailable', getActiveLanguage()) }; }
 };
 
 // SMS OTP (item 13, KYA): honest unavailable until provider configured.
@@ -237,30 +237,30 @@ export const fetchSmsStatus = async (): Promise<boolean> => {
     return Boolean(data?.configured);
   } catch { return false; }
 };
-export const sendSmsOtp = async (phone: string): Promise<SendOtpResult> => {
+export const sendSmsOtp = async (phone: string, language?: Language): Promise<SendOtpResult> => {
   try {
     const res = await apiFetch(`${API_BASE}/auth/sms/send-otp/`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ phone, language: getActiveLanguage(language) }),
     });
     const data = await res.json().catch(() => null);
     if (res.ok && data?.success) return { success: true, message: data.message, devCode: data.dev_code };
-    return { success: false, error: data?.error || 'SMS-Anmeldung derzeit nicht verfügbar.',
+    return { success: false, error: data?.error || getTranslation('authSmsUnavailable', getActiveLanguage(language)),
              cooldownSeconds: data?.cooldown_seconds };
-  } catch { return { success: false, error: 'SMS-Anmeldung derzeit nicht verfügbar.' }; }
+  } catch { return { success: false, error: getTranslation('authSmsUnavailable', getActiveLanguage(language)) }; }
 };
 export const verifySmsOtp = async (phone: string, otp: string,
-  firstName = '', lastName = ''): Promise<VerifyOtpResult> => {
+  firstName = '', lastName = '', language?: Language): Promise<VerifyOtpResult> => {
   try {
     const res = await apiFetch(`${API_BASE}/auth/sms/verify-otp/`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, otp, first_name: firstName, last_name: lastName }),
+      body: JSON.stringify({ phone, otp, first_name: firstName, last_name: lastName, language: getActiveLanguage(language) }),
     });
     const data = await res.json().catch(() => null);
     if (res.ok && data?.success) {
       storeSession(null, data.user);
       return { success: true, user: data.user, isNewUser: data.is_new_user };
     }
-    return { success: false, error: data?.error || 'Ungültiger Code.' };
-  } catch { return { success: false, error: 'Server nicht erreichbar.' }; }
+    return { success: false, error: data?.error || getTranslation('authErrorInvalidCode', getActiveLanguage(language)) };
+  } catch { return { success: false, error: getTranslation('authServiceUnavailable', getActiveLanguage(language)) }; }
 };

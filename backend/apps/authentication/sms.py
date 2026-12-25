@@ -11,6 +11,7 @@ import requests
 from django.conf import settings
 
 logger = logging.getLogger('techstore.sms')
+from .i18n_messages import msg
 _E164 = re.compile(r'^\+[1-9]\d{7,14}$')
 
 
@@ -37,11 +38,11 @@ def sms_provider():
     return 'kya' if sms_configured() else None
 
 
-def send_sms(to_e164, message):
+def send_sms(to_e164, message, language='de'):
     """KYA send. Success = 2xx + reason=success + non-empty data."""
     if not sms_configured():
         return {'success': False, 'provider': None,
-                'error': 'SMS-Versand ist derzeit nicht verfügbar.'}
+                'error': msg('otp_sms_unavailable', language)}
     try:
         res = requests.post(
             'https://route.kyasms.com/api/v3/sms/send',
@@ -62,9 +63,9 @@ def send_sms(to_e164, message):
     except Exception as exc:
         logger.warning('KYA SMS send failed: %s', type(exc).__name__)
         return {'success': False, 'provider': 'kya',
-                'error': 'SMS konnte nicht gesendet werden.'}
+                'error': msg('sms_send_failed', language)}
     if not ok:
         logger.warning('KYA rejected SMS send (HTTP %s)', res.status_code)
         return {'success': False, 'provider': 'kya',
-                'error': 'SMS konnte nicht gesendet werden.'}
+                'error': msg('sms_send_failed', language)}
     return {'success': True, 'provider': 'kya', 'error': None}
