@@ -8,6 +8,7 @@ import { useShop } from '../context/ShopContext';
 import { ProductReviews } from '../components/reviews/ProductReviews';
 import { useSEO } from '../utils/useSEO';
 import { complianceRows, sanitizeSpecValue, shouldShowCompliance } from '../lib/compliance';
+import { productImageAlt } from '../lib/productImages';
 
 export const ProductDetail = () => {
   const { slug } = useParams();
@@ -111,7 +112,7 @@ export const ProductDetail = () => {
              )}
             <img
               src={activeImage}
-              alt={product.name}
+              alt={productImageAlt(product.name, activeImage, product.images.indexOf(activeImage))}
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -127,12 +128,13 @@ export const ProductDetail = () => {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(img)}
-                    aria-label={`${product.name} Bild ${idx + 1} auswählen`}
+                    aria-label={`${productImageAlt(product.name, img, idx)} auswählen`}
+                    aria-pressed={activeImage === img}
                     className={`w-20 h-20 bg-white border rounded-xl p-2 cursor-pointer transition-all flex items-center justify-center ${
                       activeImage === img ? 'border-electric-500 ring-2 ring-electric-500/20 shadow-sm' : 'border-neutral-200 hover:border-neutral-400'
                     }`}
                   >
-                     <img src={img} alt={`${product.name} Detailansicht ${idx + 1}`} loading="lazy" decoding="async" className="max-w-full max-h-full object-contain" />
+                     <img src={img} alt={productImageAlt(product.name, img, idx)} loading="lazy" decoding="async" width="80" height="80" className="max-w-full max-h-full object-contain" />
                   </button>
                ))}
             </div>

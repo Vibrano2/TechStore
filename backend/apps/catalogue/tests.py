@@ -75,3 +75,67 @@ class CatalogueAPITests(TestCase):
         self.assertEqual(res_legal.status_code, 200)
         self.assertEqual(len(res_legal.data['results']), 1)
         self.assertEqual(res_legal.data['results'][0]['id'], 'test-scooter')
+
+
+class WiredProductImageTests(TestCase):
+    """4x image wiring: 80/80 wired (p6/p61/p67 correct sets added), import attaches."""
+
+    def test_mapping_covers_80_products_with_4_views_each(self):
+        from apps.catalogue.product_images import _mapping
+        mapping = _mapping()
+        self.assertEqual(len(mapping), 80)
+        for entry in mapping.values():
+            self.assertEqual(len(entry['images']), 4)
+            views = [u.rsplit('-', 1)[-1].removesuffix('.webp')
+                     for u in entry['images']]
+            self.assertEqual(
+                views, ['main', 'infographic', 'lifestyle', 'angle'])
+
+    def test_corrected_mismatches_get_correct_images(self):
+        from apps.catalogue.product_images import images_for
+        for pid, name, slug in [
+                ('p6', 'iPhone 15 Pro Max', 'apple-iphone-15-pro-max'),
+                ('p61', 'Ninebot KickScooter MAX G2 D',
+                 'segway-ninebot-kickscooter-max-g2-d'),
+                ('p67', 'BRAVIA XR 65 A95L OLED',
+                 'sony-bravia-xr-65-a95l-oled')]:
+            imgs = images_for(pid, name)
+            self.assertEqual(len(imgs), 4)
+            self.assertTrue(all(slug in u for u in imgs))
+        # The different image-catalogue products are not wired either.
+        self.assertEqual(images_for(None, 'Apple iPhone 17 Pro'), [])
+        self.assertEqual(images_for(None, 'Sony BRAVIA 4K TV'), [])
+        self.assertEqual(images_for(None, 'Segway Ninebot Electric Scooter'), [])
+
+    def test_lookup_by_id_and_normalised_name(self):
+        from apps.catalogue.product_images import images_for
+        by_id = images_for('p1', None)
+        self.assertEqual(len(by_id), 4)
+        self.assertTrue(by_id[0].endswith('-main.webp'))
+        self.assertEqual(images_for(None, 'acer aspire 5'), by_id)
+        self.assertEqual(images_for('unknown', 'No Such Product'), [])
+
+    def test_import_attaches_wired_images_when_omitted(self):
+        from apps.catalogue.management.commands.import_catalogue import import_rows
+        import_rows([{
+            'id': 'p1', 'name': 'Acer Aspire 5', 'brand': 'Acer',
+            'category': 'Computer & Laptops', 'price': '549.00',
+            'stock': '3',
+        }, {
+            'id': 'p6', 'name': 'iPhone 15 Pro Max', 'brand': 'Apple',
+            'category': 'Smartphones', 'price': '1199.00', 'stock': '2',
+        }])
+        p1 = Product.objects.get(id='p1')
+        self.assertEqual(p1.images.count(), 4)
+        self.assertTrue(p1.images.first().url.endswith('-main.webp'))
+        self.assertEqual(Product.objects.get(id='p6').images.count(), 4)
+
+    def test_import_explicit_images_win_over_wired_set(self):
+        from apps.catalogue.management.commands.import_catalogue import import_rows
+        import_rows([{
+            'id': 'p1', 'name': 'Acer Aspire 5', 'category': 'Laptops',
+            'price': '549.00', 'images': ['/media/custom.webp'],
+        }])
+        urls = list(Product.objects.get(id='p1').images
+                    .values_list('url', flat=True))
+        self.assertEqual(urls, ['/media/custom.webp'])

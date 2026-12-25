@@ -1,0 +1,802 @@
+{
+ "p1": {
+  "name": "Acer Aspire 5",
+  "slug": "acer-aspire-5",
+  "images": [
+   "/products/acer-aspire-5-main.webp",
+   "/products/acer-aspire-5-infographic.webp",
+   "/products/acer-aspire-5-lifestyle.webp",
+   "/products/acer-aspire-5-angle.webp"
+  ]
+ },
+ "p2": {
+  "name": "Amazon Fire Tv Stick 4k",
+  "slug": "amazon-fire-tv-stick-4k",
+  "images": [
+   "/products/amazon-fire-tv-stick-4k-main.webp",
+   "/products/amazon-fire-tv-stick-4k-infographic.webp",
+   "/products/amazon-fire-tv-stick-4k-lifestyle.webp",
+   "/products/amazon-fire-tv-stick-4k-angle.webp"
+  ]
+ },
+ "p3": {
+  "name": "Anker Power Station",
+  "slug": "anker-power-station",
+  "images": [
+   "/products/anker-power-station-main.webp",
+   "/products/anker-power-station-infographic.webp",
+   "/products/anker-power-station-lifestyle.webp",
+   "/products/anker-power-station-angle.webp"
+  ]
+ },
+ "p4": {
+  "name": "Apple Airpods Pro",
+  "slug": "apple-airpods-pro",
+  "images": [
+   "/products/apple-airpods-pro-main.webp",
+   "/products/apple-airpods-pro-infographic.webp",
+   "/products/apple-airpods-pro-lifestyle.webp",
+   "/products/apple-airpods-pro-angle.webp"
+  ]
+ },
+ "p5": {
+  "name": "Apple Ipad Air",
+  "slug": "apple-ipad-air",
+  "images": [
+   "/products/apple-ipad-air-main.webp",
+   "/products/apple-ipad-air-infographic.webp",
+   "/products/apple-ipad-air-lifestyle.webp",
+   "/products/apple-ipad-air-angle.webp"
+  ]
+ },
+ "p6": {
+  "name": "iPhone 15 Pro Max",
+  "slug": "apple-iphone-15-pro-max",
+  "images": [
+   "/products/apple-iphone-15-pro-max-main.webp",
+   "/products/apple-iphone-15-pro-max-infographic.webp",
+   "/products/apple-iphone-15-pro-max-lifestyle.webp",
+   "/products/apple-iphone-15-pro-max-angle.webp"
+  ]
+ },
+ "p7": {
+  "name": "Apple Iphone 17",
+  "slug": "apple-iphone-17",
+  "images": [
+   "/products/apple-iphone-17-main.webp",
+   "/products/apple-iphone-17-infographic.webp",
+   "/products/apple-iphone-17-lifestyle.webp",
+   "/products/apple-iphone-17-angle.webp"
+  ]
+ },
+ "p8": {
+  "name": "Apple Macbook Air",
+  "slug": "apple-macbook-air",
+  "images": [
+   "/products/apple-macbook-air-main.webp",
+   "/products/apple-macbook-air-infographic.webp",
+   "/products/apple-macbook-air-lifestyle.webp",
+   "/products/apple-macbook-air-angle.webp"
+  ]
+ },
+ "p9": {
+  "name": "Asus Zenbook 14",
+  "slug": "asus-zenbook-14",
+  "images": [
+   "/products/asus-zenbook-14-main.webp",
+   "/products/asus-zenbook-14-infographic.webp",
+   "/products/asus-zenbook-14-lifestyle.webp",
+   "/products/asus-zenbook-14-angle.webp"
+  ]
+ },
+ "p10": {
+  "name": "Awol Vision 4k Laser Projector",
+  "slug": "awol-vision-4k-laser-projector",
+  "images": [
+   "/products/awol-vision-4k-laser-projector-main.webp",
+   "/products/awol-vision-4k-laser-projector-infographic.webp",
+   "/products/awol-vision-4k-laser-projector-lifestyle.webp",
+   "/products/awol-vision-4k-laser-projector-angle.webp"
+  ]
+ },
+ "p11": {
+  "name": "Bluetooth Tracker",
+  "slug": "bluetooth-tracker",
+  "images": [
+   "/products/bluetooth-tracker-main.webp",
+   "/products/bluetooth-tracker-infographic.webp",
+   "/products/bluetooth-tracker-lifestyle.webp",
+   "/products/bluetooth-tracker-angle.webp"
+  ]
+ },
+ "p12": {
+  "name": "Bluetti Portable Power Station",
+  "slug": "bluetti-portable-power-station",
+  "images": [
+   "/products/bluetti-portable-power-station-main.webp",
+   "/products/bluetti-portable-power-station-infographic.webp",
+   "/products/bluetti-portable-power-station-lifestyle.webp",
+   "/products/bluetti-portable-power-station-angle.webp"
+  ]
+ },
+ "p13": {
+  "name": "Bose Quietcomfort Headphones",
+  "slug": "bose-quietcomfort-headphones",
+  "images": [
+   "/products/bose-quietcomfort-headphones-main.webp",
+   "/products/bose-quietcomfort-headphones-infographic.webp",
+   "/products/bose-quietcomfort-headphones-lifestyle.webp",
+   "/products/bose-quietcomfort-headphones-angle.webp"
+  ]
+ },
+ "p14": {
+  "name": "Braun Electric Shaver",
+  "slug": "braun-electric-shaver",
+  "images": [
+   "/products/braun-electric-shaver-main.webp",
+   "/products/braun-electric-shaver-infographic.webp",
+   "/products/braun-electric-shaver-lifestyle.webp",
+   "/products/braun-electric-shaver-angle.webp"
+  ]
+ },
+ "p15": {
+  "name": "City Electric Bicycle",
+  "slug": "city-electric-bicycle",
+  "images": [
+   "/products/city-electric-bicycle-main.webp",
+   "/products/city-electric-bicycle-infographic.webp",
+   "/products/city-electric-bicycle-lifestyle.webp",
+   "/products/city-electric-bicycle-angle.webp"
+  ]
+ },
+ "p16": {
+  "name": "Dell Ultrasharp Monitor",
+  "slug": "dell-ultrasharp-monitor",
+  "images": [
+   "/products/dell-ultrasharp-monitor-main.webp",
+   "/products/dell-ultrasharp-monitor-infographic.webp",
+   "/products/dell-ultrasharp-monitor-lifestyle.webp",
+   "/products/dell-ultrasharp-monitor-angle.webp"
+  ]
+ },
+ "p17": {
+  "name": "E Bike Charger",
+  "slug": "e-bike-charger",
+  "images": [
+   "/products/e-bike-charger-main.webp",
+   "/products/e-bike-charger-infographic.webp",
+   "/products/e-bike-charger-lifestyle.webp",
+   "/products/e-bike-charger-angle.webp"
+  ]
+ },
+ "p18": {
+  "name": "E Scooter Helmet",
+  "slug": "e-scooter-helmet",
+  "images": [
+   "/products/e-scooter-helmet-main.webp",
+   "/products/e-scooter-helmet-infographic.webp",
+   "/products/e-scooter-helmet-lifestyle.webp",
+   "/products/e-scooter-helmet-angle.webp"
+  ]
+ },
+ "p19": {
+  "name": "Ecoflow Portable Power Station",
+  "slug": "ecoflow-portable-power-station",
+  "images": [
+   "/products/ecoflow-portable-power-station-main.webp",
+   "/products/ecoflow-portable-power-station-infographic.webp",
+   "/products/ecoflow-portable-power-station-lifestyle.webp",
+   "/products/ecoflow-portable-power-station-angle.webp"
+  ]
+ },
+ "p20": {
+  "name": "Electric Moped",
+  "slug": "electric-moped",
+  "images": [
+   "/products/electric-moped-main.webp",
+   "/products/electric-moped-infographic.webp",
+   "/products/electric-moped-lifestyle.webp",
+   "/products/electric-moped-angle.webp"
+  ]
+ },
+ "p21": {
+  "name": "Electric Motorcycle",
+  "slug": "electric-motorcycle",
+  "images": [
+   "/products/electric-motorcycle-main.webp",
+   "/products/electric-motorcycle-infographic.webp",
+   "/products/electric-motorcycle-lifestyle.webp",
+   "/products/electric-motorcycle-angle.webp"
+  ]
+ },
+ "p22": {
+  "name": "External Ssd",
+  "slug": "external-ssd",
+  "images": [
+   "/products/external-ssd-main.webp",
+   "/products/external-ssd-infographic.webp",
+   "/products/external-ssd-lifestyle.webp",
+   "/products/external-ssd-angle.webp"
+  ]
+ },
+ "p23": {
+  "name": "Fat Tire E Bike",
+  "slug": "fat-tire-e-bike",
+  "images": [
+   "/products/fat-tire-e-bike-main.webp",
+   "/products/fat-tire-e-bike-infographic.webp",
+   "/products/fat-tire-e-bike-lifestyle.webp",
+   "/products/fat-tire-e-bike-angle.webp"
+  ]
+ },
+ "p24": {
+  "name": "Folding Electric Bicycle",
+  "slug": "folding-electric-bicycle",
+  "images": [
+   "/products/folding-electric-bicycle-main.webp",
+   "/products/folding-electric-bicycle-infographic.webp",
+   "/products/folding-electric-bicycle-lifestyle.webp",
+   "/products/folding-electric-bicycle-angle.webp"
+  ]
+ },
+ "p25": {
+  "name": "Gan Fast Charger",
+  "slug": "gan-fast-charger",
+  "images": [
+   "/products/gan-fast-charger-main.webp",
+   "/products/gan-fast-charger-infographic.webp",
+   "/products/gan-fast-charger-lifestyle.webp",
+   "/products/gan-fast-charger-angle.webp"
+  ]
+ },
+ "p26": {
+  "name": "Google Nest Camera",
+  "slug": "google-nest-camera",
+  "images": [
+   "/products/google-nest-camera-main.webp",
+   "/products/google-nest-camera-infographic.webp",
+   "/products/google-nest-camera-lifestyle.webp",
+   "/products/google-nest-camera-angle.webp"
+  ]
+ },
+ "p27": {
+  "name": "Google Pixel 10",
+  "slug": "google-pixel-10",
+  "images": [
+   "/products/google-pixel-10-main.webp",
+   "/products/google-pixel-10-infographic.webp",
+   "/products/google-pixel-10-lifestyle.webp",
+   "/products/google-pixel-10-angle.webp"
+  ]
+ },
+ "p28": {
+  "name": "Google Pixel 11 Pro",
+  "slug": "google-pixel-11-pro",
+  "images": [
+   "/products/google-pixel-11-pro-main.webp",
+   "/products/google-pixel-11-pro-infographic.webp",
+   "/products/google-pixel-11-pro-lifestyle.webp",
+   "/products/google-pixel-11-pro-angle.webp"
+  ]
+ },
+ "p29": {
+  "name": "Google Pixel 11",
+  "slug": "google-pixel-11",
+  "images": [
+   "/products/google-pixel-11-main.webp",
+   "/products/google-pixel-11-infographic.webp",
+   "/products/google-pixel-11-lifestyle.webp",
+   "/products/google-pixel-11-angle.webp"
+  ]
+ },
+ "p30": {
+  "name": "Google Tv Streamer",
+  "slug": "google-tv-streamer",
+  "images": [
+   "/products/google-tv-streamer-main.webp",
+   "/products/google-tv-streamer-infographic.webp",
+   "/products/google-tv-streamer-lifestyle.webp",
+   "/products/google-tv-streamer-angle.webp"
+  ]
+ },
+ "p31": {
+  "name": "Hair Dryer",
+  "slug": "hair-dryer",
+  "images": [
+   "/products/hair-dryer-main.webp",
+   "/products/hair-dryer-infographic.webp",
+   "/products/hair-dryer-lifestyle.webp",
+   "/products/hair-dryer-angle.webp"
+  ]
+ },
+ "p32": {
+  "name": "Hdmi Cable",
+  "slug": "hdmi-cable",
+  "images": [
+   "/products/hdmi-cable-main.webp",
+   "/products/hdmi-cable-infographic.webp",
+   "/products/hdmi-cable-lifestyle.webp",
+   "/products/hdmi-cable-angle.webp"
+  ]
+ },
+ "p33": {
+  "name": "High Capacity Power Bank",
+  "slug": "high-capacity-power-bank",
+  "images": [
+   "/products/high-capacity-power-bank-main.webp",
+   "/products/high-capacity-power-bank-infographic.webp",
+   "/products/high-capacity-power-bank-lifestyle.webp",
+   "/products/high-capacity-power-bank-angle.webp"
+  ]
+ },
+ "p34": {
+  "name": "Hp Pavilion 15",
+  "slug": "hp-pavilion-15",
+  "images": [
+   "/products/hp-pavilion-15-main.webp",
+   "/products/hp-pavilion-15-infographic.webp",
+   "/products/hp-pavilion-15-lifestyle.webp",
+   "/products/hp-pavilion-15-angle.webp"
+  ]
+ },
+ "p35": {
+  "name": "Jbl Bluetooth Speaker",
+  "slug": "jbl-bluetooth-speaker",
+  "images": [
+   "/products/jbl-bluetooth-speaker-main.webp",
+   "/products/jbl-bluetooth-speaker-infographic.webp",
+   "/products/jbl-bluetooth-speaker-lifestyle.webp",
+   "/products/jbl-bluetooth-speaker-angle.webp"
+  ]
+ },
+ "p36": {
+  "name": "Laptop Stand",
+  "slug": "laptop-stand",
+  "images": [
+   "/products/laptop-stand-main.webp",
+   "/products/laptop-stand-infographic.webp",
+   "/products/laptop-stand-lifestyle.webp",
+   "/products/laptop-stand-angle.webp"
+  ]
+ },
+ "p37": {
+  "name": "Lenovo Thinkpad E14",
+  "slug": "lenovo-thinkpad-e14",
+  "images": [
+   "/products/lenovo-thinkpad-e14-main.webp",
+   "/products/lenovo-thinkpad-e14-infographic.webp",
+   "/products/lenovo-thinkpad-e14-lifestyle.webp",
+   "/products/lenovo-thinkpad-e14-angle.webp"
+  ]
+ },
+ "p38": {
+  "name": "Lg Oled 55 Tv",
+  "slug": "lg-oled-55-tv",
+  "images": [
+   "/products/lg-oled-55-tv-main.webp",
+   "/products/lg-oled-55-tv-infographic.webp",
+   "/products/lg-oled-55-tv-lifestyle.webp",
+   "/products/lg-oled-55-tv-angle.webp"
+  ]
+ },
+ "p39": {
+  "name": "Lg Ultragear Gaming Monitor",
+  "slug": "lg-ultragear-gaming-monitor",
+  "images": [
+   "/products/lg-ultragear-gaming-monitor-main.webp",
+   "/products/lg-ultragear-gaming-monitor-infographic.webp",
+   "/products/lg-ultragear-gaming-monitor-lifestyle.webp",
+   "/products/lg-ultragear-gaming-monitor-angle.webp"
+  ]
+ },
+ "p40": {
+  "name": "Magsafe Charger",
+  "slug": "magsafe-charger",
+  "images": [
+   "/products/magsafe-charger-main.webp",
+   "/products/magsafe-charger-infographic.webp",
+   "/products/magsafe-charger-lifestyle.webp",
+   "/products/magsafe-charger-angle.webp"
+  ]
+ },
+ "p41": {
+  "name": "Marshall Bluetooth Speaker",
+  "slug": "marshall-bluetooth-speaker",
+  "images": [
+   "/products/marshall-bluetooth-speaker-main.webp",
+   "/products/marshall-bluetooth-speaker-infographic.webp",
+   "/products/marshall-bluetooth-speaker-lifestyle.webp",
+   "/products/marshall-bluetooth-speaker-angle.webp"
+  ]
+ },
+ "p42": {
+  "name": "Mechanical Keyboard",
+  "slug": "mechanical-keyboard",
+  "images": [
+   "/products/mechanical-keyboard-main.webp",
+   "/products/mechanical-keyboard-infographic.webp",
+   "/products/mechanical-keyboard-lifestyle.webp",
+   "/products/mechanical-keyboard-angle.webp"
+  ]
+ },
+ "p43": {
+  "name": "Mesh Wi Fi System",
+  "slug": "mesh-wi-fi-system",
+  "images": [
+   "/products/mesh-wi-fi-system-main.webp",
+   "/products/mesh-wi-fi-system-infographic.webp",
+   "/products/mesh-wi-fi-system-lifestyle.webp",
+   "/products/mesh-wi-fi-system-angle.webp"
+  ]
+ },
+ "p44": {
+  "name": "Navee Xt5 Ultra Electric Scooter",
+  "slug": "navee-xt5-ultra-electric-scooter",
+  "images": [
+   "/products/navee-xt5-ultra-electric-scooter-main.webp",
+   "/products/navee-xt5-ultra-electric-scooter-infographic.webp",
+   "/products/navee-xt5-ultra-electric-scooter-lifestyle.webp",
+   "/products/navee-xt5-ultra-electric-scooter-angle.webp"
+  ]
+ },
+ "p45": {
+  "name": "Oral B Electric Toothbrush",
+  "slug": "oral-b-electric-toothbrush",
+  "images": [
+   "/products/oral-b-electric-toothbrush-main.webp",
+   "/products/oral-b-electric-toothbrush-infographic.webp",
+   "/products/oral-b-electric-toothbrush-lifestyle.webp",
+   "/products/oral-b-electric-toothbrush-angle.webp"
+  ]
+ },
+ "p46": {
+  "name": "Philips Hair Clipper",
+  "slug": "philips-hair-clipper",
+  "images": [
+   "/products/philips-hair-clipper-main.webp",
+   "/products/philips-hair-clipper-infographic.webp",
+   "/products/philips-hair-clipper-lifestyle.webp",
+   "/products/philips-hair-clipper-angle.webp"
+  ]
+ },
+ "p47": {
+  "name": "Philips Oneblade",
+  "slug": "philips-oneblade",
+  "images": [
+   "/products/philips-oneblade-main.webp",
+   "/products/philips-oneblade-infographic.webp",
+   "/products/philips-oneblade-lifestyle.webp",
+   "/products/philips-oneblade-angle.webp"
+  ]
+ },
+ "p48": {
+  "name": "Phone Case",
+  "slug": "phone-case",
+  "images": [
+   "/products/phone-case-main.webp",
+   "/products/phone-case-infographic.webp",
+   "/products/phone-case-lifestyle.webp",
+   "/products/phone-case-angle.webp"
+  ]
+ },
+ "p49": {
+  "name": "Premium Long Range E Scooter",
+  "slug": "premium-long-range-e-scooter",
+  "images": [
+   "/products/premium-long-range-e-scooter-main.webp",
+   "/products/premium-long-range-e-scooter-infographic.webp",
+   "/products/premium-long-range-e-scooter-lifestyle.webp",
+   "/products/premium-long-range-e-scooter-angle.webp"
+  ]
+ },
+ "p50": {
+  "name": "Replacement E Scooter Battery",
+  "slug": "replacement-e-scooter-battery",
+  "images": [
+   "/products/replacement-e-scooter-battery-main.webp",
+   "/products/replacement-e-scooter-battery-infographic.webp",
+   "/products/replacement-e-scooter-battery-lifestyle.webp",
+   "/products/replacement-e-scooter-battery-angle.webp"
+  ]
+ },
+ "p51": {
+  "name": "Ring Video Doorbell",
+  "slug": "ring-video-doorbell",
+  "images": [
+   "/products/ring-video-doorbell-main.webp",
+   "/products/ring-video-doorbell-infographic.webp",
+   "/products/ring-video-doorbell-lifestyle.webp",
+   "/products/ring-video-doorbell-angle.webp"
+  ]
+ },
+ "p52": {
+  "name": "Samsung 55 Qled Tv",
+  "slug": "samsung-55-qled-tv",
+  "images": [
+   "/products/samsung-55-qled-tv-main.webp",
+   "/products/samsung-55-qled-tv-infographic.webp",
+   "/products/samsung-55-qled-tv-lifestyle.webp",
+   "/products/samsung-55-qled-tv-angle.webp"
+  ]
+ },
+ "p53": {
+  "name": "Samsung Freestyle Projector",
+  "slug": "samsung-freestyle-projector",
+  "images": [
+   "/products/samsung-freestyle-projector-main.webp",
+   "/products/samsung-freestyle-projector-infographic.webp",
+   "/products/samsung-freestyle-projector-lifestyle.webp",
+   "/products/samsung-freestyle-projector-angle.webp"
+  ]
+ },
+ "p54": {
+  "name": "Samsung Galaxy A56",
+  "slug": "samsung-galaxy-a56",
+  "images": [
+   "/products/samsung-galaxy-a56-main.webp",
+   "/products/samsung-galaxy-a56-infographic.webp",
+   "/products/samsung-galaxy-a56-lifestyle.webp",
+   "/products/samsung-galaxy-a56-angle.webp"
+  ]
+ },
+ "p55": {
+  "name": "Samsung Galaxy Book",
+  "slug": "samsung-galaxy-book",
+  "images": [
+   "/products/samsung-galaxy-book-main.webp",
+   "/products/samsung-galaxy-book-infographic.webp",
+   "/products/samsung-galaxy-book-lifestyle.webp",
+   "/products/samsung-galaxy-book-angle.webp"
+  ]
+ },
+ "p56": {
+  "name": "Samsung Galaxy Buds",
+  "slug": "samsung-galaxy-buds",
+  "images": [
+   "/products/samsung-galaxy-buds-main.webp",
+   "/products/samsung-galaxy-buds-infographic.webp",
+   "/products/samsung-galaxy-buds-lifestyle.webp",
+   "/products/samsung-galaxy-buds-angle.webp"
+  ]
+ },
+ "p57": {
+  "name": "Samsung Galaxy S26 Ultra",
+  "slug": "samsung-galaxy-s26-ultra",
+  "images": [
+   "/products/samsung-galaxy-s26-ultra-main.webp",
+   "/products/samsung-galaxy-s26-ultra-infographic.webp",
+   "/products/samsung-galaxy-s26-ultra-lifestyle.webp",
+   "/products/samsung-galaxy-s26-ultra-angle.webp"
+  ]
+ },
+ "p58": {
+  "name": "Samsung Galaxy S26",
+  "slug": "samsung-galaxy-s26",
+  "images": [
+   "/products/samsung-galaxy-s26-main.webp",
+   "/products/samsung-galaxy-s26-infographic.webp",
+   "/products/samsung-galaxy-s26-lifestyle.webp",
+   "/products/samsung-galaxy-s26-angle.webp"
+  ]
+ },
+ "p59": {
+  "name": "Samsung Galaxy Tab S10",
+  "slug": "samsung-galaxy-tab-s10",
+  "images": [
+   "/products/samsung-galaxy-tab-s10-main.webp",
+   "/products/samsung-galaxy-tab-s10-infographic.webp",
+   "/products/samsung-galaxy-tab-s10-lifestyle.webp",
+   "/products/samsung-galaxy-tab-s10-angle.webp"
+  ]
+ },
+ "p60": {
+  "name": "Sd Card",
+  "slug": "sd-card",
+  "images": [
+   "/products/sd-card-main.webp",
+   "/products/sd-card-infographic.webp",
+   "/products/sd-card-lifestyle.webp",
+   "/products/sd-card-angle.webp"
+  ]
+ },
+ "p61": {
+  "name": "Ninebot KickScooter MAX G2 D",
+  "slug": "segway-ninebot-kickscooter-max-g2-d",
+  "images": [
+   "/products/segway-ninebot-kickscooter-max-g2-d-main.webp",
+   "/products/segway-ninebot-kickscooter-max-g2-d-infographic.webp",
+   "/products/segway-ninebot-kickscooter-max-g2-d-lifestyle.webp",
+   "/products/segway-ninebot-kickscooter-max-g2-d-angle.webp"
+  ]
+ },
+ "p62": {
+  "name": "Smart Body Scale",
+  "slug": "smart-body-scale",
+  "images": [
+   "/products/smart-body-scale-main.webp",
+   "/products/smart-body-scale-infographic.webp",
+   "/products/smart-body-scale-lifestyle.webp",
+   "/products/smart-body-scale-angle.webp"
+  ]
+ },
+ "p63": {
+  "name": "Smart Door Lock",
+  "slug": "smart-door-lock",
+  "images": [
+   "/products/smart-door-lock-main.webp",
+   "/products/smart-door-lock-infographic.webp",
+   "/products/smart-door-lock-lifestyle.webp",
+   "/products/smart-door-lock-angle.webp"
+  ]
+ },
+ "p64": {
+  "name": "Smart Led Bulb Set",
+  "slug": "smart-led-bulb-set",
+  "images": [
+   "/products/smart-led-bulb-set-main.webp",
+   "/products/smart-led-bulb-set-infographic.webp",
+   "/products/smart-led-bulb-set-lifestyle.webp",
+   "/products/smart-led-bulb-set-angle.webp"
+  ]
+ },
+ "p65": {
+  "name": "Smart Plug",
+  "slug": "smart-plug",
+  "images": [
+   "/products/smart-plug-main.webp",
+   "/products/smart-plug-infographic.webp",
+   "/products/smart-plug-lifestyle.webp",
+   "/products/smart-plug-angle.webp"
+  ]
+ },
+ "p66": {
+  "name": "Solar Panel Kit",
+  "slug": "solar-panel-kit",
+  "images": [
+   "/products/solar-panel-kit-main.webp",
+   "/products/solar-panel-kit-infographic.webp",
+   "/products/solar-panel-kit-lifestyle.webp",
+   "/products/solar-panel-kit-angle.webp"
+  ]
+ },
+ "p67": {
+  "name": "BRAVIA XR 65\" A95L OLED",
+  "slug": "sony-bravia-xr-65-a95l-oled",
+  "images": [
+   "/products/sony-bravia-xr-65-a95l-oled-main.webp",
+   "/products/sony-bravia-xr-65-a95l-oled-infographic.webp",
+   "/products/sony-bravia-xr-65-a95l-oled-lifestyle.webp",
+   "/products/sony-bravia-xr-65-a95l-oled-angle.webp"
+  ]
+ },
+ "p68": {
+  "name": "Sony WH-1000XM Headphones",
+  "slug": "sony-wh-1000xm-headphones",
+  "images": [
+   "/products/sony-wh-1000xm-headphones-main.webp",
+   "/products/sony-wh-1000xm-headphones-infographic.webp",
+   "/products/sony-wh-1000xm-headphones-lifestyle.webp",
+   "/products/sony-wh-1000xm-headphones-angle.webp"
+  ]
+ },
+ "p69": {
+  "name": "Soundbar With Subwoofer",
+  "slug": "soundbar-with-subwoofer",
+  "images": [
+   "/products/soundbar-with-subwoofer-main.webp",
+   "/products/soundbar-with-subwoofer-infographic.webp",
+   "/products/soundbar-with-subwoofer-lifestyle.webp",
+   "/products/soundbar-with-subwoofer-angle.webp"
+  ]
+ },
+ "p70": {
+  "name": "Tempered Glass Screen Protector",
+  "slug": "tempered-glass-screen-protector",
+  "images": [
+   "/products/tempered-glass-screen-protector-main.webp",
+   "/products/tempered-glass-screen-protector-infographic.webp",
+   "/products/tempered-glass-screen-protector-lifestyle.webp",
+   "/products/tempered-glass-screen-protector-angle.webp"
+  ]
+ },
+ "p71": {
+  "name": "Tp Link Smart Security Camera",
+  "slug": "tp-link-smart-security-camera",
+  "images": [
+   "/products/tp-link-smart-security-camera-main.webp",
+   "/products/tp-link-smart-security-camera-infographic.webp",
+   "/products/tp-link-smart-security-camera-lifestyle.webp",
+   "/products/tp-link-smart-security-camera-angle.webp"
+  ]
+ },
+ "p72": {
+  "name": "Usb C Cable",
+  "slug": "usb-c-cable",
+  "images": [
+   "/products/usb-c-cable-main.webp",
+   "/products/usb-c-cable-infographic.webp",
+   "/products/usb-c-cable-lifestyle.webp",
+   "/products/usb-c-cable-angle.webp"
+  ]
+ },
+ "p73": {
+  "name": "Usb C Laptop Charger",
+  "slug": "usb-c-laptop-charger",
+  "images": [
+   "/products/usb-c-laptop-charger-main.webp",
+   "/products/usb-c-laptop-charger-infographic.webp",
+   "/products/usb-c-laptop-charger-lifestyle.webp",
+   "/products/usb-c-laptop-charger-angle.webp"
+  ]
+ },
+ "p74": {
+  "name": "Usb C To Hdmi Adapter",
+  "slug": "usb-c-to-hdmi-adapter",
+  "images": [
+   "/products/usb-c-to-hdmi-adapter-main.webp",
+   "/products/usb-c-to-hdmi-adapter-infographic.webp",
+   "/products/usb-c-to-hdmi-adapter-lifestyle.webp",
+   "/products/usb-c-to-hdmi-adapter-angle.webp"
+  ]
+ },
+ "p75": {
+  "name": "Usb Flash Drive",
+  "slug": "usb-flash-drive",
+  "images": [
+   "/products/usb-flash-drive-main.webp",
+   "/products/usb-flash-drive-infographic.webp",
+   "/products/usb-flash-drive-lifestyle.webp",
+   "/products/usb-flash-drive-angle.webp"
+  ]
+ },
+ "p76": {
+  "name": "Wi Fi 6 Router",
+  "slug": "wi-fi-6-router",
+  "images": [
+   "/products/wi-fi-6-router-main.webp",
+   "/products/wi-fi-6-router-infographic.webp",
+   "/products/wi-fi-6-router-lifestyle.webp",
+   "/products/wi-fi-6-router-angle.webp"
+  ]
+ },
+ "p77": {
+  "name": "Wireless Charger",
+  "slug": "wireless-charger",
+  "images": [
+   "/products/wireless-charger-main.webp",
+   "/products/wireless-charger-infographic.webp",
+   "/products/wireless-charger-lifestyle.webp",
+   "/products/wireless-charger-angle.webp"
+  ]
+ },
+ "p78": {
+  "name": "Wireless Mouse",
+  "slug": "wireless-mouse",
+  "images": [
+   "/products/wireless-mouse-main.webp",
+   "/products/wireless-mouse-infographic.webp",
+   "/products/wireless-mouse-lifestyle.webp",
+   "/products/wireless-mouse-angle.webp"
+  ]
+ },
+ "p79": {
+  "name": "Xgimi Horizon Projector",
+  "slug": "xgimi-horizon-projector",
+  "images": [
+   "/products/xgimi-horizon-projector-main.webp",
+   "/products/xgimi-horizon-projector-infographic.webp",
+   "/products/xgimi-horizon-projector-lifestyle.webp",
+   "/products/xgimi-horizon-projector-angle.webp"
+  ]
+ },
+ "p80": {
+  "name": "Xiaomi Electric Scooter",
+  "slug": "xiaomi-electric-scooter",
+  "images": [
+   "/products/xiaomi-electric-scooter-main.webp",
+   "/products/xiaomi-electric-scooter-infographic.webp",
+   "/products/xiaomi-electric-scooter-lifestyle.webp",
+   "/products/xiaomi-electric-scooter-angle.webp"
+  ]
+ }
+}

@@ -13,6 +13,7 @@ from apps.catalogue.models import (
     ProductVariant,
     EMobilityCompliance,
 )
+from apps.catalogue.product_images import images_for
 from apps.compliance.models import LegalNotice
 
 
@@ -104,8 +105,11 @@ class Command(BaseCommand):
                 }
             )
 
+            # Wired 4x set wins over the legacy single asset path for
+            # exactly-matched products; held mismatches keep seed data.
+            wired_images = images_for(prod_id, item.get('name'))
             ProductImage.objects.filter(product=product).delete()
-            for idx, img_url in enumerate(item.get('images', [])):
+            for idx, img_url in enumerate(wired_images or item.get('images', [])):
                 ProductImage.objects.create(
                     product=product,
                     url=img_url,

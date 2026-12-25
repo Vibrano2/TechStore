@@ -7,7 +7,9 @@ Usage:
 CSV columns / JSON keys per product:
   id, slug, name, brand, category, price, original_price, stock,
   short_description, description, warranty, delivery, featured,
-  is_new, images (';'-separated URLs), specifications
+  is_new, images (';'-separated URLs; when omitted, the wired 4x
+  product-image set attaches automatically for matched products),
+  specifications
   ('Group:Name=Value;...' in CSV, dict or list in JSON),
   variants (JSON list of {id,name,sku,price,stock}; CSV unsupported),
   emobility (JSON dict; CSV: road_legal, abe_available, abe_number,
@@ -37,6 +39,7 @@ from apps.catalogue.models import (
     Brand, Category, EMobilityCompliance, Product, ProductImage,
     ProductSpecification, ProductVariant,
 )
+from apps.catalogue.product_images import images_for
 
 ALLOWED = {
     'id', 'slug', 'name', 'brand', 'category', 'price', 'original_price',
@@ -186,6 +189,11 @@ def import_rows(rows):
             images = row.get('images') or []
             if isinstance(images, str):
                 images = [u.strip() for u in images.split(';') if u.strip()]
+            if not images:
+                # Wired 4x set (main/infographic/lifestyle/angle) for
+                # the 77 exactly-matched products; held mismatches
+                # (p6/p61/p67) get no image rather than a wrong one.
+                images = images_for(row.get('id'), row.get('name'))
             if images:
                 product.images.all().delete()
                 ProductImage.objects.bulk_create([
