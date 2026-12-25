@@ -16,7 +16,7 @@ from apps.orders.models import ManualBankDetails, Order
 
 @override_settings(
     COMPANY_BANK_BENEFICIARY='Test GmbH',
-    COMPANY_BANK_IBAN='DE00123456780000000000',
+    COMPANY_BANK_IBAN='DE89370400440532013000',
     COMPANY_BANK_BIC='TESTDEFF',
     STRIPE_SECRET_KEY='sk_test_dummy',
     STRIPE_WEBHOOK_SECRET='whsec_test_dummy',

@@ -7,6 +7,7 @@ import type { Product } from '../types';
 import { useShop } from '../context/ShopContext';
 import { ProductReviews } from '../components/reviews/ProductReviews';
 import { useSEO } from '../utils/useSEO';
+import { complianceRows, sanitizeSpecValue, shouldShowCompliance } from '../lib/compliance';
 
 export const ProductDetail = () => {
   const { slug } = useParams();
@@ -184,31 +185,45 @@ export const ProductDetail = () => {
             <p className="text-xs text-neutral-500 mb-6">inkl. MwSt. zzgl. <Link to="/shipping" className="underline">Versandkosten</Link></p>
           </div>
 
-          {product.eMobilityCompliance && (
+          {shouldShowCompliance(product) && (() => {
+            const rows = complianceRows(product);
+            const yn = (v: boolean | 'unknown') =>
+              v === 'unknown' ? t('complianceUnknown') : v ? t('yes') : t('no');
+            return (
             <div className="mb-6 bg-neutral-50 border border-neutral-200 rounded-xl p-4">
               <h4 className="font-bold text-navy-900 mb-3 text-sm flex items-center gap-2">
                 <Shield size={16} className="text-electric-500" /> {t('eMobilityComplianceTitle')}
               </h4>
               <ul className="text-sm space-y-2 text-neutral-600">
-                <li className="flex justify-between">
+                <li className="flex justify-between gap-4">
                   <span>{t('roadLegal')}:</span>
-                  <span className="font-medium">{product.eMobilityCompliance.roadLegal ? t('yes') : t('no')}</span>
+                  <span className="font-medium text-right">{yn(rows.roadLegal)}</span>
                 </li>
-                <li className="flex justify-between">
+                <li className="flex justify-between gap-4">
                   <span>{t('abeAvailable')}:</span>
-                  <span className="font-medium">{product.eMobilityCompliance.abeAvailable ? t('yes') : t('no')}</span>
+                  <span className="font-medium text-right">{yn(rows.abeAvailable)}</span>
                 </li>
-                <li className="flex justify-between">
+                <li className="flex justify-between gap-4">
                   <span>{t('insuranceRequired')}:</span>
-                  <span className="font-medium">{product.eMobilityCompliance.insuranceRequired ? t('yes') : t('no')}</span>
+                  <span className="font-medium text-right">{yn(rows.insuranceRequired)}</span>
                 </li>
-                <li className="flex justify-between">
+                <li className="flex justify-between gap-4">
+                  <span>{t('registrationRequired')}:</span>
+                  <span className="font-medium text-right">{yn(rows.registrationRequired)}</span>
+                </li>
+                <li className="flex justify-between gap-4">
                   <span>{t('intendedUse')}:</span>
-                  <span className="font-medium">{product.eMobilityCompliance.intendedUse}</span>
+                  <span className="font-medium text-right">{rows.intendedUse === 'unknown' ? t('complianceUnknown') : rows.intendedUse}</span>
                 </li>
               </ul>
+              {!rows.verified && (
+                <p className="mt-3 text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  {t('complianceNotVerified')}
+                </p>
+              )}
             </div>
-          )}
+            );
+          })()}
 
           <div className="mb-8 space-y-4">
             {isOutOfStock ? (
@@ -320,7 +335,7 @@ export const ProductDetail = () => {
             {Object.entries(product.specifications).map(([key, value], idx) => (
               <div key={key} className={`flex px-4 py-3 text-sm ${idx % 2 === 0 ? 'bg-neutral-50' : 'bg-white'}`}>
                 <div className="w-1/3 font-medium text-navy-900">{key}</div>
-                <div className="w-2/3 text-neutral-600">{value}</div>
+                <div className="w-2/3 text-neutral-600">{sanitizeSpecValue(value, product, t('complianceUnknown'))}</div>
               </div>
             ))}
           </div>
@@ -335,7 +350,7 @@ export const ProductDetail = () => {
         {activeTab === 'delivery' && (
           <div className="text-neutral-600 text-sm">
             <p className="mb-2"><strong>Versandart:</strong> {product.delivery}</p>
-            <p>Die genauen Versandkosten werden im Checkout berechnet. Kostenloser Standardversand ab 50 € Bestellwert.</p>
+            <p>Die genauen Versandkosten werden im Checkout berechnet. Details: <Link to="/shipping" className="underline">Versand &amp; Versandkosten</Link>.</p>
           </div>
         )}
         {activeTab === 'warranty' && (

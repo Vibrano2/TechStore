@@ -136,11 +136,18 @@ class Command(BaseCommand):
             is_emobility = 'mobilität' in cat_name.lower() or 'scooter' in product.name.lower() or 'roller' in product.name.lower()
 
             if e_comp or is_emobility:
+                # Unevidenced road-legal claims seed as unknown (M7).
+                _evidenced = bool(
+                    e_comp and e_comp.get('roadLegal')
+                    and e_comp.get('abeAvailable')
+                    and (e_comp.get('abeNumber') or e_comp.get('evidenceSource')))
                 EMobilityCompliance.objects.update_or_create(
                     product=product,
                     defaults={
-                        'road_legal': e_comp.get('roadLegal', False) if e_comp else False,
+                        'road_legal': _evidenced,
                         'abe_available': e_comp.get('abeAvailable', False) if e_comp else False,
+                        'abe_number': (e_comp.get('abeNumber') or '') if e_comp else '',
+                        'evidence_source': (e_comp.get('evidenceSource') or '') if e_comp else '',
                         'insurance_required': e_comp.get('insuranceRequired', False) if e_comp else False,
                         'registration_required': e_comp.get('registrationRequired', False) if e_comp else False,
                         'intended_use': e_comp.get('intendedUse', 'Private Flächen / Gemäß eKFV') if e_comp else 'Private Flächen / Gemäß eKFV',

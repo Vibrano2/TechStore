@@ -165,7 +165,7 @@ export const ChatbotWidget: React.FC = () => {
   const parseInlineFormatting = (line: string) => {
     // Regex for [text](url) and **bold**
     const parts: React.ReactNode[] = [];
-    let remaining = line;
+    const remaining = line;
     let keyIdx = 0;
 
     const regex = /(\[([^\]]+)\]\(([^)]+)\))|(\*\*([^*]+)\*\*)/g;

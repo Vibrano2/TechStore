@@ -130,6 +130,13 @@ class Order(models.Model):
     idempotency_key = models.CharField(max_length=128, null=True, blank=True, unique=True)
     stripe_session_id = models.CharField(max_length=255, null=True, blank=True, unique=True)
     stock_reserved = models.BooleanField(default=False)
+    # Order-time bank snapshot (M3): invoices/emails render these, so a
+    # later payout-account change never rewrites issued documents.
+    # Empty on legacy orders created before the snapshot existed.
+    bank_beneficiary = models.CharField(max_length=255, blank=True, default='')
+    bank_iban = models.CharField(max_length=50, blank=True, default='')
+    bank_bic = models.CharField(max_length=30, blank=True, default='')
+    bank_name = models.CharField(max_length=255, blank=True, default='')
     payment_proof = models.FileField(upload_to='private_payment_proofs/', null=True, blank=True, help_text='Zahlungsnachweis / Überweisungsbeleg')
     payment_proof_uploaded_at = models.DateTimeField(null=True, blank=True)
     payment_proof_note = models.CharField(max_length=255, blank=True)
@@ -143,6 +150,22 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Bestellung {self.id} ({self.grand_total} EUR)"
+
+    def bank_details_for_document(self):
+        """Snapshot taken at order time; falls back to current details
+        only for legacy orders without a snapshot (M3)."""
+        if self.bank_iban:
+            raw = self.bank_iban.replace(' ', '').upper()
+            return {
+                'beneficiary': self.bank_beneficiary,
+                'iban': raw,
+                'iban_formatted': ' '.join(
+                    raw[i:i + 4] for i in range(0, len(raw), 4)),
+                'bic': self.bank_bic,
+                'bank_name': self.bank_name,
+            }
+        details = ManualBankDetails.get_details()
+        return details.snapshot_dict() if details else None
 
 
 class OrderItem(models.Model):
@@ -236,17 +259,38 @@ class ManualBankDetails(models.Model):
         raw = self.clean_iban
         return ' '.join(raw[i:i+4] for i in range(0, len(raw), 4))
 
+    def snapshot_dict(self):
+        return {
+            'beneficiary': self.beneficiary,
+            'iban': self.clean_iban,
+            'iban_formatted': self.formatted_iban,
+            'bic': self.bic,
+            'bank_name': self.bank_name,
+        }
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from .iban import iban_error
+        if self.iban:
+            error = iban_error(self.iban)
+            if error:
+                raise ValidationError({'iban': error})
+
     @classmethod
     def get_details(cls):
         """Active configured account, or None. Never invents/falls back to
-        a hardcoded account and never creates a row on read (C8)."""
+        a hardcoded account, never creates a row on read (C8), never
+        returns an inactive row, and never returns a checksum-invalid
+        IBAN (M3) — an invalid configured account reads as unconfigured
+        so checkout fails closed instead of diverting payments."""
+        from .iban import is_valid_iban
         obj = cls.objects.filter(is_active=True).exclude(iban='').first()
         if obj:
-            return obj
+            return obj if is_valid_iban(obj.iban) else None
         beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', '') or ''
         iban = getattr(settings, 'COMPANY_BANK_IBAN', '') or ''
         bic = getattr(settings, 'COMPANY_BANK_BIC', '') or ''
-        if beneficiary and iban and bic:
+        if beneficiary and iban and bic and is_valid_iban(iban):
             return cls(
                 beneficiary=beneficiary, iban=iban, bic=bic,
                 bank_name=getattr(settings, 'COMPANY_BANK_NAME', '') or '',

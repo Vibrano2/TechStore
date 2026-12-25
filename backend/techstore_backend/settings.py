@@ -111,8 +111,15 @@ WSGI_APPLICATION = 'techstore_backend.wsgi.application'
 
 
 DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite')
+# Persistent connections are opt-in (M11): Passenger workers are
+# long-lived, but a stale MySQL connection past wait_timeout breaks
+# requests; set DB_CONN_MAX_AGE (seconds) only with that in mind.
+DB_CONN_MAX_AGE = int(os.environ.get('DB_CONN_MAX_AGE', '0'))
 
 if DB_ENGINE == 'mysql':
+    _mysql_options = {'charset': 'utf8mb4'}
+    if os.environ.get('DB_SSL_CA'):
+        _mysql_options['ssl'] = {'ca': os.environ['DB_SSL_CA']}
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
@@ -121,12 +128,14 @@ if DB_ENGINE == 'mysql':
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', 'localhost'),
             'PORT': os.environ.get('DB_PORT', '3306'),
-            'OPTIONS': {
-                'charset': 'utf8mb4',
-            },
+            'CONN_MAX_AGE': DB_CONN_MAX_AGE,
+            'OPTIONS': _mysql_options,
         }
     }
 elif DB_ENGINE == 'postgresql' or DB_ENGINE == 'postgres':
+    _pg_options = {}
+    if os.environ.get('DB_SSL_MODE'):
+        _pg_options['sslmode'] = os.environ['DB_SSL_MODE']
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -135,9 +144,19 @@ elif DB_ENGINE == 'postgresql' or DB_ENGINE == 'postgres':
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', 'localhost'),
             'PORT': os.environ.get('DB_PORT', '5432'),
+            'CONN_MAX_AGE': DB_CONN_MAX_AGE,
+            'OPTIONS': _pg_options,
         }
     }
 else:
+    # Honest default (M11): SQLite only because DB_ENGINE is unset.
+    # Fine for local dev and the preview; production must set
+    # DB_ENGINE=mysql/postgresql explicitly.
+    if not DEBUG:
+        import warnings
+        warnings.warn(
+            'DB_ENGINE unset: using SQLite. Set DB_ENGINE=mysql or '
+            'postgresql for production.', RuntimeWarning, stacklevel=1)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -196,12 +215,13 @@ REST_FRAMEWORK = {
         'otp_send': '10/hour',
         'otp_verify': '30/hour',
         'checkout': '60/hour',
+        'review_create': '10/hour',
+        'review_helpful': '30/hour',
     },
 }
 
-RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
-RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>')
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://127.0.0.1:5174')
+# Single definition (M11); email links are built from this.
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://127.0.0.1:5173').rstrip('/')
 
 # Company legal identity + bank details: environment only, no hardcoded
 # defaults. Empty until the owner supplies the verified legal entity and
@@ -222,12 +242,12 @@ COMPANY_BANK_BIC = os.environ.get('COMPANY_BANK_BIC', '')
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '').strip()
 STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '').strip()
 STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '').strip()
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://127.0.0.1:5173').rstrip('/')
 
 
+# cPanel SMTP only (owner choice): no Resend or other provider fallback.
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND',
-    'django.core.mail.backends.smtp.EmailBackend'
+    'techstore_backend.email_backend.TechStoreSMTPBackend'
 )
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')  # cPanel SMTP, env only
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 465))
@@ -237,31 +257,97 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'False').lower() in ('true', '1'
 EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'True').lower() in ('true', '1', 'yes')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
-
-# RFC 2821 compliant FQDN for HELO/EHLO handshake (prevents '550 Access denied - Invalid HELO name')
-try:
-    from django.core.mail.backends import smtp as django_smtp
-    django_smtp.DNS_NAME._fqdn = 'technikwelt.shop'
-except Exception:
-    pass
+# HELO/EHLO hostname for cPanel Exim (M11); set to the shop FQDN on
+# the server. Empty = local FQDN. Handled by TechStoreSMTPBackend,
+# no monkeypatching of Django internals.
+EMAIL_LOCAL_HOSTNAME = os.environ.get('EMAIL_LOCAL_HOSTNAME', '')
 
 
+def _env_list(name):
+    return [v.strip() for v in os.environ.get(name, '').split(',') if v.strip()]
+
+
+# No plain-http production origins (M4); localhost http only in DEBUG.
+# Override wholesale via CORS_ALLOWED_ORIGINS / CSRF_TRUSTED_ORIGINS env.
 CORS_ALLOW_ALL_ORIGINS = DEBUG
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
+CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS') or (
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+    ] if DEBUG else []
+) + [
     'https://technikwelt.shop',
     'https://www.technikwelt.shop',
 ]
 
-CSRF_TRUSTED_ORIGINS = [
+CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS') or (
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+    ] if DEBUG else []
+) + [
     'https://technikwelt.shop',
     'https://www.technikwelt.shop',
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
 ]
+
+# --- Transport hardening (M4), env-gated ---
+# HSTS/nosniff/referrer/frame default on outside DEBUG. SSL redirect
+# stays opt-in: behind cPanel Passenger/LiteSpeed the app may see
+# plain http, and redirecting then loops; enable
+# DJANGO_SECURE_SSL_REDIRECT=True only once request.is_secure() is
+# known true (direct TLS, or DJANGO_TRUST_PROXY_SSL=True behind a
+# proxy that sets X-Forwarded-Proto and strips client-supplied ones).
+def _env_bool(name, default):
+    return os.environ.get(name, str(default)).lower() in ('true', '1', 'yes')
+
+
+SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+if _env_bool('DJANGO_TRUST_PROXY_SSL', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_HSTS_SECONDS = int(os.environ.get(
+    'DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '31536000'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool(
+    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+SECURE_HSTS_PRELOAD = _env_bool('DJANGO_SECURE_HSTS_PRELOAD', False)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = os.environ.get(
+    'DJANGO_SECURE_REFERRER_POLICY', 'same-origin')
+X_FRAME_OPTIONS = os.environ.get('DJANGO_X_FRAME_OPTIONS', 'DENY')
+SESSION_COOKIE_HTTPONLY = True
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': '%(asctime)s %(levelname)s %(name)s %(message)s',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.environ.get('DJANGO_LOG_LEVEL', 'WARNING'),
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        'techstore': {
+            'handlers': ['console'],
+            'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO'),
+            'propagate': False,
+        },
+    },
+}
 
 # --- Feature stack (2026-12-25) ---
 # Shipping single source of truth (feature 4); storefront reads these
@@ -282,9 +368,13 @@ DHL_API_KEY = os.environ.get('DHL_API_KEY', '')
 DHL_ACCOUNT_NUMBER = os.environ.get('DHL_ACCOUNT_NUMBER', '')
 DPD_API_KEY = os.environ.get('DPD_API_KEY', '')
 DPD_ACCOUNT_NUMBER = os.environ.get('DPD_ACCOUNT_NUMBER', '')
-# httpOnly cookie session transport (feature 11/H7).
-SESSION_COOKIE_NAME = 'techstore_session'
+# httpOnly cookie session transport (feature 11/H7). The auth cookie
+# name must NOT be SESSION_COOKIE_NAME: that is Django's own session
+# cookie (cart ownership, M12), and sharing it made each overwrite
+# the other. Wire name unchanged, so existing logins survive.
+AUTH_COOKIE_NAME = 'techstore_session'
 ADMIN_COOKIE_NAME = 'techstore_admin_session'
+SESSION_COOKIE_NAME = 'techstore_django_session'
 COOKIE_SECURE = os.environ.get('COOKIE_SECURE', 'False' if DEBUG else 'True').lower() in ('true', '1', 'yes')
 SESSION_COOKIE_SECURE = COOKIE_SECURE
 CSRF_COOKIE_SECURE = COOKIE_SECURE

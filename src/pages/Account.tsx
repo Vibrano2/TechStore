@@ -105,6 +105,9 @@ export const Account = () => {
       if (saved) return JSON.parse(saved);
     } catch {
     }
+    // No sample/placeholder address: only seed from the real profile,
+    // and only when the profile actually has an address (audit L4).
+    if (!user?.street && !user?.postal_code && !user?.city) return [];
     return [
       {
         id: 'addr_1',

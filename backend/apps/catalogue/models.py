@@ -133,6 +133,37 @@ class EMobilityCompliance(models.Model):
     registration_required = models.BooleanField(default=False, help_text='Zulassungspflichtig')
     intended_use = models.CharField(max_length=255, default='Private Grundstücke / StVZO Konform')
     max_speed_kmh = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    # Evidence for any road-legal claim (M7): without an ABE number or a
+    # verifiable evidence reference the claim is never presented.
+    abe_number = models.CharField(max_length=100, blank=True, default='')
+    evidence_source = models.CharField(max_length=500, blank=True, default='',
+                                       help_text='Quelle/Nachweis der Zulassung (z. B. KBA-Nummer, Gutachten)')
+    verified_at = models.DateField(null=True, blank=True)
+
+    @property
+    def has_evidence(self):
+        return bool(self.abe_available and (self.abe_number.strip()
+                                            or self.evidence_source.strip()))
+
+    @property
+    def road_legal_verified(self):
+        """The only road-legal state the storefront may claim."""
+        return bool(self.road_legal and self.has_evidence)
+
+    @property
+    def compliance_status(self):
+        if self.road_legal_verified:
+            return 'road_legal_verified'
+        if self.road_legal:
+            return 'unknown'  # claimed but unevidenced: honest unknown
+        return 'not_road_legal'
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.road_legal and not self.has_evidence:
+            raise ValidationError(
+                'Straßenzulassung darf nur mit ABE und ABE-Nummer oder '
+                'Nachweisquelle behauptet werden (M7).')
 
     class Meta:
         verbose_name = 'E-Mobilität Konformität'
@@ -171,7 +202,9 @@ class ProductReview(models.Model):
         default=False,
         help_text='Verifizierter Kauf gem. § 5b Abs. 3 UWG'
     )
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='approved')
+    # Moderation before publication by default (L1); the create view
+    # also sets pending explicitly.
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     helpful_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -183,3 +216,21 @@ class ProductReview(models.Model):
 
     def __str__(self):
         return f"{self.rating}★ {self.title} von {self.author_name} für {self.product.name}"
+
+
+class ReviewHelpfulVote(models.Model):
+    """One helpful vote per voter per review (L1 dedupe).
+
+    voter_key is a keyed hash of the user id or client IP, never the
+    raw IP. The unique constraint makes the increment race-safe.
+    """
+    review = models.ForeignKey(ProductReview, on_delete=models.CASCADE,
+                               related_name='helpful_votes')
+    voter_key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['review', 'voter_key'],
+                                    name='unique_helpful_vote_per_voter'),
+        ]

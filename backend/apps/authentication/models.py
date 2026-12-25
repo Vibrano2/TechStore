@@ -33,6 +33,9 @@ class UserProfile(models.Model):
 class EmailOTP(models.Model):
     email = models.EmailField(db_index=True)
     otp_hash = models.CharField(max_length=128)
+    # Requesting IP for DB-backed send caps (M2): DRF cache throttles are
+    # per-process on cPanel, so the hourly IP/email budgets live here.
+    ip_address = models.GenericIPAddressField(null=True, blank=True, db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)
     is_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

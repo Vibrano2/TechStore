@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, Wrench, RefreshCw } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
+import { LegalNotice } from '../components/common/LegalNotice';
 
 export const Warranty: React.FC = () => {
   useSEO({
@@ -17,6 +18,7 @@ export const Warranty: React.FC = () => {
           <ArrowLeft size={14} /> Zurück zur Startseite
         </Link>
       </div>
+      <LegalNotice />
 
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-8">
         <div className="border-b border-neutral-100 pb-6">

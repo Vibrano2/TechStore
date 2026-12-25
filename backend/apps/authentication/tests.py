@@ -151,7 +151,7 @@ class AuthenticationTests(TestCase):
         ADMIN_PASSWORD='test-only-admin-password-123',
         ADMIN_EMAIL='testadmin@example.de',
         COMPANY_BANK_BENEFICIARY='Test GmbH',
-        COMPANY_BANK_IBAN='DE00123456780000000000',
+        COMPANY_BANK_IBAN='DE89370400440532013000',
         COMPANY_BANK_BIC='TESTDEFF',
     )
     def test_admin_api_suite(self):
@@ -200,11 +200,11 @@ class AuthenticationTests(TestCase):
 
         admin_bank_get = admin_client.get('/api/v1/intern/bank-details/')
         self.assertEqual(admin_bank_get.status_code, 200)
-        self.assertEqual(admin_bank_get.data['iban'], 'DE00123456780000000000')
+        self.assertEqual(admin_bank_get.data['iban'], 'DE89370400440532013000')
 
         update_res = admin_client.put('/api/v1/intern/bank-details/', {
             'beneficiary': 'Test GmbH',
-            'iban': 'DE00 1234 5678 0000 0000 00',
+            'iban': 'DE89 3704 0044 0532 0130 00',
             'bic': 'TESTDEFF',
             'bank_name': 'Testbank'
         })

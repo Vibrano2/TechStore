@@ -18,6 +18,7 @@ const AGB = lazy(() => import('./pages/AGB').then(m => ({ default: m.AGB })));
 const Widerruf = lazy(() => import('./pages/Widerruf').then(m => ({ default: m.Widerruf })));
 const Warranty = lazy(() => import('./pages/Warranty').then(m => ({ default: m.Warranty })));
 const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
+const Shipping = lazy(() => import('./pages/Shipping').then(m => ({ default: m.Shipping })));
 const NotFound = lazy(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
 const Compare = lazy(() => import('./pages/Compare').then(m => ({ default: m.Compare })));
 const OrderTracking = lazy(() => import('./pages/OrderTracking').then(m => ({ default: m.OrderTracking })));
@@ -66,6 +67,7 @@ function App() {
               <Route path="widerruf" element={<Widerruf />} />
               <Route path="warranty" element={<Warranty />} />
               <Route path="contact" element={<Contact />} />
+              <Route path="shipping" element={<Shipping />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

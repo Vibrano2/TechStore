@@ -1,11 +1,22 @@
 from decimal import Decimal
+import hashlib
 import secrets
+from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from rest_framework import viewsets, filters, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .models import Category, Brand, Product, ProductReview
+from rest_framework.throttling import ScopedRateThrottle
+from .models import Category, Brand, Product, ProductReview, ReviewHelpfulVote
+
+
+class ReviewCreateThrottle(ScopedRateThrottle):
+    scope = 'review_create'
+
+
+class ReviewHelpfulThrottle(ScopedRateThrottle):
+    scope = 'review_helpful'
 from .serializers import (
     CategorySerializer,
     BrandSerializer,
@@ -39,6 +50,11 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             return ProductDetailSerializer
         return ProductListSerializer
 
+    def get_throttles(self):
+        if self.action == 'reviews' and self.request.method == 'POST':
+            return [ReviewCreateThrottle()]
+        return super().get_throttles()
+
     def get_object(self):
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
         lookup_value = self.kwargs[lookup_url_kwarg]
@@ -63,7 +79,16 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         road_legal = params.get('road_legal')
         if road_legal is not None:
             is_legal = road_legal.lower() in ('true', '1')
-            qs = qs.filter(emobility_compliance__road_legal=is_legal)
+            if is_legal:
+                # Only evidenced claims count as road-legal (M7).
+                qs = qs.filter(
+                    emobility_compliance__road_legal=True,
+                    emobility_compliance__abe_available=True,
+                ).filter(
+                    Q(emobility_compliance__abe_number__gt='')
+                    | Q(emobility_compliance__evidence_source__gt=''))
+            else:
+                qs = qs.filter(emobility_compliance__road_legal=False)
 
         in_stock = params.get('in_stock')
         if in_stock and in_stock.lower() in ('true', '1'):
@@ -246,7 +271,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         )
 
         approved_reviews = product.reviews.filter(status='approved')
-        avg_rating = approved_reviews.aggregate(models.Avg('rating'))['rating__avg'] or data['rating']
+        avg_rating = approved_reviews.aggregate(models.Avg('rating'))['rating__avg'] or 0
         product.rating = Decimal(str(round(avg_rating, 1)))
         product.review_count = approved_reviews.count()
         product.save(update_fields=['rating', 'review_count'])
@@ -257,15 +282,30 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 class ReviewViewSet(viewsets.GenericViewSet):
     queryset = ProductReview.objects.filter(status='approved')
     serializer_class = ProductReviewSerializer
+    throttle_classes = [ReviewHelpfulThrottle]
 
     @action(detail=True, methods=['post'])
     def helpful(self, request, pk=None):
-        review = ProductReview.objects.filter(id=pk).first()
+        review = ProductReview.objects.filter(id=pk, status='approved').first()
         if not review:
             return Response({"error": "Bewertung nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
 
-        review.helpful_count += 1
-        review.save(update_fields=['helpful_count'])
+        # One vote per voter (L1): keyed hash of user id or client IP,
+        # unique constraint makes the increment race-safe.
+        if request.user and request.user.is_authenticated:
+            voter = f"user:{request.user.id}"
+        else:
+            ip = (request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+                  or request.META.get('REMOTE_ADDR', ''))
+            voter = f"ip:{ip}"
+        voter_key = hashlib.sha256(
+            f"{voter}:{settings.SECRET_KEY}".encode()).hexdigest()
+        _, created = ReviewHelpfulVote.objects.get_or_create(
+            review=review, voter_key=voter_key)
+        if created:
+            ProductReview.objects.filter(pk=review.pk).update(
+                helpful_count=F('helpful_count') + 1)
+            review.refresh_from_db(fields=['helpful_count'])
         return Response({
             "id": review.id,
             "helpfulCount": review.helpful_count,

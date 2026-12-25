@@ -117,6 +117,7 @@ export const AdminDashboard: React.FC = () => {
   });
   const [initialBankConfig, setInitialBankConfig] = useState<AdminBankDetails | null>(null);
   const [isSavingBank, setIsSavingBank] = useState<boolean>(false);
+  const [confirmIban, setConfirmIban] = useState<string>('');
 
   const showNotification = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setNotification({ type, message });
@@ -301,6 +302,11 @@ export const AdminDashboard: React.FC = () => {
       showNotification('Bitte eine gültige IBAN angeben (mindestens 15 Zeichen, z. B. DE...).', 'error');
       return;
     }
+    const ibanChanged = !!initialBankConfig && initialBankConfig.iban.replace(/\s+/g, '').toUpperCase() !== cleanIban;
+    if (ibanChanged && confirmIban.replace(/\s+/g, '').toUpperCase() !== cleanIban) {
+      showNotification('Bitte die neue IBAN zur Bestätigung erneut eingeben.', 'error');
+      return;
+    }
     if (!bankConfig.bic.trim()) {
       showNotification('Bitte einen gültigen BIC / SWIFT-Code angeben.', 'error');
       return;
@@ -314,11 +320,13 @@ export const AdminDashboard: React.FC = () => {
         bic: bankConfig.bic.trim().toUpperCase(),
         bank_name: (bankConfig.bank_name || 'Deutsche Bank').trim(),
         is_active: bankConfig.is_active ?? true,
+        ...(ibanChanged ? { confirm_iban: confirmIban.replace(/\s+/g, '').toUpperCase() } : {}),
       });
       if (res && res.data) {
         setBankConfig(res.data);
         setInitialBankConfig(res.data);
       }
+      setConfirmIban('');
       showNotification(res.message || 'Bankverbindung für manuelle Zahlungen erfolgreich aktualisiert.', 'success');
     } catch (err: any) {
       showNotification(err.message || 'Fehler beim Speichern der Bankdaten.', 'error');
@@ -1506,6 +1514,25 @@ export const AdminDashboard: React.FC = () => {
                           </span>
                         </div>
                       </div>
+
+                      {initialBankConfig && initialBankConfig.iban.replace(/\s+/g, '').toUpperCase() !== bankConfig.iban.replace(/\s+/g, '').toUpperCase() && (
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Neue IBAN zur Bestätigung erneut eingeben <span className="text-red-400">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={confirmIban}
+                            onChange={(e) => setConfirmIban(e.target.value)}
+                            placeholder="Neue IBAN wiederholen"
+                            className="w-full px-3.5 py-2.5 bg-slate-950 border border-amber-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 font-mono font-semibold"
+                          />
+                          <span className="text-[11px] text-amber-400 mt-1 block">
+                            Schutz vor Zahlungsumleitung: Eine geänderte Auszahlungs-IBAN muss bestätigt werden.
+                          </span>
+                        </div>
+                      )}
 
                       <div>
                         <label className="block text-xs font-semibold text-slate-300 mb-1.5">

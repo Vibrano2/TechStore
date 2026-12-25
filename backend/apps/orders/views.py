@@ -50,15 +50,67 @@ def _err(message, code=status.HTTP_400_BAD_REQUEST):
     return Response({"error": message}, status=code)
 
 
-def _resolve_items(cart_id, raw_items):
+def _request_session_key(request):
+    """Stable guest identity for cart ownership (M12). Creates the
+    session on first use so the cookie binds later requests."""
+    if not request.session.session_key:
+        request.session['cart_owner'] = True
+        request.session.save()
+    return request.session.session_key or ''
+
+
+def _owned_cart(request, cart_id=None, create=False):
+    """Cart bound to the authenticated user or guest session (M12).
+
+    A cart UUID alone is no longer a credential: carts owned by
+    someone else read as not-found. Legacy unowned carts are claimed
+    by their first accessor, then bound. Returns Cart or None."""
+    user = request.user if request.user and request.user.is_authenticated else None
+    session_key = _request_session_key(request)
+    if cart_id:
+        try:
+            cart = Cart.objects.filter(id=cart_id).first()
+        except (ValueError, TypeError):
+            return None
+        if not cart:
+            return None
+        if cart.user_id:
+            return cart if user and cart.user_id == user.id else None
+        if cart.session_key:
+            if user:
+                # Logged-in owner of the guest session claims the cart.
+                if cart.session_key == session_key:
+                    cart.user = user
+                    cart.save(update_fields=['user', 'updated_at'])
+                    return cart
+                return None
+            return cart if cart.session_key == session_key else None
+        # Legacy unowned cart: claim and bind.
+        if user:
+            cart.user = user
+        cart.session_key = session_key
+        cart.save(update_fields=['user', 'session_key', 'updated_at'])
+        return cart
+    if user:
+        cart = Cart.objects.filter(user=user).order_by('-updated_at').first()
+    else:
+        cart = Cart.objects.filter(
+            session_key=session_key, user__isnull=True).order_by('-updated_at').first()
+    if not cart and create:
+        cart = Cart.objects.create(user=user, session_key=session_key)
+    return cart
+
+
+def _resolve_items(request, cart_id, raw_items):
     """Resolve checkout lines to DB products/variants at DB prices (C3).
 
     Client-supplied price/name are ignored entirely. Unknown or inactive
     products, variant/product mismatches, and out-of-range quantities
-    are rejected. Returns (items, error_response)."""
+    are rejected. A cart_id must belong to the requester (M12).
+    Returns (items, error_response)."""
     items = []
     if cart_id:
-        cart = Cart.objects.filter(id=cart_id).first()
+        cart = _owned_cart(request, cart_id)
         if not cart or cart.items.count() == 0:
             return None, _err("Der Warenkorb ist leer oder nicht vorhanden.")
         raw = [
@@ -148,6 +200,9 @@ def _create_order(request, data, items, payment_method):
             if existing:
                 return existing, True
         reserve_stock(items)  # raises InsufficientStock
+        # Bank snapshot at order time (M3) for invoice/email rendering.
+        bank = ManualBankDetails.get_details()
+        bank_snapshot = bank.snapshot_dict() if bank else {}
         order = Order.objects.create(
             id=order_id,
             user=user,
@@ -172,6 +227,10 @@ def _create_order(request, data, items, payment_method):
             tracking_number='',
             idempotency_key=idempotency_key,
             stock_reserved=True,
+            bank_beneficiary=bank_snapshot.get('beneficiary', ''),
+            bank_iban=bank_snapshot.get('iban', ''),
+            bank_bic=bank_snapshot.get('bic', ''),
+            bank_name=bank_snapshot.get('bank_name', ''),
         )
         for oi in items:
             item_total = oi['unit_price'] * oi['quantity']
@@ -188,7 +247,9 @@ def _create_order(request, data, items, payment_method):
             redeem_coupon(coupon, order, discount)
         cart_id = data.get('cart_id')
         if cart_id:
-            Cart.objects.filter(id=cart_id).first() and CartItem.objects.filter(cart_id=cart_id).delete()
+            owned = _owned_cart(request, cart_id)
+            if owned:
+                CartItem.objects.filter(cart=owned).delete()
     return order, False
 
 
@@ -241,28 +302,31 @@ def _stripe_session_matches(session_data, order):
 
 
 class CartViewSet(viewsets.GenericViewSet):
+    """Carts are bound to the user/guest session (M12); a cart UUID
+    held by someone else reads as not-found."""
     queryset = Cart.objects.all().prefetch_related('items__product', 'items__variant')
     serializer_class = CartSerializer
 
     @action(detail=False, methods=['get'])
     def current(self, request):
         cart_id = request.query_params.get('cart_id')
-        session_key = request.session.session_key or ''
-        cart = None
         if cart_id:
-            cart = Cart.objects.filter(id=cart_id).first()
-        if not cart and session_key:
-            cart = Cart.objects.filter(session_key=session_key).first()
-        if not cart:
-            cart = Cart.objects.create(session_key=session_key)
+            cart = _owned_cart(request, cart_id)
+            if not cart:
+                return _err("Warenkorb nicht gefunden.", status.HTTP_404_NOT_FOUND)
+        else:
+            cart = _owned_cart(request, create=True)
         return Response(CartSerializer(cart).data)
 
     @action(detail=False, methods=['post'])
     def add_item(self, request):
         cart_id = request.data.get('cart_id')
-        cart = Cart.objects.filter(id=cart_id).first() if cart_id else None
-        if not cart:
-            cart = Cart.objects.create()
+        if cart_id:
+            cart = _owned_cart(request, cart_id)
+            if not cart:
+                return _err("Warenkorb nicht gefunden.", status.HTTP_404_NOT_FOUND)
+        else:
+            cart = _owned_cart(request, create=True)
         serializer = AddToCartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         product = Product.objects.get(id=serializer.validated_data['product_id'])
@@ -287,9 +351,9 @@ class CartViewSet(viewsets.GenericViewSet):
         cart_id = request.data.get('cart_id')
         item_id = request.data.get('item_id')
         quantity = request.data.get('quantity')
-        if not cart_id or not item_id or quantity is None:
-            return _err("cart_id, item_id, und quantity sind erforderlich.")
-        cart = Cart.objects.filter(id=cart_id).first()
+        if not item_id or quantity is None:
+            return _err("item_id und quantity sind erforderlich.")
+        cart = _owned_cart(request, cart_id) if cart_id else _owned_cart(request)
         if not cart:
             return _err("Warenkorb nicht gefunden.", status.HTTP_404_NOT_FOUND)
         item = CartItem.objects.filter(cart=cart, id=item_id).first()
@@ -312,7 +376,7 @@ class CartViewSet(viewsets.GenericViewSet):
     def remove_item(self, request):
         cart_id = request.data.get('cart_id')
         item_id = request.data.get('item_id')
-        cart = Cart.objects.filter(id=cart_id).first()
+        cart = _owned_cart(request, cart_id) if cart_id else _owned_cart(request)
         if not cart:
             return _err("Warenkorb nicht gefunden.", status.HTTP_404_NOT_FOUND)
         CartItem.objects.filter(cart=cart, id=item_id).delete()
@@ -360,7 +424,7 @@ class OrderViewSet(viewsets.GenericViewSet):
                 "Banküberweisung ist derzeit nicht verfügbar.",
                 status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        items, error = _resolve_items(data.get('cart_id'), data.get('items'))
+        items, error = _resolve_items(request, data.get('cart_id'), data.get('items'))
         if error:
             return error
         try:
@@ -391,7 +455,7 @@ class OrderViewSet(viewsets.GenericViewSet):
         serializer = CreateOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        items, error = _resolve_items(data.get('cart_id'), data.get('items'))
+        items, error = _resolve_items(request, data.get('cart_id'), data.get('items'))
         if error:
             return error
         try:
@@ -671,7 +735,7 @@ class OrderViewSet(viewsets.GenericViewSet):
 
     @action(detail=False, methods=['post'], url_path='validate-coupon')
     def validate_coupon_action(self, request):
-        items, error = _resolve_items(request.data.get('cart_id'), request.data.get('items'))
+        items, error = _resolve_items(request, request.data.get('cart_id'), request.data.get('items'))
         if error:
             return error
         subtotal = sum(i['unit_price'] * i['quantity'] for i in items)
@@ -909,7 +973,7 @@ class OrderReturnViewSet(viewsets.GenericViewSet):
 
     @action(detail=False, methods=['post'], url_path='validate-coupon')
     def validate_coupon_action(self, request):
-        items, error = _resolve_items(request.data.get('cart_id'), request.data.get('items'))
+        items, error = _resolve_items(request, request.data.get('cart_id'), request.data.get('items'))
         if error:
             return error
         subtotal = sum(i['unit_price'] * i['quantity'] for i in items)

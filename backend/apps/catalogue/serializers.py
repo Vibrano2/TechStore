@@ -44,16 +44,36 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 
 
 class EMobilityComplianceSerializer(serializers.ModelSerializer):
+    # road_legal is masked unless evidenced (M7): an unevidenced DB
+    # claim must never reach the storefront as a legal claim.
+    road_legal = serializers.SerializerMethodField()
+    compliance_status = serializers.CharField(read_only=True)
+
     class Meta:
         model = EMobilityCompliance
         fields = [
             'road_legal',
+            'compliance_status',
             'abe_available',
+            'abe_number',
             'insurance_required',
             'registration_required',
             'intended_use',
             'max_speed_kmh'
         ]
+
+    def get_road_legal(self, obj):
+        return obj.road_legal_verified
+
+
+class _EMobilityStatusMixin(serializers.Serializer):
+    # Honest unknown state (M7): no compliance row, or an unevidenced
+    # claim, reads 'unknown' — never implied road-legal.
+    emobility_status = serializers.SerializerMethodField()
+
+    def get_emobility_status(self, obj):
+        compliance = getattr(obj, 'emobility_compliance', None)
+        return compliance.compliance_status if compliance else 'unknown'
 
 
 class _HonestPricingMixin(serializers.Serializer):
@@ -70,7 +90,7 @@ class _HonestPricingMixin(serializers.Serializer):
         return None
 
 
-class ProductListSerializer(_HonestPricingMixin, serializers.ModelSerializer):
+class ProductListSerializer(_HonestPricingMixin, _EMobilityStatusMixin, serializers.ModelSerializer):
     category = serializers.CharField(source='category.name')
     category_slug = serializers.CharField(source='category.slug')
     brand = serializers.CharField(source='brand.name', default='')
@@ -100,13 +120,14 @@ class ProductListSerializer(_HonestPricingMixin, serializers.ModelSerializer):
             'featured',
             'is_new',
             'emobility_compliance',
+            'emobility_status',
         ]
 
     def get_images(self, obj):
         return [img.url for img in obj.images.all()]
 
 
-class ProductDetailSerializer(_HonestPricingMixin, serializers.ModelSerializer):
+class ProductDetailSerializer(_HonestPricingMixin, _EMobilityStatusMixin, serializers.ModelSerializer):
     category = serializers.CharField(source='category.name')
     category_slug = serializers.CharField(source='category.slug')
     brand = serializers.CharField(source='brand.name', default='')
@@ -142,6 +163,7 @@ class ProductDetailSerializer(_HonestPricingMixin, serializers.ModelSerializer):
             'specifications',
             'variants',
             'emobility_compliance',
+            'emobility_status',
             'created_at',
             'updated_at',
         ]

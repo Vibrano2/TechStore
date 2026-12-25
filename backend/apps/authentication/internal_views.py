@@ -556,7 +556,12 @@ class AdminProductUpdateView(APIView):
 
         if 'original_price' in request.data:
             val = request.data['original_price']
-            product.original_price = Decimal(str(val)).quantize(Decimal('0.01')) if val else None
+            try:
+                product.original_price = Decimal(str(val)).quantize(Decimal('0.01')) if val else None
+            except Exception:
+                return Response({"error": "Ungültiger Preis."}, status=status.HTTP_400_BAD_REQUEST)
+            if product.original_price is not None and product.original_price < 0:
+                return Response({"error": "Ungültiger Preis."}, status=status.HTTP_400_BAD_REQUEST)
 
         if 'status' in request.data:
             new_st = request.data['status']
@@ -566,13 +571,30 @@ class AdminProductUpdateView(APIView):
         if 'featured' in request.data:
             product.featured = bool(request.data['featured'])
 
-        if 'road_legal' in request.data:
+        if 'road_legal' in request.data or 'abe_number' in request.data \
+                or 'evidence_source' in request.data or 'abe_available' in request.data:
             compliance, _ = EMobilityCompliance.objects.get_or_create(product=product)
-            compliance.road_legal = bool(request.data['road_legal'])
+            if 'abe_available' in request.data:
+                compliance.abe_available = bool(request.data['abe_available'])
+            if 'abe_number' in request.data:
+                compliance.abe_number = str(request.data['abe_number'] or '')[:100]
+            if 'evidence_source' in request.data:
+                compliance.evidence_source = str(request.data['evidence_source'] or '')[:500]
+            if 'road_legal' in request.data:
+                compliance.road_legal = bool(request.data['road_legal'])
+            # Road-legal claim requires evidence (M7).
+            if compliance.road_legal and not compliance.has_evidence:
+                return Response(
+                    {"error": "Straßenzulassung erfordert ABE plus ABE-Nummer oder Nachweisquelle."},
+                    status=status.HTTP_400_BAD_REQUEST)
             compliance.save()
 
         if product.price is not None and product.price < 0:
             return Response({"error": "Ungültiger Preis."}, status=status.HTTP_400_BAD_REQUEST)
+        if product.original_price is not None and product.price is not None \
+                and product.original_price <= product.price:
+            return Response({"error": "Originalpreis muss über dem Preis liegen."},
+                            status=status.HTTP_400_BAD_REQUEST)
         product.save()
         audit_admin(request, 'product.updated', 'product', product.id,
                     {'fields': sorted(request.data.keys())})
@@ -777,6 +799,12 @@ class AdminPurgeTestDataView(APIView):
     permission_classes = [admin_scope('superuser')]
 
     def post(self, request):
+        # Explicit confirmation (L3): heuristic bulk delete must never
+        # fire from a stray click or replayed request.
+        if (request.data.get('confirm') or '') != 'PURGE_TEST_DATA':
+            return Response(
+                {"error": "Bestätigung erforderlich: {\"confirm\": \"PURGE_TEST_DATA\"} senden."},
+                status=status.HTTP_400_BAD_REQUEST)
         test_email_patterns = [
             r'.*@technikwelt-test\.de$',
             r'.*@technikwelt\.de$',
@@ -845,7 +873,8 @@ class AdminPurgeTestDataView(APIView):
             u.delete()
 
         audit_admin(request, 'admin.purge_test_data', 'system', '',
-                    {'orders': orders_deleted, 'users': users_count})
+                    {'orders': orders_deleted, 'users': users_count,
+                     'returns': returns_count, 'warranties': warranties_count})
         return Response({
             "success": True,
             "message": f"Testdaten erfolgreich bereinigt ({orders_deleted} Testbestellungen, {returns_count} Retouren, {warranties_count} Garantieanträge, {users_count} Testkonten entfernt). Alle Zahlen spiegeln nun reale Kundendaten wider.",
@@ -899,10 +928,12 @@ class AdminBankDetailsView(APIView):
         elif len(beneficiary) < 3:
             errors['beneficiary'] = "Der Empfängername muss mindestens 3 Zeichen lang sein."
 
+        from apps.orders.iban import iban_error, normalize_iban
+        iban = normalize_iban(iban)
         if not iban:
             errors['iban'] = "Die IBAN ist erforderlich."
-        elif not re.match(r'^[A-Z]{2}[0-9A-Z]{13,32}$', iban):
-            errors['iban'] = "Ungültiges IBAN-Format."
+        elif iban_error(iban):
+            errors['iban'] = iban_error(iban)
 
         if not bic:
             errors['bic'] = "Der BIC / SWIFT-Code ist erforderlich."
@@ -912,7 +943,24 @@ class AdminBankDetailsView(APIView):
         if errors:
             return Response({"error": "Validierungsfehler", "details": errors}, status=status.HTTP_400_BAD_REQUEST)
 
-        obj = ManualBankDetails.get_details() or ManualBankDetails()
+        existing = ManualBankDetails.get_details()
+        # Payout-account change requires re-typing the new IBAN (M3):
+        # a hijacked session or fat-fingered paste cannot silently
+        # divert bank-transfer payments.
+        if existing and existing.clean_iban != iban:
+            confirm_iban = normalize_iban(request.data.get('confirm_iban') or '')
+            if confirm_iban != iban:
+                return Response(
+                    {"error": "Validierungsfehler",
+                     "details": {"confirm_iban": "Bitte die neue IBAN zur Bestätigung erneut eingeben (confirm_iban)."}},
+                    status=status.HTTP_400_BAD_REQUEST)
+
+        # Update the stored row when one exists (even if inactive, so
+        # stale payout rows do not accumulate); env-only config gets
+        # its first row here.
+        obj = ManualBankDetails.objects.order_by('-updated_at').first() \
+            or ManualBankDetails()
+        old_last4 = existing.clean_iban[-4:] if existing else ''
         obj.beneficiary = beneficiary
         obj.iban = iban
         obj.bic = bic
@@ -923,7 +971,7 @@ class AdminBankDetailsView(APIView):
         obj.save()
         audit_admin(request, 'bank_details.updated', 'bank_details', obj.id or '',
                     {'beneficiary': obj.beneficiary, 'iban_last4': obj.clean_iban[-4:],
-                     'is_active': obj.is_active})
+                     'old_iban_last4': old_last4, 'is_active': obj.is_active})
 
         return Response({
             "success": True,

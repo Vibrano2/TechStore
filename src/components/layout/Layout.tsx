@@ -344,7 +344,7 @@ export const Layout = () => {
               </ul>
             </div>
             <div>
-              <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">Kundenservice</h4>
+              <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">{t('customerService')}</h4>
               <ul className="space-y-3 text-sm text-neutral-400 font-medium">
                 <li><Link to="/account/orders" className="hover:text-electric-500 transition-colors">Bestellungen</Link></li>
                 <li><Link to="/account/returns" className="hover:text-electric-500 transition-colors">Rücksendungen</Link></li>
@@ -355,12 +355,14 @@ export const Layout = () => {
               </ul>
             </div>
             <div>
-              <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">Rechtliches</h4>
+              <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">{t('legal')}</h4>
               <ul className="space-y-3 text-sm text-neutral-400 font-medium">
-                <li><Link to="/impressum" className="hover:text-electric-500 transition-colors">Impressum</Link></li>
-                <li><Link to="/datenschutz" className="hover:text-electric-500 transition-colors">Datenschutzerklärung</Link></li>
-                <li><Link to="/agb" className="hover:text-electric-500 transition-colors">AGB</Link></li>
+                <li><Link to="/impressum" className="hover:text-electric-500 transition-colors">{t('imprint')}</Link></li>
+                <li><Link to="/datenschutz" className="hover:text-electric-500 transition-colors">{t('privacy')}</Link></li>
+                <li><Link to="/agb" className="hover:text-electric-500 transition-colors">{t('terms')}</Link></li>
                 <li><Link to="/widerruf" className="hover:text-electric-500 transition-colors">Widerrufsbelehrung</Link></li>
+                <li><Link to="/shipping" className="hover:text-electric-500 transition-colors">{t('shippingPageTitle')}</Link></li>
+                <li><button type="button" onClick={() => window.dispatchEvent(new Event('techstore:cookie-settings'))} className="hover:text-electric-500 transition-colors cursor-pointer">{t('cookieSettings')}</button></li>
               </ul>
             </div>
           </div>

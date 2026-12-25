@@ -1,12 +1,14 @@
-Django>=5.0,<5.2
-djangorestframework>=3.14.0
-django-cors-headers>=4.3.0
-python-dotenv>=1.0.0
+# Pinned to tested versions (M5, 2026-12-25). Django 5.2 LTS
+# (supported to Apr 2028); previous <5.2 ceiling was past EOL.
+# Upgrade deliberately: bump, run the backend suite, re-pin.
+# Email is cPanel SMTP only (owner choice) — no Resend SDK.
+Django==5.2.20
+djangorestframework==3.17.2
+django-cors-headers==4.9.0
+python-dotenv==1.2.4
 # Pure-Python MySQL driver for cPanel (no C compiler needed):
-PyMySQL>=1.1.0
-cryptography>=42.0.0
+PyMySQL==1.2.4
+cryptography==51.0.1
 # For GoBD-compliant PDF invoice generation:
-reportlab>=4.4.0
-# Official Resend transactional email SDK & HTTP requests:
-resend>=2.49.0
-requests>=2.31.0
+reportlab==5.2.0
+requests==2.34.2

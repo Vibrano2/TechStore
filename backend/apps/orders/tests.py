@@ -10,7 +10,7 @@ class OrdersAndCartAPITests(TestCase):
         self.client = APIClient()
         self.category = Category.objects.create(name='Audio', slug='audio')
         ManualBankDetails.objects.create(
-            beneficiary='Test GmbH', iban='DE00123456780000000000',
+            beneficiary='Test GmbH', iban='DE89370400440532013000',
             bic='TESTDEFF', bank_name='Testbank', is_active=True,
         )
         self.product = Product.objects.create(

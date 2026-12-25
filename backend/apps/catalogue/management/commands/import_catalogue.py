@@ -10,9 +10,14 @@ CSV columns / JSON keys per product:
   is_new, images (';'-separated URLs), specifications
   ('Group:Name=Value;...' in CSV, dict or list in JSON),
   variants (JSON list of {id,name,sku,price,stock}; CSV unsupported),
-  emobility (JSON dict; CSV: road_legal, abe_available,
-  insurance_required, registration_required, intended_use,
-  max_speed_kmh columns)
+  emobility (JSON dict; CSV: road_legal, abe_available, abe_number,
+  evidence_source, insurance_required, registration_required,
+  intended_use, max_speed_kmh columns)
+
+E-mobility (M7): road_legal=true requires abe_available plus an
+abe_number or evidence_source. Road-legal claim phrases in
+name/description/specifications without that evidence are refused;
+absent compliance data imports as honest 'unknown', never legal.
 
 Refuses: missing id/slug/name/category/price, negative price/stock,
 original_price <= price, duplicate ids/slugs, ratings/review counts
@@ -37,7 +42,8 @@ ALLOWED = {
     'id', 'slug', 'name', 'brand', 'category', 'price', 'original_price',
     'stock', 'short_description', 'description', 'warranty', 'delivery',
     'featured', 'is_new', 'images', 'specifications', 'variants',
-    'emobility', 'road_legal', 'abe_available', 'insurance_required',
+    'emobility', 'road_legal', 'abe_available', 'abe_number',
+    'evidence_source', 'insurance_required',
     'registration_required', 'intended_use', 'max_speed_kmh', 'status',
     'currency', 'badges',
 }
@@ -46,6 +52,30 @@ FORBIDDEN = {'rating', 'review_count', 'reviews', 'discount_percentage'}
 
 def _bool(value):
     return value is True or str(value).strip().lower() in ('true', '1', 'yes', 'ja')
+
+
+ROAD_LEGAL_CLAIM_PHRASES = (
+    'stvzo zugelassen', 'straßenzugelassen', 'strassenzugelassen',
+    'für den straßenverkehr zugelassen', 'road legal', 'road-legal',
+    'mit k-nummer', 'abe vorhanden',
+)
+
+
+def _emobility(row):
+    emob = row.get('emobility') if isinstance(row.get('emobility'), dict) else None
+    if emob is None and any(k in row for k in ('road_legal', 'abe_available')):
+        emob = {k: row.get(k) for k in (
+            'road_legal', 'abe_available', 'abe_number', 'evidence_source',
+            'insurance_required', 'registration_required', 'intended_use',
+            'max_speed_kmh')}
+    return emob or {}
+
+
+def _road_legal_evidenced(emob):
+    return bool(_bool(emob.get('road_legal'))
+                and _bool(emob.get('abe_available'))
+                and (str(emob.get('abe_number') or '').strip()
+                     or str(emob.get('evidence_source') or '').strip()))
 
 
 def validate_rows(rows):
@@ -83,6 +113,22 @@ def validate_rows(rows):
             errors.append(f'{label}: invalid stock')
         if row.get('status') and row['status'] not in ('active', 'draft', 'archived'):
             errors.append(f'{label}: invalid status')
+        emob = _emobility(row)
+        if _bool(emob.get('road_legal')) and not _road_legal_evidenced(emob):
+            errors.append(
+                f'{label}: road_legal requires abe_available plus '
+                f'abe_number or evidence_source (M7)')
+        if not _road_legal_evidenced(emob):
+            claim_text = ' '.join(str(row.get(k) or '') for k in (
+                'name', 'short_description', 'description')).lower()
+            specs = row.get('specifications')
+            claim_text += ' ' + str(specs or '').lower()
+            for phrase in ROAD_LEGAL_CLAIM_PHRASES:
+                if phrase in claim_text:
+                    errors.append(
+                        f'{label}: unverified road-legal claim '
+                        f'"{phrase}" without ABE evidence (M7)')
+                    break
     return errors
 
 
@@ -159,16 +205,14 @@ def import_rows(rows):
                         'price': (Decimal(str(variant['price']))
                                   if variant.get('price') not in (None, '') else None),
                         'stock': int(variant.get('stock') or 0)})
-            emob = row.get('emobility') if isinstance(row.get('emobility'), dict) else None
-            if emob is None and any(k in row for k in ('road_legal', 'abe_available')):
-                emob = {k: row.get(k) for k in (
-                    'road_legal', 'abe_available', 'insurance_required',
-                    'registration_required', 'intended_use', 'max_speed_kmh')}
+            emob = _emobility(row)
             if emob:
                 EMobilityCompliance.objects.update_or_create(
                     product=product, defaults={
                         'road_legal': _bool(emob.get('road_legal')),
                         'abe_available': _bool(emob.get('abe_available')),
+                        'abe_number': str(emob.get('abe_number') or ''),
+                        'evidence_source': str(emob.get('evidence_source') or ''),
                         'insurance_required': _bool(emob.get('insurance_required')),
                         'registration_required': _bool(emob.get('registration_required')),
                         'intended_use': str(emob.get('intended_use') or ''),

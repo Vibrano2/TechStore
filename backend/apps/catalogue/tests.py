@@ -67,6 +67,7 @@ class CatalogueAPITests(TestCase):
             product=scooter,
             road_legal=True,
             abe_available=True,
+            abe_number='KBA-TEST-001',
             insurance_required=True
         )
 

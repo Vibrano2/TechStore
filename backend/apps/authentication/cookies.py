@@ -12,7 +12,7 @@ from django.middleware.csrf import get_token
 def _cookie_name(audience):
     if audience in ('admin', 'admin_mfa_enroll'):
         return getattr(settings, 'ADMIN_COOKIE_NAME', 'techstore_admin_session')
-    return getattr(settings, 'SESSION_COOKIE_NAME', 'techstore_session')
+    return getattr(settings, 'AUTH_COOKIE_NAME', 'techstore_session')
 
 
 def set_session_cookie(response, request, raw_token, audience, days_valid):

@@ -28,7 +28,9 @@ class SendOTPView(APIView):
                 return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
             email = serializer.validated_data['email']
-            result = send_otp_email(email)
+            ip = (request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+                  or request.META.get('REMOTE_ADDR', ''))
+            result = send_otp_email(email, ip_address=ip or None)
 
             if not result.get('success'):
                 return Response(

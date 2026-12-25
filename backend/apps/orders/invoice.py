@@ -53,6 +53,10 @@ class NumberedCanvas(canvas.Canvas):
     Two-pass canvas to dynamically compute and print 'Seite X von Y'
     along with a legal footer on every page.
     """
+    # Set by generate_invoice_pdf so the footer renders the order-time
+    # bank snapshot, not current details (M3).
+    order = None
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
@@ -87,11 +91,10 @@ class NumberedCanvas(canvas.Canvas):
         comp_director = getattr(settings, 'COMPANY_MANAGING_DIRECTOR', '')
         comp_register = getattr(settings, 'COMPANY_REGISTER', '')
         comp_vat = getattr(settings, 'COMPANY_VAT_ID', '')
-        from apps.orders.models import ManualBankDetails
-        bank_obj = ManualBankDetails.get_details()
-        comp_beneficiary = bank_obj.beneficiary if bank_obj else ''
-        comp_iban = bank_obj.formatted_iban if bank_obj else ''
-        comp_bic = bank_obj.bic if bank_obj else ''
+        bank = self.order.bank_details_for_document() if self.order else None
+        comp_beneficiary = bank['beneficiary'] if bank else ''
+        comp_iban = bank['iban_formatted'] if bank else ''
+        comp_bic = bank['bic'] if bank else ''
 
         y = 20 * mm
         line_height = 9
@@ -437,12 +440,10 @@ def generate_invoice_pdf(order) -> bytes:
     story.append(summary_wrapper)
     story.append(Spacer(1, 6 * mm))
 
-    from django.conf import settings
-    from apps.orders.models import ManualBankDetails
-    bank_obj = ManualBankDetails.get_details()
-    b_beneficiary = bank_obj.beneficiary if bank_obj else ''
-    b_iban = bank_obj.formatted_iban if bank_obj else ''
-    b_bic = bank_obj.bic if bank_obj else ''
+    bank = order.bank_details_for_document()
+    b_beneficiary = bank['beneficiary'] if bank else ''
+    b_iban = bank['iban_formatted'] if bank else ''
+    b_bic = bank['bic'] if bank else ''
 
     if order.payment_method == 'bank_transfer':
         payment_notice = (
@@ -470,6 +471,9 @@ def generate_invoice_pdf(order) -> bytes:
     ]
     story.append(KeepTogether(notes_block))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    class _OrderCanvas(NumberedCanvas):
+        pass
+    _OrderCanvas.order = order
+    doc.build(story, canvasmaker=_OrderCanvas)
     buffer.seek(0)
     return buffer.getvalue()

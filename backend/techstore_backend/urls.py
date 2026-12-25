@@ -1,7 +1,18 @@
 """
 URL configuration for TechStore Germany Backend.
 All API endpoints are mounted under /api/v1/ as per ARCHITECTURE.md.
+
+Dual mount (L6): cPanel Passenger mounts this app at /api, so Django
+sees paths starting v1/...; local dev/direct access sees api/v1/...
+Both prefixes therefore route to the same views. This doubles the
+exposed URL surface but not the permission surface (identical views,
+auth and throttles). Do NOT remove the v1/ mount while Passenger
+app_uri=api (preview techstore.gadwaytech.com depends on it).
+Set DJANGO_DUAL_URL_MOUNT=False only for a deployment that is
+reached exclusively with the full /api/v1/ prefix.
 """
+
+import os
 
 from django.contrib import admin
 from django.urls import path, include
@@ -34,19 +45,21 @@ def api_root_view(request):
     })
 
 
+def _api_includes():
+    return [
+        include('apps.catalogue.urls'),
+        include('apps.orders.urls'),
+        include('apps.compliance.urls'),
+        include('apps.authentication.urls'),
+    ]
+
 urlpatterns = [
     path('', api_root_view, name='root-health'),
     path('admin/', admin.site.urls),
-
-    # Routes when mounted under /api in cPanel Passenger (path passed to Django is v1/...)
-    path('v1/', include('apps.catalogue.urls')),
-    path('v1/', include('apps.orders.urls')),
-    path('v1/', include('apps.compliance.urls')),
-    path('v1/', include('apps.authentication.urls')),
-
-    # Routes when accessed with full /api/v1/ prefix (local dev, direct proxy)
-    path('api/v1/', include('apps.catalogue.urls')),
-    path('api/v1/', include('apps.orders.urls')),
-    path('api/v1/', include('apps.compliance.urls')),
-    path('api/v1/', include('apps.authentication.urls')),
+    # Full /api/v1/ prefix (local dev, direct proxy).
+    *[path('api/v1/', inc) for inc in _api_includes()],
 ]
+
+if os.environ.get('DJANGO_DUAL_URL_MOUNT', 'True').lower() in ('true', '1', 'yes'):
+    # cPanel Passenger mount at /api: Django sees v1/... (see above).
+    urlpatterns += [path('v1/', inc) for inc in _api_includes()]

@@ -5,11 +5,9 @@ conforming to the approved TechnikWelt brand system, with attached
 legally compliant GoBD/§14 UStG PDF invoices.
 """
 
-import base64
 import logging
 import os
 from decimal import Decimal
-import requests
 from email import charset as email_charset
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, message as django_mail_message
@@ -27,7 +25,7 @@ logger = logging.getLogger('techstore.orders.email')
 def send_order_confirmation_email(order) -> dict:
     """
     Generate and dispatch a German order confirmation email with attached PDF invoice.
-    Uses Resend API if configured, falling back to Django EmailMultiAlternatives.
+    cPanel SMTP only via Django EmailMultiAlternatives (owner choice).
     """
     try:
         pdf_bytes = generate_invoice_pdf(order)
@@ -47,11 +45,10 @@ def send_order_confirmation_email(order) -> dict:
 
         bank_transfer_html = ""
         bank_transfer_text = ""
-        from apps.orders.models import ManualBankDetails
-        bank_obj = ManualBankDetails.get_details()
-        b_beneficiary = bank_obj.beneficiary if bank_obj else ''
-        b_iban = bank_obj.formatted_iban if bank_obj else ''
-        b_bic = bank_obj.bic if bank_obj else ''
+        bank = order.bank_details_for_document()
+        b_beneficiary = bank['beneficiary'] if bank else ''
+        b_iban = bank['iban_formatted'] if bank else ''
+        b_bic = bank['bic'] if bank else ''
 
         if order.payment_method == 'bank_transfer':
             bank_transfer_html = f"""
@@ -338,66 +335,28 @@ TechnikWelt
 
         subject = f"Bestellbestätigung: Ihre TechnikWelt Bestellung {order.id}"
         from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or os.environ.get('DEFAULT_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>')
-        resend_api_key = os.environ.get('RESEND_API_KEY', getattr(settings, 'RESEND_API_KEY', ''))
+        delivery_method = 'smtp'
 
-        delivery_method = 'django'
-        resend_response = None
-
-        if resend_api_key and not resend_api_key.startswith('your_') and len(resend_api_key) > 10:
-            try:
-                resend_from = os.environ.get('RESEND_FROM_EMAIL', getattr(settings, 'RESEND_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>'))
-                encoded_pdf = base64.b64encode(pdf_bytes).decode('utf-8')
-                res = requests.post(
-                    "https://api.resend.com/emails",
-                    headers={
-                        "Authorization": f"Bearer {resend_api_key}",
-                        "Content-Type": "application/json"
-                    },
-                    json={
-                        "from": resend_from,
-                        "to": [order.email],
-                        "subject": subject,
-                        "html": html_content,
-                        "text": plain_text,
-                        "attachments": [
-                            {
-                                "filename": invoice_filename,
-                                "content": encoded_pdf
-                            }
-                        ]
-                    },
-                    timeout=10
-                )
-                if res.status_code in (200, 201):
-                    delivery_method = 'resend'
-                    resend_response = res.json()
-                    logger.info(f"Order confirmation email sent via Resend for {order.id}")
-                else:
-                    logger.warning(f"Resend returned {res.status_code}: {res.text}. Falling back to Django mail.")
-            except Exception as resend_err:
-                logger.warning(f"Resend dispatch error: {resend_err}. Falling back to Django mail.")
-
-        if delivery_method == 'django':
-            msg = EmailMultiAlternatives(
-                subject=subject,
-                body=plain_text,
-                from_email=from_email,
-                to=[order.email],
-                reply_to=['info@technikwelt.shop']
-            )
-            msg.encoding = 'utf-8'
-            msg.attach_alternative(html_content, "text/html")
-            msg.attach(invoice_filename, pdf_bytes, "application/pdf")
-            try:
-                sent_count = msg.send(fail_silently=False)
-                logger.info(f"Order confirmation email dispatched via Django mail for {order.id} (sent: {sent_count})")
-            except Exception as mail_err:
-                logger.error(f"Failed to send email via Django mail: {mail_err}")
-                return {
-                    "success": False,
-                    "error": f"Fehler beim E-Mail-Versand: {mail_err}",
-                    "order_id": order.id,
-                }
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_text,
+            from_email=from_email,
+            to=[order.email],
+            reply_to=['info@technikwelt.shop']
+        )
+        msg.encoding = 'utf-8'
+        msg.attach_alternative(html_content, "text/html")
+        msg.attach(invoice_filename, pdf_bytes, "application/pdf")
+        try:
+            sent_count = msg.send(fail_silently=False)
+            logger.info(f"Order confirmation email dispatched via Django mail for {order.id} (sent: {sent_count})")
+        except Exception as mail_err:
+            logger.error(f"Failed to send email via Django mail: {mail_err}")
+            return {
+                "success": False,
+                "error": f"Fehler beim E-Mail-Versand: {mail_err}",
+                "order_id": order.id,
+            }
 
         return {
             "success": True,
@@ -406,7 +365,6 @@ TechnikWelt
             "method": delivery_method,
             "invoice_bytes": len(pdf_bytes),
             "invoice_filename": invoice_filename,
-            "resend_response": resend_response
         }
 
     except Exception as e:
@@ -421,7 +379,7 @@ def send_return_label_email(order_return) -> dict:
     """
     Generate and dispatch a German DHL return confirmation email with attached
     printable DHL Retourenschein & routing parcel label (PDF).
-    Uses Resend API if configured, falling back to Django EmailMultiAlternatives.
+    cPanel SMTP only via Django EmailMultiAlternatives (owner choice).
     """
     try:
         pdf_bytes = generate_return_label_pdf(order_return)
@@ -644,66 +602,28 @@ Amtsgericht München """
 
         subject = f"Ihr DHL-Retourenschein für Rücksendung {order_return.id} (Bestellung {order_id})"
         from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or os.environ.get('DEFAULT_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>')
-        resend_api_key = os.environ.get('RESEND_API_KEY', getattr(settings, 'RESEND_API_KEY', ''))
+        delivery_method = 'smtp'
 
-        delivery_method = 'django'
-        resend_response = None
-
-        if resend_api_key and not resend_api_key.startswith('your_') and len(resend_api_key) > 10:
-            try:
-                resend_from = os.environ.get('RESEND_FROM_EMAIL', getattr(settings, 'RESEND_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>'))
-                encoded_pdf = base64.b64encode(pdf_bytes).decode('utf-8')
-                res = requests.post(
-                    "https://api.resend.com/emails",
-                    headers={
-                        "Authorization": f"Bearer {resend_api_key}",
-                        "Content-Type": "application/json"
-                    },
-                    json={
-                        "from": resend_from,
-                        "to": [customer_email],
-                        "subject": subject,
-                        "html": html_content,
-                        "text": plain_text,
-                        "attachments": [
-                            {
-                                "filename": label_filename,
-                                "content": encoded_pdf
-                            }
-                        ]
-                    },
-                    timeout=10
-                )
-                if res.status_code in (200, 201):
-                    delivery_method = 'resend'
-                    resend_response = res.json()
-                    logger.info(f"DHL Return label email dispatched via Resend for {order_return.id} to {customer_email}")
-                else:
-                    logger.warning(f"Resend returned {res.status_code}: {res.text}. Falling back to Django mail.")
-            except Exception as resend_err:
-                logger.warning(f"Resend dispatch error: {resend_err}. Falling back to Django mail.")
-
-        if delivery_method == 'django':
-            msg = EmailMultiAlternatives(
-                subject=subject,
-                body=plain_text,
-                from_email=from_email,
-                to=[customer_email],
-                reply_to=['info@technikwelt.shop']
-            )
-            msg.encoding = 'utf-8'
-            msg.attach_alternative(html_content, "text/html")
-            msg.attach(label_filename, pdf_bytes, "application/pdf")
-            try:
-                sent_count = msg.send(fail_silently=False)
-                logger.info(f"DHL Return label email dispatched via Django mail for {order_return.id} to {customer_email} (sent: {sent_count})")
-            except Exception as mail_err:
-                logger.error(f"Failed to send DHL return email via Django mail: {mail_err}")
-                return {
-                    "success": False,
-                    "error": f"Fehler beim E-Mail-Versand: {mail_err}",
-                    "return_id": order_return.id,
-                }
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_text,
+            from_email=from_email,
+            to=[customer_email],
+            reply_to=['info@technikwelt.shop']
+        )
+        msg.encoding = 'utf-8'
+        msg.attach_alternative(html_content, "text/html")
+        msg.attach(label_filename, pdf_bytes, "application/pdf")
+        try:
+            sent_count = msg.send(fail_silently=False)
+            logger.info(f"DHL Return label email dispatched via Django mail for {order_return.id} to {customer_email} (sent: {sent_count})")
+        except Exception as mail_err:
+            logger.error(f"Failed to send DHL return email via Django mail: {mail_err}")
+            return {
+                "success": False,
+                "error": f"Fehler beim E-Mail-Versand: {mail_err}",
+                "return_id": order_return.id,
+            }
 
         return {
             "success": True,
@@ -713,7 +633,6 @@ Amtsgericht München """
             "method": delivery_method,
             "label_bytes": len(pdf_bytes),
             "label_filename": label_filename,
-            "resend_response": resend_response
         }
 
     except Exception as e:

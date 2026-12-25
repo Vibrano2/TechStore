@@ -45,7 +45,7 @@ def auth_client(user, audience='customer'):
 
 
 @override_settings(COMPANY_BANK_BENEFICIARY='Test GmbH',
-                   COMPANY_BANK_IBAN='DE00123456780000000000',
+                   COMPANY_BANK_IBAN='DE89370400440532013000',
                    COMPANY_BANK_BIC='TESTDEFF',
                    STRIPE_SECRET_KEY='sk_test_dummy')
 class FeatureTests(TestCase):
@@ -268,11 +268,11 @@ class FeatureTests(TestCase):
     def test_bank_details_change_audited_without_full_iban(self):
         client = auth_client(self.superuser, 'admin')
         res = client.put('/api/v1/intern/bank-details/', {
-            'beneficiary': 'Test GmbH', 'iban': 'DE00123456780000000000',
+            'beneficiary': 'Test GmbH', 'iban': 'DE89370400440532013000',
             'bic': 'TESTDEFF', 'bank_name': 'Testbank'}, format='json')
         self.assertEqual(res.status_code, 200)
         entry = AdminAuditLog.objects.get(action='bank_details.updated')
-        self.assertNotIn('DE00123456780000000000', json.dumps(entry.details))
+        self.assertNotIn('DE89370400440532013000', json.dumps(entry.details))
         res = client.get('/api/v1/intern/audit-log/')
         self.assertEqual(res.status_code, 200)
         self.assertTrue(len(res.data['entries']) >= 1)

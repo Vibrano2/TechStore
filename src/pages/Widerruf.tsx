@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw, ArrowLeft, FileText, CheckCircle2, Send } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
+import { LegalNotice } from '../components/common/LegalNotice';
 import { API_BASE, apiFetch } from '../services/apiConfig';
 
 export const Widerruf: React.FC = () => {
@@ -56,6 +57,7 @@ export const Widerruf: React.FC = () => {
           <ArrowLeft size={14} /> Zurück zur Startseite
         </Link>
       </div>
+      <LegalNotice />
 
       <div className="bg-white rounded-2xl border border-neutral-200 p-8 sm:p-10 shadow-xs space-y-10">
         <div className="border-b border-neutral-100 pb-6">

@@ -360,7 +360,7 @@ export async function purgeAdminTestData(): Promise<{
 }> {
   return await adminFetch(`/intern/purge-test-data/`, {
     method: 'POST',
-    body: JSON.stringify({}),
+    body: JSON.stringify({ confirm: 'PURGE_TEST_DATA' }),
   });
 }
 
@@ -384,6 +384,7 @@ export async function updateAdminBankDetails(data: {
   bic: string;
   bank_name?: string;
   is_active?: boolean;
+  confirm_iban?: string;
 }): Promise<{ success: boolean; message: string; data: AdminBankDetails }> {
   return await adminFetch('/intern/bank-details/', {
     method: 'PUT',
