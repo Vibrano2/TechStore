@@ -12,7 +12,9 @@ from .models import (
 
 
 class CategorySerializer(serializers.ModelSerializer):
-    product_count = serializers.IntegerField(source='products.count', read_only=True)
+    # Annotated by CategoryViewSet with active products only, so
+    # archived mock catalogue rows never inflate storefront counts.
+    product_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Category

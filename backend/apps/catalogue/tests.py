@@ -155,3 +155,26 @@ class WiredProductImageTests(TestCase):
         urls = list(Product.objects.get(id='p1').images
                     .values_list('url', flat=True))
         self.assertEqual(urls, ['/media/custom.webp'])
+
+
+class CategoryBrandActiveOnlyTests(TestCase):
+    def test_archived_products_do_not_inflate_counts(self):
+        cat = Category.objects.create(name='Audio', slug='audio')
+        brand = Brand.objects.create(name='Sony', slug='sony')
+        Product.objects.create(
+            id='a1', slug='a1', name='Active', brand=brand, category=cat,
+            price=Decimal('10.00'), status='active')
+        Product.objects.create(
+            id='a2', slug='a2', name='Archived Mock', brand=brand,
+            category=cat, price=Decimal('10.00'), status='archived')
+        mock_cat = Category.objects.create(name='Elektronik', slug='elektronik')
+        mock_brand = Brand.objects.create(name='MockBrand', slug='mockbrand')
+        Product.objects.create(
+            id='a3', slug='a3', name='Mock Only', brand=mock_brand,
+            category=mock_cat, price=Decimal('10.00'), status='archived')
+        client = APIClient()
+        cats = client.get('/api/v1/categories/').data
+        self.assertEqual(cats['count'], 1)
+        self.assertEqual(cats['results'][0]['product_count'], 1)
+        brands = client.get('/api/v1/brands/').data
+        self.assertEqual([b['name'] for b in brands['results']], ['Sony'])

@@ -53,13 +53,21 @@ class NoStoreCatalogueMixin:
 
 
 class CategoryViewSet(NoStoreCatalogueMixin, viewsets.ReadOnlyModelViewSet):
-    queryset = Category.objects.all().prefetch_related('products')
+    # Only categories with active products; counts are active-only
+    # (archived mock products must not inflate storefront counts).
+    queryset = Category.objects.annotate(
+        product_count=models.Count(
+            'products', filter=Q(products__status='active'))
+    ).filter(product_count__gt=0)
     serializer_class = CategorySerializer
     lookup_field = 'slug'
 
 
 class BrandViewSet(NoStoreCatalogueMixin, viewsets.ReadOnlyModelViewSet):
-    queryset = Brand.objects.all()
+    queryset = Brand.objects.annotate(
+        active_products=models.Count(
+            'products', filter=Q(products__status='active'))
+    ).filter(active_products__gt=0)
     serializer_class = BrandSerializer
     lookup_field = 'slug'
 
