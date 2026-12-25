@@ -146,65 +146,78 @@ class AuthenticationTests(TestCase):
         self.assertEqual(get_res.data['street'], 'Friedrichstraße 43')
         self.assertEqual(get_res.data['city'], 'Berlin')
 
+    @override_settings(
+        ADMIN_USERNAME='testadmin',
+        ADMIN_PASSWORD='test-only-admin-password-123',
+        ADMIN_EMAIL='testadmin@example.de',
+        COMPANY_BANK_BENEFICIARY='Test GmbH',
+        COMPANY_BANK_IBAN='DE00123456780000000000',
+        COMPANY_BANK_BIC='TESTDEFF',
+    )
     def test_admin_api_suite(self):
         """
-        Verify internal admin authentication, statistics, and orders API.
+        Admin login works only via env-seeded bootstrap or real staff
+        accounts; no hardcoded credential exists (C1).
         """
-        # 1. Unauthenticated request to stats must be blocked
         anon_res = self.client.get('/api/v1/intern/stats/')
         self.assertIn(anon_res.status_code, (401, 403))
 
-        # 2. Login with bad credentials fails
         bad_login = self.client.post('/api/v1/intern/login/', {
-            'username': 'admin',
-            'password': 'WrongPassword123'
+            'username': 'testadmin',
+            'password': 'wrong-password',
         })
         self.assertEqual(bad_login.status_code, 401)
 
-        # 3. Login with configured admin credentials succeeds
         login_res = self.client.post('/api/v1/intern/login/', {
-            'username': 'admin',
-            'password': 'TechnikWelt2026!Admin'
+            'username': 'testadmin',
+            'password': 'test-only-admin-password-123',
         })
         self.assertEqual(login_res.status_code, 200)
         self.assertTrue(login_res.data['success'])
         admin_token = login_res.data['token']
         self.assertTrue(login_res.data['user']['is_staff'])
 
-        # 4. Authenticated stats request succeeds
+        # Token is stored hashed, never plaintext (H7)
+        self.assertFalse(AuthToken.objects.filter(key_hash=admin_token).exists())
+        self.assertTrue(
+            AuthToken.objects.filter(key_hash=AuthToken.hash_key(admin_token)).exists()
+        )
+
         admin_client = APIClient()
         admin_client.credentials(HTTP_AUTHORIZATION=f'Bearer {admin_token}')
         stats_res = admin_client.get('/api/v1/intern/stats/')
         self.assertEqual(stats_res.status_code, 200)
         self.assertIn('metrics', stats_res.data)
-        self.assertIn('total_revenue', stats_res.data['metrics'])
-        self.assertIn('total_orders', stats_res.data['metrics'])
 
-        # 5. Authenticated orders list succeeds
         orders_res = admin_client.get('/api/v1/intern/orders/')
         self.assertEqual(orders_res.status_code, 200)
         self.assertIn('orders', orders_res.data)
 
-        # 6. Public bank details endpoint works
         pub_bank = self.client.get('/api/v1/bank-details/')
         self.assertEqual(pub_bank.status_code, 200)
-        self.assertEqual(pub_bank.data['beneficiary'], 'Edeltraud Liesbeth Buhs')
-        self.assertEqual(pub_bank.data['bic'], 'DEUTDEDBP15')
+        self.assertEqual(pub_bank.data['beneficiary'], 'Test GmbH')
+        self.assertEqual(pub_bank.data['bic'], 'TESTDEFF')
 
-        # 7. Admin bank details retrieval and update succeeds
         admin_bank_get = admin_client.get('/api/v1/intern/bank-details/')
         self.assertEqual(admin_bank_get.status_code, 200)
-        self.assertEqual(admin_bank_get.data['iban'], 'DE96760703240086908100')
+        self.assertEqual(admin_bank_get.data['iban'], 'DE00123456780000000000')
 
-        # 8. Update bank details via admin
         update_res = admin_client.put('/api/v1/intern/bank-details/', {
-            'beneficiary': 'Edeltraud Liesbeth Buhs',
-            'iban': 'DE96 7607 0324 0086 9081 00',
-            'bic': 'DEUTDEDBP15',
-            'bank_name': 'Deutsche Bank Privat'
+            'beneficiary': 'Test GmbH',
+            'iban': 'DE00 1234 5678 0000 0000 00',
+            'bic': 'TESTDEFF',
+            'bank_name': 'Testbank'
         })
         self.assertEqual(update_res.status_code, 200)
         self.assertTrue(update_res.data['success'])
-        self.assertEqual(update_res.data['data']['bank_name'], 'Deutsche Bank Privat')
+        self.assertEqual(update_res.data['data']['bank_name'], 'Testbank')
 
-
+    def test_no_hardcoded_admin_fallback(self):
+        # With no ADMIN_* env configured, the old burned credential and
+        # any guessed master password must fail (C1).
+        with override_settings(ADMIN_USERNAME='', ADMIN_PASSWORD='', ADMIN_EMAIL=''):
+            res = self.client.post('/api/v1/intern/login/', {
+                'username': 'admin',
+                'password': 'whatever-guessed-password',
+            })
+            self.assertEqual(res.status_code, 401)

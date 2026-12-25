@@ -42,21 +42,16 @@ def send_order_confirmation_email(order) -> dict:
             'apple_pay': 'Apple Pay / Google Pay',
         }
         payment_str = payment_labels.get(order.payment_method, order.payment_method.capitalize())
-        shipping_str = "DHL Expressversand (2-5 Werktage)" if order.shipping_total > Decimal('5.00') else "DHL Standardversand (3-15 Werktage)"
+        shipping_str = "Expressversand" if order.shipping_total > Decimal('5.00') else "Standardversand"
         order_date_str = format_de_date(order.created_at)
 
         bank_transfer_html = ""
         bank_transfer_text = ""
         from apps.orders.models import ManualBankDetails
-        try:
-            bank_obj = ManualBankDetails.get_details()
-            b_beneficiary = bank_obj.beneficiary
-            b_iban = bank_obj.formatted_iban
-            b_bic = bank_obj.bic
-        except Exception:
-            b_beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', 'Edeltraud Liesbeth Buhs')
-            b_iban = getattr(settings, 'COMPANY_BANK_IBAN', 'DE96 7607 0324 0086 9081 00')
-            b_bic = getattr(settings, 'COMPANY_BANK_BIC', 'DEUTDEDBP15')
+        bank_obj = ManualBankDetails.get_details()
+        b_beneficiary = bank_obj.beneficiary if bank_obj else ''
+        b_iban = bank_obj.formatted_iban if bank_obj else ''
+        b_bic = bank_obj.bic if bank_obj else ''
 
         if order.payment_method == 'bank_transfer':
             bank_transfer_html = f"""
@@ -149,7 +144,7 @@ Bitte übermitteln Sie uns Ihren Überweisungsbeleg (Screenshot / PDF) über Ihr
   <tr>
     <td align="center">
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 620px; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-        
+
         <tr>
           <td style="background-color: #0B1F33; padding: 28px 32px; border-bottom: 3px solid #2563EB;">
             <table width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -292,9 +287,7 @@ Bitte übermitteln Sie uns Ihren Überweisungsbeleg (Screenshot / PDF) über Ihr
         <tr>
           <td style="background-color: #F1F5F9; padding: 24px 32px; border-top: 1px solid #E2E8F0; font-size: 11px; line-height: 1.6; color: #64748B;">
             <p style="margin: 0 0 8px 0;">
-              <strong>TechnikWelt GmbH</strong> • Maximilianstraße 35 • 80539 München, Deutschland<br/>
-              Geschäftsführer: Dr. Markus Lindemann • Amtsgericht München, HRB 284910<br/>
-              Umsatzsteuer-Identifikationsnummer (USt-IdNr.): DE 362 891 042
+              <strong>TechnikWelt</strong><br/>
             </p>
             <p style="margin: 0;">
               Sie erhalten diese Nachricht als gesetzliche Eingangs- und Bestellbestätigung Ihres getätigten Kaufs.
@@ -340,7 +333,7 @@ Gesamtbetrag:         {format_de_currency(order.grand_total)}
 Ihre offizielle Rechnung ({invoice_filename}) liegt dieser E-Mail als PDF bei.
 
 Kundenservice: info@technikwelt.shop
-TechnikWelt GmbH | Maximilianstraße 35, 80539 München | HRB 284910
+TechnikWelt
 """
 
         subject = f"Bestellbestätigung: Ihre TechnikWelt Bestellung {order.id}"
@@ -482,7 +475,7 @@ def send_return_label_email(order_return) -> dict:
   <tr>
     <td align="center">
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 620px; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-        
+
         <tr>
           <td style="background-color: #0B1F33; padding: 28px 32px; border-bottom: 3px solid #2563EB;">
             <table width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -523,14 +516,14 @@ def send_return_label_email(order_return) -> dict:
                       <td width="50%" style="vertical-align: top; padding-right: 12px;">
                         <span style="font-size: 12px; text-transform: uppercase; color: #64748B; font-weight: 600; letter-spacing: 0.5px;">Retouren-ID</span>
                         <p style="margin: 3px 0 12px 0; font-size: 15px; font-weight: 700; color: #0B1F33;">{order_return.id}</p>
-                        
+
                         <span style="font-size: 12px; text-transform: uppercase; color: #64748B; font-weight: 600; letter-spacing: 0.5px;">DHL Sendungsnummer</span>
                         <p style="margin: 3px 0 0 0; font-size: 14px; font-family: monospace; font-weight: 700; color: #2563EB;">{tracking_num}</p>
                       </td>
                       <td width="50%" style="vertical-align: top; padding-left: 12px;">
                         <span style="font-size: 12px; text-transform: uppercase; color: #64748B; font-weight: 600; letter-spacing: 0.5px;">Voraussichtliche Erstattung</span>
                         <p style="margin: 3px 0 12px 0; font-size: 16px; font-weight: 800; color: #16A34A;">{refund_amount_str}</p>
-                        
+
                         <span style="font-size: 12px; text-transform: uppercase; color: #64748B; font-weight: 600; letter-spacing: 0.5px;">Rücksendegrund</span>
                         <p style="margin: 3px 0 0 0; font-size: 13px; color: #334155;">{reason_str}</p>
                       </td>
@@ -596,10 +589,9 @@ def send_return_label_email(order_return) -> dict:
         <tr>
           <td style="background-color: #F8FAFC; padding: 24px 32px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #64748B; line-height: 1.5;">
             <p style="margin: 0 0 8px 0;">
-              <strong>TechnikWelt GmbH</strong> • Maximilianstraße 35 • 80539 München • Deutschland
+              <strong>TechnikWelt</strong>
             </p>
             <p style="margin: 0 0 8px 0;">
-              Amtsgericht München HRB 284910 • USt-IdNr.: DE 362 891 042 • Geschäftsführer: Dr. Markus Lindemann
             </p>
             <p style="margin: 0; color: #94A3B8;">
               30 Tage freiwilliges Rückgaberecht & gesetzliches Widerrufsrecht gem. § 355 BGB.
@@ -647,9 +639,8 @@ Retourenstatus in Ihrem Kundenkonto:
 DHL Sendungsverfolgung:
 {dhl_tracking_url}
 
-TechnikWelt GmbH | Maximilianstraße 35, 80539 München
-Amtsgericht München HRB 284910 | USt-IdNr.: DE 362 891 042
-"""
+TechnikWelt
+Amtsgericht München """
 
         subject = f"Ihr DHL-Retourenschein für Rücksendung {order_return.id} (Bestellung {order_id})"
         from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or os.environ.get('DEFAULT_FROM_EMAIL', 'TechnikWelt <info@technikwelt.shop>')
@@ -732,3 +723,34 @@ Amtsgericht München HRB 284910 | USt-IdNr.: DE 362 891 042
             "error": str(e)
         }
 
+
+
+def send_shipping_notification_email(order) -> dict:
+    """Customer notification with the real carrier tracking link (9).
+    Honest failure when email is unconfigured; never invents tracking."""
+    from .commerce import carrier_tracking_url
+    from .guest_access import make_guest_token
+    if not order.tracking_number:
+        return {'success': False, 'error': 'Keine Sendungsnummer hinterlegt.'}
+    tracking_url = carrier_tracking_url(order.carrier, order.tracking_number)
+    frontend = (getattr(settings, 'FRONTEND_URL', '') or '').rstrip('/')
+    order_url = f"{frontend}/order-tracking?order_id={order.id}&guest_token={make_guest_token(order)}"
+    lines = [
+        f'Ihre Bestellung {order.id} wurde versendet.',
+        f'Versanddienstleister: {(order.carrier or "").upper()}',
+        f'Sendungsnummer: {order.tracking_number}',
+    ]
+    if tracking_url:
+        lines.append(f'Sendungsverfolgung: {tracking_url}')
+    lines.append(f'Bestellstatus: {order_url}')
+    try:
+        from django.core.mail import send_mail
+        sent = send_mail(
+            f'Versandbestätigung {order.id}',
+            '\n'.join(lines),
+            getattr(settings, 'DEFAULT_FROM_EMAIL', None),
+            [order.email], fail_silently=False)
+        return {'success': bool(sent)}
+    except Exception as exc:
+        logger.warning('Shipping notification failed for %s: %s', order.id, exc)
+        return {'success': False, 'error': 'E-Mail-Versand nicht möglich.'}

@@ -9,7 +9,7 @@ export const Cart = () => {
 
   useSEO({
     title: 'Warenkorb | TechnikWelt',
-    description: 'Ihr Warenkorb bei TechnikWelt. Schnelle DHL-Lieferung, 30 Tage Rückgaberecht & 24 Monate Gewährleistung.',
+    description: 'Ihr Warenkorb bei TechnikWelt. 14 Tage Widerrufsrecht & 24 Monate Gewährleistung.',
     canonical: '/cart'
   });
 
@@ -39,7 +39,7 @@ export const Cart = () => {
               <Link to={`/product/${item.product.slug}`} className="w-24 h-24 shrink-0 bg-neutral-50 rounded-lg p-2">
                 <img src={item.product.images[0]} alt={item.product.name} className="w-full h-full object-contain" />
               </Link>
-              
+
               <div className="flex-1 min-w-0">
                 <Link to={`/product/${item.product.slug}`} className="font-bold text-navy-900 hover:text-electric-500 truncate block">
                   {item.product.name}
@@ -56,7 +56,7 @@ export const Cart = () => {
                   <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
                   <button className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.min(item.product.stock, item.quantity + 1), item.variantId)}>+</button>
                 </div>
-                <button 
+                <button
                   className="text-neutral-400 hover:text-status-error p-2"
                   onClick={() => removeFromCart(item.product.id, item.variantId)}
                 >
@@ -70,7 +70,7 @@ export const Cart = () => {
         <div className="w-full lg:w-80 shrink-0">
           <div className="bg-white rounded-xl border border-neutral-200 p-6 sticky top-24">
             <h2 className="text-lg font-bold text-navy-900 mb-6">{t('cartSummaryTitle')}</h2>
-            
+
             <div className="space-y-3 text-sm mb-6 pb-6 border-b border-neutral-200">
               <div className="flex justify-between text-neutral-600">
                 <span>{t('subtotal')}</span>
@@ -85,18 +85,18 @@ export const Cart = () => {
                 <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee)}</span>
               </div>
             </div>
-            
+
             <div className="flex justify-between items-end mb-6">
               <span className="font-bold text-navy-900">{t('total')}</span>
               <span className="text-2xl font-bold text-navy-900">
                 {formatPrice(grandTotal)}
               </span>
             </div>
-            
+
             <Link to="/checkout" className="btn-primary w-full">
               {t('goToCheckout')} <ArrowRight size={18} className="ml-2" />
             </Link>
-            
+
             <div className="mt-4 text-center">
               <div className="flex items-center justify-center gap-2 text-xs text-neutral-500">
                 <Shield size={14} /> {t('securePaymentBadge')}

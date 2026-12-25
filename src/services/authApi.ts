@@ -1,147 +1,88 @@
 import type { User, SendOtpResult, VerifyOtpResult } from '../types/auth';
 import { getTranslation, type Language } from '../i18n/translations';
+import { API_BASE, apiFetch} from './apiConfig';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
+// Session lives in an httpOnly cookie (H7 finished): JS never sees or
+// stores the token. Only the non-sensitive profile is cached. Legacy
+// stored tokens are purged. There is no demo auth mode.
+const TOKEN_KEY = 'technikwelt_auth_token';
+const USER_KEY = 'technikwelt_auth_user';
+const LEGACY_KEYS = [
+  'technikwelt_auth_token',
+  'technikwelt_auth_user',
+  'techstore_auth_token',
+  'techstore_auth_user',
+  'technikwelt_demo_token',
+  'technikwelt_demo_user',
+  'technikwelt_demo_mode',
+];
 
-const REAL_TOKEN_KEY = 'technikwelt_auth_token';
-const REAL_USER_KEY = 'technikwelt_auth_user';
-
-const DEMO_TOKEN_KEY = 'technikwelt_demo_token';
-const DEMO_USER_KEY = 'technikwelt_demo_user';
-const DEMO_MODE_FLAG = 'technikwelt_demo_mode';
-
-export const isDemoAuthMode = (): boolean => {
-  if (import.meta.env.VITE_AUTH_DEMO_MODE === 'true' || import.meta.env.VITE_DEMO_MODE === 'true') {
-    return true;
+function purgeLegacyLocalStorage(): void {
+  try {
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* ignore */
   }
-  if (typeof window !== 'undefined' && ((window as any).__TECHSTORE_DEMO_AUTH__ === true || (window as any).__DEMO_MODE__ === true)) {
-    return true;
-  }
-  if (typeof localStorage !== 'undefined' && localStorage.getItem(DEMO_MODE_FLAG) === 'true') {
-    return true;
-  }
-  return false;
-};
-
-export const setDemoAuthMode = (enabled: boolean): void => {
-  if (typeof localStorage !== 'undefined') {
-    if (enabled) {
-      localStorage.setItem(DEMO_MODE_FLAG, 'true');
-    } else {
-      localStorage.removeItem(DEMO_MODE_FLAG);
-    }
-  }
-  if (typeof window !== 'undefined') {
-    (window as any).__TECHSTORE_DEMO_AUTH__ = enabled;
-  }
-};
-
-const demoOtpMap = new Map<string, string>();
+}
 
 const getActiveLanguage = (preferred?: string): Language => {
   if (preferred === 'de' || preferred === 'en' || preferred === 'fr' || preferred === 'es') {
     return preferred;
   }
-  if (typeof localStorage !== 'undefined') {
+  try {
     const saved = localStorage.getItem('technikwelt_lang') || localStorage.getItem('techstore_lang');
-    if (saved === 'de' || saved === 'en' || saved === 'fr' || saved === 'es') {
-      return saved;
-    }
+    if (saved === 'de' || saved === 'en' || saved === 'fr' || saved === 'es') return saved;
+  } catch {
+    /* ignore */
   }
   return 'de';
 };
 
-const getServiceUnavailableError = (preferredLang?: string): string => {
-  const lang = getActiveLanguage(preferredLang);
-  return getTranslation('authServiceUnavailable', lang);
-};
-
 export const getStoredToken = (): string | null => {
-  if (isDemoAuthMode()) {
-    return localStorage.getItem(DEMO_TOKEN_KEY);
-  }
-  const token = localStorage.getItem(REAL_TOKEN_KEY) || localStorage.getItem('techstore_auth_token');
-  if (token && (token.startsWith('mock-token-') || token.startsWith('demo-token-'))) {
-    localStorage.removeItem(REAL_TOKEN_KEY);
-    localStorage.removeItem('techstore_auth_token');
-    return null;
-  }
-  return token;
+  purgeLegacyLocalStorage();
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+  return null; // cookie session; nothing for JS to hold
 };
 
 export const getStoredUser = (): User | null => {
-  if (isDemoAuthMode()) {
-    const data = localStorage.getItem(DEMO_USER_KEY);
-    if (!data) return null;
-    try {
-      return JSON.parse(data) as User;
-    } catch {
-      return null;
-    }
-  }
-  const data = localStorage.getItem(REAL_USER_KEY) || localStorage.getItem('techstore_auth_user');
-  if (!data) return null;
   try {
+    const data = sessionStorage.getItem(USER_KEY);
+    if (!data) return null;
     const user = JSON.parse(data) as User;
-    if ((user as any).is_demo) {
-      localStorage.removeItem(REAL_USER_KEY);
-      localStorage.removeItem('techstore_auth_user');
-      return null;
-    }
+    if ((user as unknown as { is_demo?: boolean }).is_demo) return null;
     return user;
   } catch {
     return null;
   }
 };
 
-export const storeSession = (token: string, user: User) => {
-  if (isDemoAuthMode()) {
-    localStorage.setItem(DEMO_TOKEN_KEY, token);
-    localStorage.setItem(DEMO_USER_KEY, JSON.stringify({ ...user, is_demo: true }));
-  } else {
-    if (token.startsWith('mock-token-') || token.startsWith('demo-token-') || (user as any).is_demo) {
-      console.warn('[TechnikWelt Auth] Refusing to store mock token or demo user in production session.');
-      return;
-    }
-    localStorage.setItem(REAL_TOKEN_KEY, token);
-    localStorage.setItem(REAL_USER_KEY, JSON.stringify(user));
-  }
+export const storeSession = (_token: string | null, user: User) => {
+  try {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch { /* ignore */ }
+  purgeLegacyLocalStorage();
 };
 
 export const clearSession = () => {
-  if (isDemoAuthMode()) {
-    localStorage.removeItem(DEMO_TOKEN_KEY);
-    localStorage.removeItem(DEMO_USER_KEY);
-  } else {
-    localStorage.removeItem(REAL_TOKEN_KEY);
-    localStorage.removeItem(REAL_USER_KEY);
-    localStorage.removeItem('techstore_auth_token');
-    localStorage.removeItem('techstore_auth_user');
+  try {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
+  } catch {
+    /* ignore */
   }
+  purgeLegacyLocalStorage();
 };
 
 export const sendOtp = async (email: string, language?: Language): Promise<SendOtpResult> => {
   const cleanEmail = email.toLowerCase().trim();
-
-  if (isDemoAuthMode()) {
-    const mockOtp = `${Math.floor(100000 + Math.random() * 900000)}`;
-    demoOtpMap.set(cleanEmail, mockOtp);
-    return {
-      success: true,
-      message: 'Demo-Modus: Einmal-Code generiert.',
-      devCode: mockOtp,
-    };
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/auth/send-otp/`, {
+    const res = await apiFetch(`${API_BASE}/auth/send-otp/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: cleanEmail }),
     });
-
     const data = await res.json().catch(() => null);
-
     if (res.ok && data?.success) {
       return {
         success: true,
@@ -149,7 +90,6 @@ export const sendOtp = async (email: string, language?: Language): Promise<SendO
         devCode: data.dev_code || undefined,
       };
     }
-
     if (res.status === 429) {
       return {
         success: false,
@@ -157,16 +97,14 @@ export const sendOtp = async (email: string, language?: Language): Promise<SendO
         cooldownSeconds: data?.cooldown_seconds || 60,
       };
     }
-
     return {
       success: false,
       error: data?.error || data?.email?.[0] || 'Fehler beim Versenden des Codes.',
     };
-  } catch (networkError) {
-    console.warn('[TechnikWelt Auth] Backend nicht erreichbar:', networkError);
+  } catch {
     return {
       success: false,
-      error: getServiceUnavailableError(language),
+      error: getTranslation('authServiceUnavailable', getActiveLanguage(language)),
     };
   }
 };
@@ -178,143 +116,69 @@ export const verifyOtp = async (
   lastName: string = '',
   language: 'de' | 'en' | 'fr' | 'es' = 'de'
 ): Promise<VerifyOtpResult> => {
-  const cleanEmail = email.toLowerCase().trim();
-  const cleanOtp = otp.trim();
-
-  if (isDemoAuthMode()) {
-    const expected = demoOtpMap.get(cleanEmail);
-    if (expected && expected === cleanOtp) {
-      const demoUser: User = {
-        id: Math.floor(Math.random() * 1000),
-        email: cleanEmail,
-        first_name: firstName || 'Demo-Kunde',
-        last_name: lastName || '',
-        full_name: `${firstName} ${lastName}`.trim() || cleanEmail,
-        language,
-        city: 'Berlin',
-        country: 'DE',
-        created_at: new Date().toISOString(),
-      };
-      const demoToken = `demo-token-${Date.now()}`;
-      storeSession(demoToken, demoUser);
-      return {
-        success: true,
-        user: demoUser,
-        token: demoToken,
-        isNewUser: true,
-      };
-    }
-    return {
-      success: false,
-      error: getTranslation('authErrorInvalidCode', language),
-    };
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/auth/verify-otp/`, {
+    const res = await apiFetch(`${API_BASE}/auth/verify-otp/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: cleanEmail,
-        otp: cleanOtp,
+        email: email.toLowerCase().trim(),
+        otp: otp.trim(),
         first_name: firstName,
         last_name: lastName,
         language,
       }),
     });
-
     const data = await res.json().catch(() => null);
-
     if (res.ok && data?.success) {
-      const token = data.token;
-      const user = data.user;
-      storeSession(token, user);
-      return {
-        success: true,
-        user,
-        token,
-        isNewUser: data.is_new_user,
-      };
+      storeSession(null, data.user);
+      return { success: true, user: data.user, isNewUser: data.is_new_user };
     }
-
     return {
       success: false,
       error: data?.error || getTranslation('authErrorInvalidCode', language),
     };
-  } catch (networkError) {
-    console.warn('[TechnikWelt Auth] Backend nicht erreichbar bei OTP-Verifizierung:', networkError);
+  } catch {
     return {
       success: false,
-      error: getServiceUnavailableError(language),
+      error: getTranslation('authServiceUnavailable', getActiveLanguage(language)),
     };
   }
 };
 
 export const fetchCurrentUser = async (): Promise<User | null> => {
-  if (isDemoAuthMode()) {
-    return getStoredUser();
-  }
-
-  const token = getStoredToken();
-  if (!token) return null;
-
-  if (token.startsWith('mock-token-') || token.startsWith('demo-token-')) {
-    clearSession();
-    return null;
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/auth/me/`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
+    const res = await apiFetch(`${API_BASE}/auth/me/`);
     if (res.ok) {
       const user = await res.json();
-      localStorage.setItem(REAL_USER_KEY, JSON.stringify(user));
+      try {
+        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+      } catch {
+        /* ignore */
+      }
       return user;
     }
-    clearSession();
+    if (res.status === 401 || res.status === 403) clearSession();
     return null;
   } catch {
-    const cached = getStoredUser();
-    if (cached && !(cached as any).is_demo) {
-      return cached;
-    }
-    return null;
+    // Network failure is not a logout; keep the cached profile.
+    return getStoredUser();
   }
 };
 
 export const updateProfile = async (data: Partial<User>): Promise<User | null> => {
-  if (isDemoAuthMode()) {
-    const user = getStoredUser();
-    if (user) {
-      const updated = { ...user, ...data };
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(updated));
-      return updated;
-    }
-    return null;
-  }
-
-  const token = getStoredToken();
-  if (!token || token.startsWith('mock-token-') || token.startsWith('demo-token-')) {
-    return null;
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/auth/me/`, {
+    const res = await apiFetch(`${API_BASE}/auth/me/`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-
     if (res.ok) {
       const user = await res.json();
-      localStorage.setItem(REAL_USER_KEY, JSON.stringify(user));
+      try {
+        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+      } catch {
+        /* ignore */
+      }
       return user;
     }
     return null;
@@ -324,21 +188,79 @@ export const updateProfile = async (data: Partial<User>): Promise<User | null> =
 };
 
 export const logoutUser = async (): Promise<void> => {
-  if (isDemoAuthMode()) {
-    clearSession();
-    return;
-  }
-
-  const token = getStoredToken();
-  if (token && !token.startsWith('mock-token-') && !token.startsWith('demo-token-')) {
-    try {
-      await fetch(`${API_BASE}/auth/logout/`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-    } catch {}
-  }
+  try {
+    await apiFetch(`${API_BASE}/auth/logout/`, { method: 'POST' });
+  } catch { /* local profile is cleared regardless */ }
   clearSession();
+};
+
+// GDPR (feature 6)
+export const exportMyData = async (): Promise<boolean> => {
+  const res = await apiFetch(`${API_BASE}/auth/data-export/`);
+  if (!res.ok) return false;
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'techstore-data-export.json'; a.click();
+  URL.revokeObjectURL(url);
+  return true;
+};
+
+export const setConsent = async (consentType: string, granted: boolean): Promise<boolean> => {
+  try {
+    const res = await apiFetch(`${API_BASE}/auth/consents/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ consent_type: consentType, granted }),
+    });
+    return res.ok;
+  } catch { return false; }
+};
+
+export const deleteMyAccount = async (confirmEmail: string): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const res = await apiFetch(`${API_BASE}/auth/delete-account/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm_email: confirmEmail }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok) { clearSession(); return { success: true }; }
+    return { success: false, error: data?.error || 'Löschung fehlgeschlagen.' };
+  } catch { return { success: false, error: 'Server nicht erreichbar.' }; }
+};
+
+// SMS OTP (item 13, KYA): honest unavailable until provider configured.
+export const fetchSmsStatus = async (): Promise<boolean> => {
+  try {
+    const res = await apiFetch(`${API_BASE}/auth/sms/status/`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.configured);
+  } catch { return false; }
+};
+export const sendSmsOtp = async (phone: string): Promise<SendOtpResult> => {
+  try {
+    const res = await apiFetch(`${API_BASE}/auth/sms/send-otp/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.success) return { success: true, message: data.message, devCode: data.dev_code };
+    return { success: false, error: data?.error || 'SMS-Anmeldung derzeit nicht verfügbar.',
+             cooldownSeconds: data?.cooldown_seconds };
+  } catch { return { success: false, error: 'SMS-Anmeldung derzeit nicht verfügbar.' }; }
+};
+export const verifySmsOtp = async (phone: string, otp: string,
+  firstName = '', lastName = ''): Promise<VerifyOtpResult> => {
+  try {
+    const res = await apiFetch(`${API_BASE}/auth/sms/verify-otp/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, otp, first_name: firstName, last_name: lastName }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.success) {
+      storeSession(null, data.user);
+      return { success: true, user: data.user, isNewUser: data.is_new_user };
+    }
+    return { success: false, error: data?.error || 'Ungültiger Code.' };
+  } catch { return { success: false, error: 'Server nicht erreichbar.' }; }
 };

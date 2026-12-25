@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Lock, User, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { adminLogin, getAdminToken } from '../../services/adminApi';
+import { adminLogin, getAdminUser } from '../../services/adminApi';
 
 export const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -9,12 +9,14 @@ export const AdminLogin: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [totpCode, setTotpCode] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     // If already authenticated as admin, go straight to dashboard
-    if (getAdminToken()) {
+    if (getAdminUser()) {
       navigate('/intern/dashboard', { replace: true });
     }
   }, [navigate]);
@@ -34,9 +36,11 @@ export const AdminLogin: React.FC = () => {
         username: username.trim(),
         password: password.trim(),
         remember,
+        totp_code: totpCode.trim() || undefined,
       });
       navigate('/intern/dashboard', { replace: true });
     } catch (err: any) {
+      if (/MFA/i.test(err.message || '')) setMfaRequired(true);
       setErrorMessage(err.message || 'Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.');
     } finally {
       setIsLoading(false);
@@ -141,6 +145,14 @@ export const AdminLogin: React.FC = () => {
               </span>
             </div>
 
+            {mfaRequired && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Authenticator-Code (MFA)</label>
+                <input value={totpCode} onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  inputMode="numeric" placeholder="123456"
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white" />
+              </div>
+            )}
             <button
               type="submit"
               disabled={isLoading}

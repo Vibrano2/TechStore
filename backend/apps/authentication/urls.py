@@ -1,5 +1,10 @@
 from django.urls import path
-from .views import SendOTPView, VerifyOTPView, CurrentUserView, LogoutView
+from .views import (SendOTPView, VerifyOTPView, CurrentUserView, LogoutView,
+                    DataExportView, ConsentView, AccountDeletionView, AdminMfaView,
+                    SmsStatusView, SendSmsOtpView, VerifySmsOtpView)
+from .admin_features import (AdminOrderRefundView, AdminCouponView,
+                             AdminCouponDetailView, AdminOrderShipmentView,
+                             AdminAuditLogView, AdminRoleAssignmentView)
 from .internal_views import (
     AdminLoginView,
     AdminMeView,
@@ -19,6 +24,7 @@ from .internal_views import (
     AdminCustomersView,
     AdminPurgeTestDataView,
     AdminBankDetailsView,
+    AdminOrderPaymentProofView,
 )
 
 urlpatterns = [
@@ -28,6 +34,19 @@ urlpatterns = [
     path('auth/me/', CurrentUserView.as_view(), name='auth-me'),
     path('auth/profile/', CurrentUserView.as_view(), name='auth-profile'),
     path('auth/logout/', LogoutView.as_view(), name='auth-logout'),
+    path('auth/sms/status/', SmsStatusView.as_view(), name='auth-sms-status'),
+    path('auth/sms/send-otp/', SendSmsOtpView.as_view(), name='auth-sms-send-otp'),
+    path('auth/sms/verify-otp/', VerifySmsOtpView.as_view(), name='auth-sms-verify-otp'),
+    path('auth/data-export/', DataExportView.as_view(), name='auth-data-export'),
+    path('auth/consents/', ConsentView.as_view(), name='auth-consents'),
+    path('auth/delete-account/', AccountDeletionView.as_view(), name='auth-delete-account'),
+    path('intern/mfa/', AdminMfaView.as_view(), name='admin-mfa'),
+    path('intern/orders/<str:order_id>/refund/', AdminOrderRefundView.as_view(), name='admin-order-refund'),
+    path('intern/orders/<str:order_id>/shipment/', AdminOrderShipmentView.as_view(), name='admin-order-shipment'),
+    path('intern/coupons/', AdminCouponView.as_view(), name='admin-coupons'),
+    path('intern/coupons/<str:coupon_id>/', AdminCouponDetailView.as_view(), name='admin-coupon-detail'),
+    path('intern/audit-log/', AdminAuditLogView.as_view(), name='admin-audit-log'),
+    path('intern/roles/', AdminRoleAssignmentView.as_view(), name='admin-roles'),
 
     # Internal Admin API
     path('intern/login/', AdminLoginView.as_view(), name='admin-login'),
@@ -48,4 +67,5 @@ urlpatterns = [
     path('intern/customers/', AdminCustomersView.as_view(), name='admin-customers'),
     path('intern/purge-test-data/', AdminPurgeTestDataView.as_view(), name='admin-purge-test-data'),
     path('intern/bank-details/', AdminBankDetailsView.as_view(), name='admin-bank-details'),
+    path('intern/orders/<str:order_id>/payment-proof/', AdminOrderPaymentProofView.as_view(), name='admin-order-payment-proof'),
 ]

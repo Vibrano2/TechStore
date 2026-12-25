@@ -6,7 +6,7 @@ import { useSEO } from '../utils/useSEO';
 export const AGB: React.FC = () => {
   useSEO({
     title: 'Allgemeine Geschäftsbedingungen (AGB)',
-    description: 'Allgemeine Geschäftsbedingungen der TechnikWelt GmbH für Bestellungen im Online-Shop technikwelt.shop.',
+    description: 'Allgemeine Geschäftsbedingungen der TechnikWelt für Bestellungen im Online-Shop technikwelt.shop.',
     canonical: '/agb'
   });
 
@@ -37,9 +37,7 @@ export const AGB: React.FC = () => {
             (1) Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge über die Lieferung von Waren, die ein Verbraucher oder Unternehmer über unseren Online-Shop <strong>technikwelt.shop</strong> mit der:
           </p>
           <div className="bg-neutral-50 p-3.5 rounded-xl border border-neutral-200 my-2 text-xs">
-            <strong>TechnikWelt GmbH</strong>, Maximilianstraße 35, 80539 München<br />
-            Registergericht: Amtsgericht München, HRB 284910<br />
-            Geschäftsführer: Dr. Markus Lindemann • USt-IdNr.: DE 362 891 042
+            <strong>TechnikWelt</strong> – Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.
           </div>
           <p>schließt.</p>
         </section>
@@ -62,19 +60,19 @@ export const AGB: React.FC = () => {
             (1) Alle angegebenen Preise sind Endpreise in Euro (EUR) und enthalten die gesetzliche deutsche Mehrwertsteuer (19% MwSt.).
           </p>
           <p>
-            (2) Der Versand innerhalb Deutschlands ist ab 49 € Bestellwert kostenfrei. Unter 49 € betragen die Standard-Versandkosten 4,90 € mit DHL Paket.
+            (2) Der Standardversand innerhalb Deutschlands ist ab 50 € Bestellwert kostenfrei. Unter 50 € betragen die Standard-Versandkosten 4,90 €. Expressversand kostet 9,99 €.
           </p>
           <p>
-            (3) Als Zahlungsmethoden stehen Ihnen Stripe (Kreditkarte Visa/Mastercard, Apple Pay, Google Pay) und Manuelle Banküberweisung (Vorkasse) zur Verfügung.
+            (3) Als Zahlungsmethoden stehen Ihnen Kreditkarte über Stripe und Manuelle Banküberweisung (Vorkasse) zur Verfügung, sofern sie im Checkout angeboten werden.
           </p>
         </section>
 
         <section className="space-y-2 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <RefreshCw size={18} className="text-electric-500" /> § 4 Gesetzliches Widerrufsrecht (30 Tage)
+            <RefreshCw size={18} className="text-electric-500" /> § 4 Gesetzliches Widerrufsrecht
           </h2>
           <p>
-            Verbrauchern steht das gesetzliche Widerrufsrecht zu. TechnikWelt gewährt Verbrauchern freiwillig ein verlängertes Rückgaberecht von insgesamt <strong>30 Tagen</strong> ab Erhalt der Ware. Die Rücksendung über unser Retourenportal mit DHL ist für Sie kostenlos.
+            Verbrauchern steht das gesetzliche Widerrufsrecht von 14 Tagen zu. Einzelheiten entnehmen Sie der Widerrufsbelehrung.
           </p>
         </section>
 

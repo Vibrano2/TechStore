@@ -19,7 +19,21 @@ from apps.compliance.models import LegalNotice
 class Command(BaseCommand):
     help = 'Seeds database with TechStore catalogue data and German e-commerce compliance notices'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--confirm-verified', action='store_true',
+            help='Required: confirms catalogue_seed.json holds owner-verified '
+                 'prices/stock/specs. Without it nothing is seeded, so '
+                 'unverified/mock catalogue data cannot go live by accident.',
+        )
+
     def handle(self, *args, **options):
+        if not options.get('confirm_verified'):
+            self.stderr.write(self.style.ERROR(
+                'Refusing to seed: pass --confirm-verified only when '
+                'catalogue_seed.json contains owner-verified real data.'
+            ))
+            return
         self.stdout.write(self.style.NOTICE('Starting catalogue database seeding...'))
 
         seed_file = os.path.join(settings.BASE_DIR, 'catalogue_seed.json')
@@ -78,11 +92,11 @@ class Command(BaseCommand):
                     'price': price,
                     'original_price': orig_price,
                     'currency': item.get('currency', 'EUR'),
-                    'rating': Decimal(str(item.get('rating', '5.0'))),
+                    'rating': Decimal(str(item.get('rating', '0.0'))),
                     'review_count': item.get('reviewCount', 0),
-                    'stock': item.get('stock', 10),
-                    'warranty': item.get('warranty', '2 Jahre gesetzliche Gewährleistung'),
-                    'delivery': item.get('delivery', 'Lieferung in 2-3 Werktagen'),
+                    'stock': item.get('stock', 0),
+                    'warranty': item.get('warranty', ''),
+                    'delivery': item.get('delivery', ''),
                     'featured': item.get('featured', False),
                     'is_new': item.get('isNew', False),
                     'badges': item.get('badges', []),
@@ -143,17 +157,13 @@ class Command(BaseCommand):
             (
                 'impressum',
                 'Impressum nach § 5 DDG (ehemals TMG)',
-                'TechStore Deutschland GmbH\n'
-                'Technologiepark 1, 10115 Berlin, Deutschland\n'
-                'Vertreten durch die Geschäftsführung: Max Mustermann\n'
-                'Handelsregister: Amtsgericht Charlottenburg, HRB 123456 B\n'
-                'Umsatzsteuer-Identifikationsnummer gemäß § 27 a UStG: DE 999 888 777\n'
-                'Kontakt: service@techstore-germany.de | Tel: +49 (0) 30 1234567'
+                'Die vollständigen Anbieterangaben werden vor dem Verkaufsstart '
+                'an dieser Stelle veröffentlicht.'
             ),
             (
                 'datenschutz',
                 'Datenschutzerklärung gemäß EU-DSGVO',
-                'Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist die TechStore Deutschland GmbH. '
+                'Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist der Shopbetreiber (Angaben im Impressum). '
                 'Wir verarbeiten personenbezogene Daten unserer Nutzer nur, soweit dies zur Bereitstellung einer funktionsfähigen '
                 'Website sowie unserer Inhalte und Leistungen (Bestellabwicklung, Gewährleistung) erforderlich ist. '
                 'Zahlungsdaten werden über zertifizierte Zahlungsdienstleister (PCI-DSS) abgewickelt.'
@@ -162,7 +172,7 @@ class Command(BaseCommand):
                 'agb',
                 'Allgemeine Geschäftsbedingungen (AGB)',
                 'Geltungsbereich: Diese AGB gelten für alle Bestellungen über den Online-Shop TechStore in Deutschland. '
-                'Vertragspartner: Der Kaufvertrag kommt zustande mit der TechStore Deutschland GmbH. '
+                'Vertragspartner: Der Kaufvertrag kommt zustande mit dem im Impressum genannten Verkäufer. '
                 'Preise und Versandkosten: Die angegebenen Preise enthalten die gesetzliche deutsche Mehrwertsteuer (19% MwSt.). '
                 'Eigentumsvorbehalt: Bis zur vollständigen Bezahlung bleibt die Ware unser Eigentum.'
             ),
@@ -176,9 +186,9 @@ class Command(BaseCommand):
             (
                 'versand',
                 'Versand- und Zahlungsbedingungen',
-                'Wir liefern innerhalb Deutschlands mit DHL und DPD. Die Standardlieferzeit beträgt 2-3 Werktage. '
-                'Kostenloser Versand ab einem Bestellwert von 50,00 EUR. Darunter betragen die Versandkosten 4,90 EUR. '
-                'Akzeptierte Zahlungsarten: Stripe (Kreditkarte, Apple Pay, Google Pay), Klarna (Rechnung / Sofort), Kreditkarte, SEPA-Lastschrift, Vorkasse (Banküberweisung).'
+                'Versandkosten: kostenlos ab einem Bestellwert von 50,00 EUR, darunter 4,90 EUR (Standard). '
+                'Akzeptierte Zahlungsarten: Kreditkarte über Stripe und Vorkasse (Banküberweisung), '
+                'sofern im Checkout angeboten.'
             ),
             (
                 'elektrog',

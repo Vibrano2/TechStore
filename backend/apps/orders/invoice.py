@@ -79,24 +79,19 @@ class NumberedCanvas(canvas.Canvas):
         self.line(20 * mm, 24 * mm, 190 * mm, 24 * mm)
 
         from django.conf import settings
-        comp_name = getattr(settings, 'COMPANY_NAME', 'TechnikWelt GmbH')
-        comp_street = getattr(settings, 'COMPANY_STREET', 'Maximilianstraße 35')
-        comp_city = getattr(settings, 'COMPANY_CITY', '80539 München')
-        comp_country = getattr(settings, 'COMPANY_COUNTRY', 'Deutschland')
-        comp_email = getattr(settings, 'COMPANY_SUPPORT_EMAIL', 'info@technikwelt.shop')
-        comp_director = getattr(settings, 'COMPANY_MANAGING_DIRECTOR', 'Dr. Markus Lindemann')
-        comp_register = getattr(settings, 'COMPANY_REGISTER', 'Amtsgericht München HRB 284910')
-        comp_vat = getattr(settings, 'COMPANY_VAT_ID', 'DE 362 891 042')
+        comp_name = getattr(settings, 'COMPANY_NAME', '')
+        comp_street = getattr(settings, 'COMPANY_STREET', '')
+        comp_city = getattr(settings, 'COMPANY_CITY', '')
+        comp_country = getattr(settings, 'COMPANY_COUNTRY', '')
+        comp_email = getattr(settings, 'COMPANY_SUPPORT_EMAIL', '')
+        comp_director = getattr(settings, 'COMPANY_MANAGING_DIRECTOR', '')
+        comp_register = getattr(settings, 'COMPANY_REGISTER', '')
+        comp_vat = getattr(settings, 'COMPANY_VAT_ID', '')
         from apps.orders.models import ManualBankDetails
-        try:
-            bank_obj = ManualBankDetails.get_details()
-            comp_beneficiary = bank_obj.beneficiary
-            comp_iban = bank_obj.formatted_iban
-            comp_bic = bank_obj.bic
-        except Exception:
-            comp_beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', 'Edeltraud Liesbeth Buhs')
-            comp_iban = getattr(settings, 'COMPANY_BANK_IBAN', 'DE96 7607 0324 0086 9081 00')
-            comp_bic = getattr(settings, 'COMPANY_BANK_BIC', 'DEUTDEDBP15')
+        bank_obj = ManualBankDetails.get_details()
+        comp_beneficiary = bank_obj.beneficiary if bank_obj else ''
+        comp_iban = bank_obj.formatted_iban if bank_obj else ''
+        comp_bic = bank_obj.bic if bank_obj else ''
 
         y = 20 * mm
         line_height = 9
@@ -316,7 +311,7 @@ def generate_invoice_pdf(order) -> bytes:
     address_meta_table = Table([
         [
             [
-                Paragraph("TechnikWelt GmbH • Friedrichstraße 123 • 10117 Berlin", style_return_address),
+                Paragraph("TechnikWelt", style_return_address),
                 Spacer(1, 3 * mm),
                 Paragraph(recipient_text, style_recipient),
             ],
@@ -444,15 +439,10 @@ def generate_invoice_pdf(order) -> bytes:
 
     from django.conf import settings
     from apps.orders.models import ManualBankDetails
-    try:
-        bank_obj = ManualBankDetails.get_details()
-        b_beneficiary = bank_obj.beneficiary
-        b_iban = bank_obj.formatted_iban
-        b_bic = bank_obj.bic
-    except Exception:
-        b_beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', 'Edeltraud Liesbeth Buhs')
-        b_iban = getattr(settings, 'COMPANY_BANK_IBAN', 'DE96 7607 0324 0086 9081 00')
-        b_bic = getattr(settings, 'COMPANY_BANK_BIC', 'DEUTDEDBP15')
+    bank_obj = ManualBankDetails.get_details()
+    b_beneficiary = bank_obj.beneficiary if bank_obj else ''
+    b_iban = bank_obj.formatted_iban if bank_obj else ''
+    b_bic = bank_obj.bic if bank_obj else ''
 
     if order.payment_method == 'bank_transfer':
         payment_notice = (
@@ -466,7 +456,7 @@ def generate_invoice_pdf(order) -> bytes:
     notes_block = [
         Paragraph(
             "<b>Hinweise zur Abrechnung (§14 UStG):</b><br/>"
-            "• Die Lieferung erfolgt gemäß den allgemeinen Geschäftsbedingungen der TechnikWelt GmbH.<br/>"
+            "• Die Lieferung erfolgt gemäß den allgemeinen Geschäftsbedingungen des Verkäufers.<br/>"
             f"• Der ausgewiesene Gesamtbetrag von <b>{format_de_currency(grand_total_gross)}</b> enthält 19% deutsche Umsatzsteuer in Höhe von <b>{format_de_currency(vat_19)}</b>.<br/>"
             f"• {payment_notice}",
             style_legal_note

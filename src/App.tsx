@@ -19,6 +19,9 @@ const Widerruf = lazy(() => import('./pages/Widerruf').then(m => ({ default: m.W
 const Warranty = lazy(() => import('./pages/Warranty').then(m => ({ default: m.Warranty })));
 const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
 const NotFound = lazy(() => import('./pages/NotFound').then(m => ({ default: m.NotFound })));
+const Compare = lazy(() => import('./pages/Compare').then(m => ({ default: m.Compare })));
+const OrderTracking = lazy(() => import('./pages/OrderTracking').then(m => ({ default: m.OrderTracking })));
+const NewsletterAction = lazy(() => import('./pages/NewsletterAction').then(m => ({ default: m.NewsletterAction })));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin').then(m => ({ default: m.AdminLogin })));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 
@@ -50,6 +53,10 @@ function App() {
               <Route path="cart" element={<Cart />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="wishlist" element={<Wishlist />} />
+              <Route path="compare" element={<Compare />} />
+              <Route path="order-tracking" element={<OrderTracking />} />
+              <Route path="newsletter/confirm" element={<NewsletterAction />} />
+              <Route path="newsletter/unsubscribe" element={<NewsletterAction />} />
               <Route path="account" element={<Account />} />
               <Route path="account/orders" element={<Account />} />
               <Route path="account/returns" element={<Account />} />

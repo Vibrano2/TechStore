@@ -1,8 +1,9 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import type { Product, CartItem } from '../types';
-import { mockProducts } from '../data/mockProducts';
+import { useProducts } from '../services/catalogueApi';
 import { type Language, type TranslationKey, getTranslation } from '../i18n/translations';
 import { ShopContext } from './ShopContext';
+import { toggleCompareId } from '../lib/commerce';
 
 export const ShopProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -10,10 +11,7 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
     if (!saved) return [];
     try {
       const parsed: CartItem[] = JSON.parse(saved);
-      return parsed.map(item => {
-        const authoritativeProduct = mockProducts.find(p => p.id === item.product.id);
-        return { ...item, product: authoritativeProduct || item.product };
-      });
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -24,7 +22,7 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
     if (!saved) return [];
     try {
       const parsed: Product[] = JSON.parse(saved);
-      return parsed.map(p => mockProducts.find(mp => mp.id === p.id) || p);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -38,7 +36,32 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
     return 'de';
   });
 
+  const [compareIds, setCompareIds] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('technikwelt_compare') || '[]');
+      return Array.isArray(saved) ? saved.filter((x) => typeof x === 'string').slice(0, 4) : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    localStorage.setItem('technikwelt_compare', JSON.stringify(compareIds));
+  }, [compareIds]);
+  const toggleCompare = (productId: string) =>
+    setCompareIds((prev) => toggleCompareId(prev, productId));
+  const clearCompare = () => setCompareIds([]);
+
   const t = (key: TranslationKey): string => getTranslation(key, language);
+  const { products: catalogueProducts, status: catalogueStatus } = useProducts();
+
+  useEffect(() => {
+    if (catalogueStatus !== 'ready') return;
+    const byId = new Map(catalogueProducts.map(p => [p.id, p]));
+    setCart(prev => prev
+      .filter(item => byId.has(item.product.id))
+      .map(item => ({ ...item, product: byId.get(item.product.id) as Product })));
+    setWishlist(prev => prev
+      .filter(p => byId.has(p.id))
+      .map(p => byId.get(p.id) as Product));
+  }, [catalogueStatus, catalogueProducts]);
 
   useEffect(() => {
     localStorage.setItem('technikwelt_cart', JSON.stringify(cart));
@@ -99,7 +122,7 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ShopContext.Provider value={{
       cart, wishlist, addToCart, removeFromCart, updateQuantity, clearCart,
-      addToWishlist, removeFromWishlist, cartTotal, cartCount,
+      addToWishlist, removeFromWishlist, compareIds, toggleCompare, clearCompare, cartTotal, cartCount,
       language, setLanguage, t
     }}>
       {children}

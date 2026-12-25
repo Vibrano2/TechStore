@@ -51,12 +51,12 @@ class Product(models.Model):
     original_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     currency = models.CharField(max_length=3, default='EUR')
 
-    rating = models.DecimalField(max_digits=3, decimal_places=1, default=Decimal('5.0'))
+    rating = models.DecimalField(max_digits=3, decimal_places=1, default=Decimal('0.0'))  # 0 + review_count 0 = no rating yet, never invented
     review_count = models.PositiveIntegerField(default=0)
     stock = models.PositiveIntegerField(default=0)
 
-    warranty = models.CharField(max_length=255, default='2 Jahre Herstellergarantie')
-    delivery = models.CharField(max_length=255, default='Lieferung in 2-3 Werktagen')
+    warranty = models.CharField(max_length=255, blank=True, default='')  # only when substantiated per product
+    delivery = models.CharField(max_length=255, blank=True, default='')  # only when substantiated per product
 
     featured = models.BooleanField(default=False)
     is_new = models.BooleanField(default=False)

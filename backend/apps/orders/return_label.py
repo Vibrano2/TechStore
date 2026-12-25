@@ -276,7 +276,7 @@ def generate_return_label_pdf(return_obj) -> bytes:
     address_data = [
         [
             Paragraph('<b>Absender:</b><br/>' + customer_name + '<br/>' + customer_street + '<br/>' + customer_city + '<br/>Deutschland', body_style),
-            Paragraph('<b>Empfänger (Retourenlager):</b><br/><b>TechnikWelt GmbH</b><br/>Retourenlogistik c/o DHL Hub 14<br/>Am Güterbahnhof 3B<br/>12529 Schönefeld<br/>Deutschland', body_style),
+            Paragraph('<b>Empfänger (Retourenlager):</b><br/><b>TechnikWelt</b><br/>Retourenadresse wird mit dem Retourenschein mitgeteilt', body_style),
         ]
     ]
     address_table = Table(address_data, colWidths=[85 * mm, 85 * mm])

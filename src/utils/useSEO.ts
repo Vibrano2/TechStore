@@ -10,7 +10,7 @@ interface SEOProps {
 }
 
 const DEFAULT_TITLE = 'TechnikWelt | Ihr Elektronik- & E-Mobilitäts-Fachhändler';
-const DEFAULT_DESC = 'TechnikWelt: Entdecken Sie hochwertige Smartphones, Computer & Laptops, TV, Audio, E-Mobilität und Smart Home. Schneller DHL-Versand und 24 Monate Gewährleistung.';
+const DEFAULT_DESC = 'TechnikWelt: Entdecken Sie hochwertige Smartphones, Computer & Laptops, TV, Audio, E-Mobilität und Smart Home. Gesetzliche Gewährleistung.';
 const BASE_URL = 'https://technikwelt.shop';
 
 export function useSEO({
@@ -57,7 +57,7 @@ export function useSEO({
     setMeta('name', 'twitter:image', ogImage);
 
     // 5. Canonical Link
-    const canonicalUrl = canonical 
+    const canonicalUrl = canonical
       ? (canonical.startsWith('http') ? canonical : `${BASE_URL}${canonical.startsWith('/') ? '' : '/'}${canonical}`)
       : window.location.href.split('?')[0];
 

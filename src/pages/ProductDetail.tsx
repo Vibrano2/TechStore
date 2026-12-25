@@ -1,24 +1,34 @@
 import { formatPrice } from '../utils/formatPrice';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Heart, Shield, Truck, AlertCircle } from 'lucide-react';
-import { mockProducts } from '../data/mockProducts';
+import { useProducts, fetchProductDetail } from '../services/catalogueApi';
+import type { Product } from '../types';
 import { useShop } from '../context/ShopContext';
 import { ProductReviews } from '../components/reviews/ProductReviews';
 import { useSEO } from '../utils/useSEO';
 
 export const ProductDetail = () => {
   const { slug } = useParams();
-  const { addToCart, addToWishlist, removeFromWishlist, wishlist, t } = useShop();
+  const { addToCart, addToWishlist, removeFromWishlist, wishlist, compareIds, toggleCompare, t } = useShop();
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
-  
-  const product = mockProducts.find(p => p.slug === slug || p.id === slug);
+
+  const { products, status: catalogueStatus } = useProducts();
+  const [detail, setDetail] = useState<Product | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    if (slug) {
+      fetchProductDetail(slug).then((p) => { if (mounted) setDetail(p); });
+    }
+    return () => { mounted = false; };
+  }, [slug]);
+  const product = detail || products.find(p => p.slug === slug || p.id === slug);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useSEO({
     title: product ? `${product.name} | TechnikWelt` : 'Produkt | TechnikWelt',
-    description: product ? `${product.shortDescription} Jetzt bei TechnikWelt mit 24 Monaten Gewährleistung & 30 Tagen Rückgaberecht bestellen.` : undefined,
+    description: product ? product.shortDescription : undefined,
     canonical: product ? `/product/${product.slug}` : undefined,
     ogType: 'product',
     ogImage: product?.images[0],
@@ -50,7 +60,15 @@ export const ProductDetail = () => {
       } : {})
     } : undefined
   });
-  
+
+  if (!product && catalogueStatus === 'loading') {
+    return (
+      <div className="container-custom py-24 text-center">
+        <p className="text-neutral-500">Produkt wird geladen …</p>
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="container-custom py-24 text-center">
@@ -90,15 +108,15 @@ export const ProductDetail = () => {
                   {t('newBadge')}
                 </span>
              )}
-            <img 
-              src={activeImage} 
-              alt={product.name} 
+            <img
+              src={activeImage}
+              alt={product.name}
               loading="eager"
               fetchPriority="high"
               decoding="async"
               width="600"
               height="600"
-              className="w-full h-full object-contain transition-all duration-300" 
+              className="w-full h-full object-contain transition-all duration-300"
             />
           </div>
           {product.images.length > 1 && (
@@ -125,6 +143,8 @@ export const ProductDetail = () => {
             <span className="text-sm font-medium text-neutral-500 mb-2 block">{product.brand}</span>
             <h1 className="text-3xl font-bold text-navy-900 mb-4">{product.name}</h1>
             <div className="flex items-center gap-4">
+              {product.reviewCount > 0 ? (
+              <>
               <button
                 type="button"
                 onClick={() => {
@@ -147,6 +167,10 @@ export const ProductDetail = () => {
               >
                 {product.reviewCount} {t('reviews')}
               </button>
+              </>
+              ) : (
+                <span className="text-sm text-neutral-500">Noch keine Bewertungen</span>
+              )}
             </div>
           </div>
 
@@ -167,19 +191,19 @@ export const ProductDetail = () => {
               </h4>
               <ul className="text-sm space-y-2 text-neutral-600">
                 <li className="flex justify-between">
-                  <span>{t('roadLegal')}:</span> 
+                  <span>{t('roadLegal')}:</span>
                   <span className="font-medium">{product.eMobilityCompliance.roadLegal ? t('yes') : t('no')}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span>{t('abeAvailable')}:</span> 
+                  <span>{t('abeAvailable')}:</span>
                   <span className="font-medium">{product.eMobilityCompliance.abeAvailable ? t('yes') : t('no')}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span>{t('insuranceRequired')}:</span> 
+                  <span>{t('insuranceRequired')}:</span>
                   <span className="font-medium">{product.eMobilityCompliance.insuranceRequired ? t('yes') : t('no')}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span>{t('intendedUse')}:</span> 
+                  <span>{t('intendedUse')}:</span>
                   <span className="font-medium">{product.eMobilityCompliance.intendedUse}</span>
                 </li>
               </ul>
@@ -228,7 +252,7 @@ export const ProductDetail = () => {
                 +
               </button>
             </div>
-            <button 
+            <button
               type="button"
               disabled={isOutOfStock}
               className="flex-1 btn-primary text-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
@@ -236,7 +260,7 @@ export const ProductDetail = () => {
             >
               {isOutOfStock ? 'Derzeit ausverkauft' : t('addToCart')}
             </button>
-            <button 
+            <button
               type="button"
               aria-label={isFavorite ? t('removeFromWishlist') : t('addToWishlist')}
               className={`p-3 border rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
@@ -254,6 +278,14 @@ export const ProductDetail = () => {
             >
               <Heart size={24} className={isFavorite ? 'fill-current' : ''} />
             </button>
+            <button
+              type="button"
+              aria-pressed={compareIds.includes(product.id)}
+              className={`px-4 border rounded-xl text-sm font-bold cursor-pointer ${compareIds.includes(product.id) ? 'bg-navy-900 text-white border-navy-900' : 'border-neutral-200 text-neutral-600 hover:border-electric-500 bg-white'}`}
+              onClick={() => toggleCompare(product.id)}
+            >
+              Vergleichen
+            </button>
           </div>
         </div>
       </div>
@@ -261,7 +293,7 @@ export const ProductDetail = () => {
       <div id="product-tabs" className="border-b border-neutral-200 mb-8 scroll-mt-24">
         <div className="flex gap-8 overflow-x-auto">
           {['description', 'specs', 'reviews', 'delivery', 'warranty'].map(tab => (
-            <button 
+            <button
               key={tab}
               className={`py-4 text-sm font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${activeTab === tab ? 'border-electric-500 text-electric-500 font-bold' : 'border-transparent text-neutral-500 hover:text-navy-900'}`}
               onClick={() => setActiveTab(tab)}
@@ -297,8 +329,6 @@ export const ProductDetail = () => {
           <ProductReviews
             productId={product.id}
             productName={product.name}
-            defaultRating={product.rating}
-            defaultReviewCount={product.reviewCount}
             t={t}
           />
         )}
@@ -317,7 +347,7 @@ export const ProductDetail = () => {
       </div>
 
       {(() => {
-        const related = mockProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+        const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
         if (related.length === 0) return null;
         return (
           <div className="pt-8 border-t border-neutral-200 mb-16">

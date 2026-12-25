@@ -1,26 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  X, 
-  Send, 
-  Sparkles, 
-  RotateCcw, 
-  Settings, 
-  ChevronDown, 
-  Star, 
+import {
+  X,
+  Send,
+  Sparkles,
+  RotateCcw,
+  Settings,
+  ChevronDown,
+  Star,
   ArrowRight,
   ExternalLink,
   Key,
   Check,
   Bot
 } from 'lucide-react';
-import { 
-  type ChatMessage, 
-  sendChatMessage, 
-  getStoredApiKey, 
-  setStoredApiKey, 
-  getStoredChatHistory, 
-  saveStoredChatHistory 
+import {
+  type ChatMessage,
+  sendChatMessage,
+  getStoredApiKey,
+  setStoredApiKey,
+  getStoredChatHistory,
+  saveStoredChatHistory
 } from '../../services/aiChatService';
 import logoSvg from '../../assets/SVG/logo.svg';
 
@@ -31,7 +31,7 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: 'welcome-msg',
     sender: 'assistant',
-    text: `Hallo! 👋 Ich bin Ihr **TechnikWelt KI-Berater**.\n\nIch helfe Ihnen gerne bei:\n• **Produktauswahl & Vergleichen** (z. B. Smartphones, Laptops, E-Mobilität)\n• **Bestellstatus & DHL Sendungsverfolgung**\n• **30 Tage Rücksendungen & Retourenschein**\n• **Garantie & Reparatur nach § 439 BGB**\n\nWie kann ich Sie heute unterstützen?`,
+    text: `Hallo! Ich helfe Ihnen bei Fragen zu Bestellungen, Widerruf und Gewährleistung. Wie kann ich Sie unterstützen?`,
     timestamp: '09:00',
   },
 ];
@@ -264,10 +264,10 @@ export const ChatbotWidget: React.FC = () => {
           ) : (
             <>
               <div className="w-8 h-8 flex items-center justify-center">
-                <img 
-                  src={logoSvg} 
-                  alt="TechnikWelt" 
-                  className="w-full h-full object-contain filter drop-shadow" 
+                <img
+                  src={logoSvg}
+                  alt="TechnikWelt"
+                  className="w-full h-full object-contain filter drop-shadow"
                 />
               </div>
               <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-electric-500 rounded-full border-2 border-navy-900 animate-pulse" />
@@ -278,7 +278,7 @@ export const ChatbotWidget: React.FC = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div 
+        <div
           role="dialog"
           aria-label="TechnikWelt KI-Berater Chatfenster"
           className="fixed bottom-20 md:bottom-22 right-3 sm:right-6 z-50 w-[94vw] sm:w-[410px] h-[min(540px,calc(100dvh-130px))] max-h-[calc(100dvh-130px)] bg-white rounded-2xl shadow-2xl border border-[#E3E8EF] flex flex-col overflow-hidden animate-fadeIn"
@@ -340,7 +340,7 @@ export const ChatbotWidget: React.FC = () => {
                   <Key size={14} className="text-electric-500" />
                   Gemini API-Schlüssel (Optional)
                 </span>
-                <button 
+                <button
                   onClick={() => setShowSettings(false)}
                   className="text-neutral-400 hover:text-neutral-600"
                 >

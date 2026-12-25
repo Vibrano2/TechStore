@@ -33,7 +33,7 @@ class CartSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Cart
-        fields = ['id', 'session_key', 'items', 'total_items', 'subtotal', 'updated_at']
+        fields = ['id', 'items', 'total_items', 'subtotal', 'updated_at']
 
 
 class AddToCartSerializer(serializers.Serializer):
@@ -86,6 +86,11 @@ class OrderSerializer(serializers.ModelSerializer):
     shipping = serializers.FloatField(source='shipping_total', read_only=True)
     total = serializers.FloatField(source='grand_total', read_only=True)
     customer = serializers.SerializerMethodField()
+    payment_proof = serializers.SerializerMethodField()
+
+    def get_payment_proof(self, obj):
+        # Boolean only: the proof file/URL is admin-only (H3).
+        return bool(obj.payment_proof)
 
     class Meta:
         model = Order
@@ -117,8 +122,8 @@ class OrderSerializer(serializers.ModelSerializer):
             'country',
             'phone',
             'customer',
-            'tracking_number',
-            'created_at',
+            'tracking_number', 'carrier', 'coupon_code', 'refunded_total',
+            'cancelled_at', 'created_at',
             'updated_at',
             'items',
         ]
@@ -154,14 +159,16 @@ class CreateOrderSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100, required=True)
     country = serializers.CharField(max_length=50, default='Deutschland')
     phone = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
-    shipping_method = serializers.CharField(max_length=50, required=False, default='standard')
+    shipping_method = serializers.ChoiceField(choices=['standard', 'express'], required=False, default='standard')
+    idempotency_key = serializers.CharField(max_length=128, required=False, allow_blank=True, default='')
+    coupon_code = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    guest_token = serializers.CharField(required=False, allow_blank=True, default='')
     payment_method = serializers.CharField(max_length=50, required=False, default='stripe')
 
     def validate_postal_code(self, value):
-        cleaned = re.sub(r'^[Dd][Ee]?-?', '', value.strip()).strip()
-        # Accept standard German 5 digits, as well as 4-8 digits or alphanumeric codes
-        if not re.match(r'^\d{4,8}$', cleaned) and not re.match(r'^[A-Za-z0-9\s\-]{3,10}$', cleaned):
-            raise serializers.ValidationError("Bitte geben Sie eine gültige Postleitzahl an (z. B. 10115).")
+        cleaned = re.sub(r'^[Dd][Ee]-?', '', value.strip()).strip()
+        if not re.match(r'^\d{5}$', cleaned):
+            raise serializers.ValidationError("Bitte geben Sie eine gültige deutsche Postleitzahl an (z. B. 10115).")
         return cleaned
 
     def validate_payment_method(self, value):
@@ -170,13 +177,10 @@ class CreateOrderSerializer(serializers.Serializer):
             'stripe': 'stripe',
             'stripe_card': 'stripe',
             'stripe_(kreditkarte,_apple_pay,_google_pay)': 'stripe',
-            'klarna': 'klarna',
-            'kreditkarte': 'stripe',
+                        'kreditkarte': 'stripe',
             'credit_card': 'stripe',
             'creditcard': 'stripe',
-            'sepa': 'sepa',
-            'sepa_lastschrift': 'sepa',
-            'apple_pay': 'stripe',
+                                    'apple_pay': 'stripe',
             'google_pay': 'stripe',
             'apple_pay_/_google_pay': 'stripe',
             'bank_transfer': 'bank_transfer',
@@ -195,9 +199,11 @@ class CreateOrderSerializer(serializers.Serializer):
             return mapping[val]
         if 'transfer' in val or 'bank' in val or 'vorkasse' in val or 'überweis' in val or 'ueberweis' in val:
             return 'bank_transfer'
-        if 'stripe' in val or 'kredit' in val or 'card' in val or 'apple' in val or 'google' in val:
-            return 'stripe'
-        return 'stripe'
+        if val in ('klarna', 'sepa', 'sepa_debit', 'link'):
+            return 'stripe'  # env-gated inside Stripe Checkout (feature 3)
+        raise serializers.ValidationError(
+            "Diese Zahlungsart ist derzeit nicht verfügbar."
+        )
 
     def validate(self, attrs):
         cart_id = attrs.get('cart_id')
@@ -235,7 +241,7 @@ class OrderReturnSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'status', 'return_tracking_number', 'carrier', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'order', 'customer_email', 'customer_name', 'refund_amount', 'items_data', 'status', 'return_tracking_number', 'carrier', 'created_at', 'updated_at']
 
 
 class CreateOrderReturnSerializer(serializers.Serializer):
@@ -245,6 +251,7 @@ class CreateOrderReturnSerializer(serializers.Serializer):
     customer_notes = serializers.CharField(required=False, allow_blank=True, default='')
     refund_method = serializers.ChoiceField(choices=OrderReturn.REFUND_METHOD_CHOICES, default='original_payment')
     items = serializers.ListField(child=serializers.DictField(), required=False, default=list)
+    guest_token = serializers.CharField(required=False, allow_blank=True, default='')
 
     def validate_order_id(self, value):
         order = Order.objects.filter(id__iexact=value.strip()).first()

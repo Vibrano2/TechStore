@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Send, CheckCircle2, ArrowLeft, MessageSquare } from 'lucide-react';
+import { Mail, Send, CheckCircle2, ArrowLeft, MessageSquare } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
+import { API_BASE, apiFetch } from '../services/apiConfig';
 
 export const Contact: React.FC = () => {
   useSEO({
@@ -18,10 +19,29 @@ export const Contact: React.FC = () => {
     message: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      setSubmitted(true);
+    if (!formData.name || !formData.email || !formData.message || isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const res = await apiFetch(`${API_BASE}/contact/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setSubmitted(true);
+      } else {
+        setSubmitError(data?.error || 'Die Nachricht konnte nicht gesendet werden.');
+      }
+    } catch {
+      setSubmitError('Der Shop ist derzeit nicht erreichbar. Die Nachricht wurde nicht gesendet.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -47,22 +67,10 @@ export const Contact: React.FC = () => {
         {/* Contact Channels Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-            <Phone size={20} className="text-electric-500 mb-2" />
-            <h2 className="font-bold text-sm text-navy-900">Telefonischer Support</h2>
-            <p className="text-xs text-navy-900 font-semibold mt-1">+49 (0) 89 2154 7890</p>
-            <span className="text-[11px] text-neutral-500 mt-0.5 block">Mo. - Fr. 09:00 - 18:00 Uhr</span>
-          </div>
-          <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
             <Mail size={20} className="text-electric-500 mb-2" />
             <h2 className="font-bold text-sm text-navy-900">E-Mail Service</h2>
             <p className="text-xs text-navy-900 font-semibold mt-1">info@technikwelt.shop</p>
-            <span className="text-[11px] text-neutral-500 mt-0.5 block">Antwort innerhalb 24 Std.</span>
-          </div>
-          <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-            <MapPin size={20} className="text-electric-500 mb-2" />
-            <h2 className="font-bold text-sm text-navy-900">Standort</h2>
-            <p className="text-xs text-navy-900 font-semibold mt-1">Maximilianstraße 35</p>
-            <span className="text-[11px] text-neutral-500 mt-0.5 block">80539 München, Deutschland</span>
+            <span className="text-[11px] text-neutral-500 mt-0.5 block"></span>
           </div>
         </div>
 
@@ -77,7 +85,7 @@ export const Contact: React.FC = () => {
               <CheckCircle2 size={36} className="text-status-success mx-auto" />
               <h3 className="font-bold text-navy-900">Vielen Dank für Ihre Nachricht!</h3>
               <p className="text-xs text-neutral-600">
-                Wir haben Ihre Anfrage erhalten und melden uns innerhalb von 24 Stunden bei Ihnen unter <strong>{formData.email}</strong>.
+                Ihre Nachricht wurde gesendet. Wir melden uns bei Ihnen unter <strong>{formData.email}</strong>.
               </p>
               <button
                 onClick={() => {
@@ -91,6 +99,7 @@ export const Contact: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {submitError && <p className="text-xs text-status-error font-medium">{submitError}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="contact-name" className="block text-xs font-semibold text-navy-900 mb-1">

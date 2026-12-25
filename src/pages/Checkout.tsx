@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle, Shield, ArrowLeft, Loader2, PackageCheck, FileText, Download, MailCheck, AlertCircle, Building2, Copy, Check, UploadCloud, X, CreditCard, Lock, ExternalLink } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
-import { createOrder, createStripeSession, verifyStripeSession, downloadInvoicePdf, resendOrderConfirmation, uploadPaymentProof, fetchPublicBankDetails } from '../services/ordersApi';
+import { createOrder, createStripeSession, verifyStripeSession, downloadInvoicePdf, resendOrderConfirmation, uploadPaymentProof, fetchPublicBankDetails, fetchStoreConfig, validateCoupon } from '../services/ordersApi';
+import { computeTotals, DEFAULT_SHIPPING, type ShippingConfig } from '../lib/commerce';
 import { useSEO } from '../utils/useSEO';
 
 export interface SavedOrder {
@@ -25,7 +26,7 @@ export interface SavedOrder {
   shippingMethod: string;
   paymentMethod: string;
   total: number;
-  status: 'In Bearbeitung' | 'Versendet' | 'Geliefert' | 'Zahlungsnachweis eingereicht';
+  status: 'In Bearbeitung' | 'Versendet' | 'Geliefert' | 'Zahlungsnachweis eingereicht' | 'Bezahlt' | 'Zahlung ausstehend' | 'Storniert';
   paymentStatus?: string;
   paymentProofSubmitted?: boolean;
   paymentProofFilename?: string;
@@ -39,13 +40,6 @@ export interface SavedOrder {
   };
 }
 
-const BANK_DETAILS = {
-  beneficiary: 'Edeltraud Liesbeth Buhs',
-  iban: 'DE96760703240086908100',
-  ibanFormatted: 'DE96 7607 0324 0086 9081 00',
-  bic: 'DEUTDEDBP15',
-};
-
 export const Checkout = () => {
   const { cart, cartTotal, clearCart, t } = useShop();
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -53,13 +47,13 @@ export const Checkout = () => {
 
   useSEO({
     title: 'Kasse & Bestellung abschließen | TechnikWelt',
-    description: 'Sichere Kasse bei TechnikWelt. Schneller DHL-Versand, SSL-Verschlüsselung & 30 Tage Rückgaberecht.',
+    description: 'Kasse bei TechnikWelt.',
     canonical: '/checkout'
   });
 
   const [step, setStep] = useState(1);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [bankDetails, setBankDetails] = useState(BANK_DETAILS);
+  const [bankDetails, setBankDetails] = useState<{ beneficiary: string; iban: string; ibanFormatted: string; bic: string } | null>(null);
 
   useEffect(() => {
     fetchPublicBankDetails().then((data) => {
@@ -76,7 +70,7 @@ export const Checkout = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifyingStripe, setIsVerifyingStripe] = useState(false);
   const [completedOrderNumber, setCompletedOrderNumber] = useState('');
-  const [orderError, setOrderError] = useState('');
+  const [orderError, setOrderError] = useState(() => searchParams.get('payment_status') === 'cancelled' ? 'Die Zahlung über Stripe wurde abgebrochen. Ihre Artikel befinden sich weiterhin im Warenkorb.' : '');
 
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
   const [paymentMethod, setPaymentMethod] = useState<string>('stripe');
@@ -131,17 +125,41 @@ export const Checkout = () => {
       return () => {
         isMounted = false;
       };
-    } else if (paymentStatusParam === 'cancelled') {
-      setOrderError('Die Zahlung über Stripe wurde abgebrochen. Ihre Artikel befinden sich weiterhin im Warenkorb.');
     }
   }, [searchParams, clearCart]);
 
 
-  const netAmount = Math.round((cartTotal / 1.19) * 100) / 100;
-  const vatAmount = Math.round((cartTotal - netAmount) * 100) / 100;
-  const standardShipping = cartTotal >= 50 || cartTotal === 0 ? 0 : 4.99;
-  const shippingFee = shippingMethod === 'express' ? 9.99 : standardShipping;
-  const total = Math.round((cartTotal + shippingFee) * 100) / 100;
+  const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponMessage, setCouponMessage] = useState('');
+  useEffect(() => {
+    fetchStoreConfig().then((cfg) => {
+      if (cfg) setShippingConfig({
+        freeShippingThreshold: cfg.freeShippingThreshold,
+        standardShipping: cfg.standardShipping,
+        expressShipping: cfg.expressShipping,
+      });
+    });
+  }, []);
+  const totals = computeTotals(cartTotal, couponDiscount, shippingMethod, shippingConfig);
+  const vatAmount = totals.vat;
+  const shippingFee = totals.shipping;
+  const standardShippingFee = cartTotal - couponDiscount >= shippingConfig.freeShippingThreshold || cartTotal === 0 ? 0 : shippingConfig.standardShipping;
+  const total = totals.total;
+  const handleApplyCoupon = async () => {
+    setCouponMessage('');
+    const res = await validateCoupon(couponCode.trim(),
+      cart.map((i) => ({ product_id: i.product.id, quantity: i.quantity, variant_id: i.variantId || null })),
+      emailInput, shippingMethod);
+    if (res.valid) {
+      setCouponDiscount(res.discount || 0);
+      setCouponMessage(`Gutschein angewendet: −${formatPrice(res.discount || 0)}`);
+    } else {
+      setCouponDiscount(0);
+      setCouponMessage(res.error || 'Gutscheincode nicht gültig.');
+    }
+  };
 
   const [isDownloadingInvoice, setIsDownloadingInvoice] = useState(false);
   const [invoiceDownloadError, setInvoiceDownloadError] = useState('');
@@ -159,7 +177,7 @@ export const Checkout = () => {
     if (!completedOrderNumber || isDownloadingInvoice) return;
     setIsDownloadingInvoice(true);
     setInvoiceDownloadError('');
-    const res = await downloadInvoicePdf(completedOrderNumber, emailInput);
+    const res = await downloadInvoicePdf(completedOrderNumber);
     if (!res.success) {
       setInvoiceDownloadError(res.error || 'Fehler beim Herunterladen der Rechnung.');
     }
@@ -171,7 +189,7 @@ export const Checkout = () => {
     setIsResendingConfirmation(true);
     setConfirmationSentMessage('');
     setInvoiceDownloadError('');
-    const res = await resendOrderConfirmation(completedOrderNumber, emailInput);
+    const res = await resendOrderConfirmation(completedOrderNumber);
     if (res.success) {
       setConfirmationSentMessage(t('confirmationResentSuccess'));
     } else {
@@ -195,7 +213,7 @@ export const Checkout = () => {
     setProofError('');
     setProofSuccessMessage('');
 
-    const res = await uploadPaymentProof(completedOrderNumber, proofFile, proofNote, emailInput);
+    const res = await uploadPaymentProof(completedOrderNumber, proofFile, proofNote);
     if (res.success) {
       setProofSuccessMessage(res.message || t('paymentProofSuccess'));
     } else {
@@ -221,6 +239,7 @@ export const Checkout = () => {
       country: 'Deutschland',
       payment_method: paymentMethod,
       shipping_method: shippingMethod,
+      coupon_code: couponDiscount > 0 ? couponCode.trim() : undefined,
       items: cart.map(item => ({
         product_id: item.product.id,
         quantity: item.quantity,
@@ -307,10 +326,10 @@ export const Checkout = () => {
               <div className="flex items-center justify-between text-xs">
                 <span className="text-neutral-500 font-medium">{t('bankBeneficiary')}</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-navy-900">{bankDetails.beneficiary}</span>
+                  <span className="font-semibold text-navy-900">{bankDetails?.beneficiary}</span>
                   <button
                     type="button"
-                    onClick={() => handleCopy(bankDetails.beneficiary, 'beneficiary')}
+                    onClick={() => handleCopy(bankDetails?.beneficiary || '', 'beneficiary')}
                     className="text-neutral-400 hover:text-electric-600 p-1 rounded transition-colors cursor-pointer"
                     title={t('copy')}
                   >
@@ -322,10 +341,10 @@ export const Checkout = () => {
               <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-200/60">
                 <span className="text-neutral-500 font-medium">{t('bankIban')}</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-electric-600 text-sm tracking-wide">{bankDetails.ibanFormatted}</span>
+                  <span className="font-mono font-bold text-electric-600 text-sm tracking-wide">{bankDetails?.ibanFormatted}</span>
                   <button
                     type="button"
-                    onClick={() => handleCopy(bankDetails.iban, 'iban')}
+                    onClick={() => handleCopy(bankDetails?.iban || '', 'iban')}
                     className="text-neutral-400 hover:text-electric-600 p-1 rounded transition-colors cursor-pointer"
                     title={t('copy')}
                   >
@@ -337,10 +356,10 @@ export const Checkout = () => {
               <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-200/60">
                 <span className="text-neutral-500 font-medium">{t('bankBic')}</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-semibold text-navy-900">{bankDetails.bic}</span>
+                  <span className="font-mono font-semibold text-navy-900">{bankDetails?.bic}</span>
                   <button
                     type="button"
-                    onClick={() => handleCopy(bankDetails.bic, 'bic')}
+                    onClick={() => handleCopy(bankDetails?.bic || '', 'bic')}
                     className="text-neutral-400 hover:text-electric-600 p-1 rounded transition-colors cursor-pointer"
                     title={t('copy')}
                   >
@@ -413,7 +432,7 @@ export const Checkout = () => {
               </div>
             ) : (
               <form onSubmit={handleUploadProof} className="space-y-3">
-                <div 
+                <div
                   className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${
                     isDragging ? 'border-electric-500 bg-electric-50/50' : 'border-neutral-300 hover:border-electric-400 bg-neutral-50/60'
                   }`}
@@ -764,7 +783,7 @@ export const Checkout = () => {
                         <div className="text-xs text-neutral-500">{t('standardShippingTime')}</div>
                       </div>
                     </div>
-                    <div className="font-bold text-navy-900 text-sm">{standardShipping === 0 ? t('freeShipping') : formatPrice(standardShipping)}</div>
+                    <div className="font-bold text-navy-900 text-sm">{standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee)}</div>
                   </label>
                   <label className={`flex items-center justify-between border rounded-xl p-4 cursor-pointer transition-colors ${shippingMethod === 'express' ? 'border-electric-500 bg-electric-50/20' : 'border-neutral-200 hover:bg-neutral-50'}`}>
                     <div className="flex items-center gap-3">
@@ -781,7 +800,7 @@ export const Checkout = () => {
                         <div className="text-xs text-neutral-500">{t('expressShippingTime')}</div>
                       </div>
                     </div>
-                    <div className="font-bold text-navy-900 text-sm">{formatPrice(9.99)}</div>
+                    <div className="font-bold text-navy-900 text-sm">{formatPrice(shippingConfig.expressShipping)}</div>
                   </label>
                 </div>
                 <div className="flex gap-3">
@@ -792,7 +811,7 @@ export const Checkout = () => {
             )}
             {step > 3 && (
               <p className="text-sm text-neutral-600 font-medium">
-                {shippingMethod === 'express' ? `${t('expressShippingTitle')} (9,99 €)` : `${t('standardShippingTitle')} (${standardShipping === 0 ? t('freeShipping') : formatPrice(standardShipping)})`}
+                {shippingMethod === 'express' ? `${t('expressShippingTitle')} (${formatPrice(shippingConfig.expressShipping)})` : `${t('standardShippingTitle')} (${standardShippingFee === 0 ? t('freeShipping') : formatPrice(standardShippingFee)})`}
               </p>
             )}
           </div>
@@ -805,7 +824,7 @@ export const Checkout = () => {
               <form onSubmit={handlePlaceOrder}>
                 <div className="space-y-3 mb-6">
                   {[
-                    { id: 'stripe', label: 'Stripe (Kreditkarte, Apple Pay, Google Pay)', isBank: false, isStripe: true },
+                    { id: 'stripe', label: 'Kreditkarte (Stripe)', isBank: false, isStripe: true },
                     { id: 'bank_transfer', label: t('bankTransfer'), isBank: true, isStripe: false },
                   ].map((method) => {
                     const isSelected = paymentMethod === method.id || paymentMethod === method.label;
@@ -859,29 +878,6 @@ export const Checkout = () => {
                               Sie werden nach Klick auf <strong>„Weiter zu Stripe“</strong> direkt zur offiziellen, geschützten Zahlungsseite von Stripe weitergeleitet, um Ihren Einkauf sicher abzuschließen.
                             </p>
 
-                            <div className="bg-white rounded-lg p-3 border border-neutral-200/80 space-y-2">
-                              <div className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
-                                Unterstützte Zahlungsarten auf Stripe:
-                              </div>
-                              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-navy-900 px-2.5 py-1 rounded-md border border-neutral-200">
-                                  💳 Visa & Mastercard
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-navy-900 px-2.5 py-1 rounded-md border border-neutral-200">
-                                  💳 American Express
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-navy-900 px-2.5 py-1 rounded-md border border-neutral-200">
-                                  🍎 Apple Pay
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-navy-900 px-2.5 py-1 rounded-md border border-neutral-200">
-                                  📱 Google Pay
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-navy-900 px-2.5 py-1 rounded-md border border-neutral-200">
-                                  🏦 Giropay / Sofort
-                                </span>
-                              </div>
-                            </div>
-
                             <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
                               <span className="flex items-center gap-1">
                                 <Lock size={12} className="text-status-success" /> 3D Secure 2.0 Authentifizierung
@@ -896,18 +892,23 @@ export const Checkout = () => {
                             <p className="text-neutral-600 leading-relaxed">
                               {t('bankTransferDesc')}
                             </p>
+                            {!bankDetails && (
+                              <p className="text-status-error font-medium">
+                                Banküberweisung ist derzeit nicht verfügbar. Bitte wählen Sie eine andere Zahlungsart.
+                              </p>
+                            )}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-neutral-50 p-2.5 rounded-md border border-neutral-200/60">
                               <div>
                                 <span className="text-neutral-400 block text-[10px] uppercase font-bold">{t('bankBeneficiary')}</span>
-                                <span className="font-semibold text-navy-900">{bankDetails.beneficiary}</span>
+                                <span className="font-semibold text-navy-900">{bankDetails?.beneficiary}</span>
                               </div>
                               <div>
                                 <span className="text-neutral-400 block text-[10px] uppercase font-bold">{t('bankBic')}</span>
-                                <span className="font-mono font-semibold text-navy-900">{bankDetails.bic}</span>
+                                <span className="font-mono font-semibold text-navy-900">{bankDetails?.bic}</span>
                               </div>
                               <div className="sm:col-span-2">
                                 <span className="text-neutral-400 block text-[10px] uppercase font-bold">{t('bankIban')}</span>
-                                <span className="font-mono font-bold text-electric-600 tracking-wide">{bankDetails.ibanFormatted}</span>
+                                <span className="font-mono font-bold text-electric-600 tracking-wide">{bankDetails?.ibanFormatted}</span>
                               </div>
                             </div>
                             <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200/80 rounded-md text-[11px] text-amber-900 flex items-start gap-2">
@@ -962,7 +963,7 @@ export const Checkout = () => {
         <div className="w-full lg:w-80 shrink-0">
           <div className="bg-white rounded-xl border border-neutral-200 p-6 sticky top-24 shadow-xs">
             <h2 className="text-lg font-bold text-navy-900 mb-6">{t('cartSummaryTitle')} ({cart.length} {t('itemsCount')})</h2>
-            
+
             <div className="space-y-4 mb-6 max-h-[380px] overflow-y-auto pr-1">
               {cart.map((item) => (
                 <div key={`${item.product.id}-${item.variantId || 'd'}`} className="flex gap-3">
@@ -990,12 +991,31 @@ export const Checkout = () => {
                 <span>{t('taxIncluded')} (19%)</span>
                 <span>{formatPrice(vatAmount)}</span>
               </div>
+              {couponDiscount > 0 && (
+                <div className="flex justify-between text-green-700">
+                  <span>Gutschein ({couponCode.trim().toUpperCase()})</span>
+                  <span>−{formatPrice(couponDiscount)}</span>
+                </div>
+              )}
+              <div className="flex gap-2 pt-1">
+                <input value={couponCode} onChange={(e) => setCouponCode(e.target.value)}
+                  placeholder="Gutscheincode" aria-label="Gutscheincode"
+                  className="flex-1 min-w-0 border border-neutral-300 rounded-lg px-3 py-2 text-sm" />
+                <button type="button" onClick={handleApplyCoupon}
+                  className="bg-navy-900 text-white rounded-lg px-4 py-2 text-sm font-bold">
+                  Einlösen
+                </button>
+              </div>
+              {couponMessage && <p className="text-xs text-neutral-600">{couponMessage}</p>}
+              <p className="text-[11px] text-neutral-400">
+                Gratis-Versand ab {formatPrice(shippingConfig.freeShippingThreshold)} (nach Rabatt), sonst {formatPrice(shippingConfig.standardShipping)}.
+              </p>
               <div className="flex justify-between text-neutral-600">
                 <span>{t('shipping')}</span>
                 <span>{shippingFee === 0 ? t('freeShipping') : formatPrice(shippingFee)}</span>
               </div>
             </div>
-            
+
             <div className="flex justify-between items-end">
               <span className="font-bold text-navy-900">{t('total')}</span>
               <span className="text-2xl font-bold text-navy-900">

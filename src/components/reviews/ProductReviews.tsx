@@ -7,16 +7,12 @@ import { useAuth } from '../../context/AuthContext';
 interface ProductReviewsProps {
   productId: string;
   productName: string;
-  defaultRating?: number;
-  defaultReviewCount?: number;
   t: (key: any) => string;
 }
 
 export const ProductReviews: React.FC<ProductReviewsProps> = ({
   productId,
   productName,
-  defaultRating = 4.8,
-  defaultReviewCount = 24,
   t,
 }) => {
   const { user } = useAuth();
@@ -44,7 +40,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    fetchProductReviews(productId, defaultRating, defaultReviewCount).then((data) => {
+    fetchProductReviews(productId).then((data) => {
       if (isMounted) {
         setSummary(data);
         setLoading(false);
@@ -53,7 +49,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [productId, defaultRating, defaultReviewCount]);
+  }, [productId]);
 
   const handleHelpfulClick = async (reviewId: string, currentCount: number) => {
     if (votedHelpful[reviewId] !== undefined) return;
@@ -110,14 +106,6 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
 
     if (res.success && res.review) {
       setSubmitSuccess(true);
-      if (summary) {
-        const updatedReviews = [res.review, ...summary.reviews];
-        setSummary({
-          ...summary,
-          totalReviews: updatedReviews.length,
-          reviews: updatedReviews,
-        });
-      }
       setTimeout(() => {
         setIsModalOpen(false);
         setTitleInput('');
@@ -145,22 +133,22 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
     <div className="pt-2 pb-8">
       <div className="bg-white rounded-2xl border border-neutral-200 p-6 md:p-8 mb-8 shadow-xs">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start lg:items-center justify-between">
-          
+
           <div className="flex flex-col items-start sm:items-center text-left sm:text-center shrink-0">
             <span className="text-5xl font-black text-navy-900 leading-none tracking-tight">
-              {summary ? summary.averageRating.toFixed(1) : defaultRating.toFixed(1)}
+              {summary && summary.totalReviews > 0 ? summary.averageRating.toFixed(1) : '–'}
             </span>
             <div className="flex items-center gap-1 my-2 text-amber-400">
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
                   key={star}
                   size={20}
-                  className={star <= Math.round(summary?.averageRating || defaultRating) ? 'fill-current' : 'text-neutral-200'}
+                  className={star <= Math.round(summary?.averageRating || 0) ? 'fill-current' : 'text-neutral-200'}
                 />
               ))}
             </div>
             <span className="text-xs font-medium text-neutral-500">
-              Basierend auf <strong>{summary?.totalReviews ?? defaultReviewCount}</strong> {t('reviews')}
+              {summary && summary.totalReviews > 0 ? <>Basierend auf <strong>{summary.totalReviews}</strong> {t('reviews')}</> : 'Noch keine Bewertungen'}
             </span>
           </div>
 
@@ -210,7 +198,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
         <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500 leading-relaxed">
           <ShieldCheck size={16} className="text-electric-500 shrink-0" />
           <span>
-            <strong>Echtheitsprüfung gem. § 5b Abs. 3 UWG:</strong> Wir verifizieren Kundenbewertungen durch Abgleich mit getätigten Bestellungen. Bewertungen von nachgewiesenen Käufern sind mit dem Hinweis <em>„{t('verifiedPurchase')}“</em> gekennzeichnet.
+            Bewertungen werden vor Veröffentlichung geprüft. Als <em>„{t('verifiedPurchase')}“</em> gekennzeichnete Bewertungen stammen von Kunden mit nachgewiesenem Kauf dieses Produkts.
           </span>
         </div>
       </div>
@@ -451,7 +439,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
                 <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-[11px] text-neutral-600 flex items-start gap-2">
                   <ShieldCheck size={16} className="text-electric-500 shrink-0 mt-0.5" />
                   <span>
-                    Wenn Ihre angegebene E-Mail-Adresse mit einer getätigten Bestellung übereinstimmt, wird Ihre Bewertung automatisch als <strong>„{t('verifiedPurchase')}“</strong> ausgewiesen.
+                    Nur Bewertungen von angemeldeten Kunden mit nachgewiesenem Kauf werden als <strong>„{t('verifiedPurchase')}“</strong> ausgewiesen.
                   </span>
                 </div>
 

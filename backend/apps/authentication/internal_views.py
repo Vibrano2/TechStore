@@ -9,35 +9,26 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import BasePermission
+from .security import IsAdminOrStaff, admin_scope, audit_admin, user_admin_role, user_admin_scopes
+from . import security
+from .cookies import set_session_cookie, is_web_client
+from apps.orders.commerce import ORDER_TRANSITIONS, RETURN_TRANSITIONS, WARRANTY_TRANSITIONS, transition_allowed
+from rest_framework.throttling import ScopedRateThrottle
 
+import hmac
 import re
 from .models import AuthToken, UserProfile
 from apps.orders.models import Order, OrderItem, OrderReturn, Cart, CartItem, ManualBankDetails
 from apps.catalogue.models import Product, Category, Brand, EMobilityCompliance
 from apps.compliance.models import WarrantyClaim
 from apps.orders.email import send_order_confirmation_email
-
-
-class IsAdminOrStaff(BasePermission):
-    """
-    Allows access only to authenticated staff or superusers,
-    or requests with valid internal admin key header.
-    """
-    def has_permission(self, request, view):
-        admin_key = request.headers.get('X-Admin-Key')
-        configured_key = getattr(settings, 'ADMIN_SECRET_KEY', None)
-        if configured_key and admin_key and admin_key.strip() == configured_key.strip():
-            return True
-
-        return bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.is_staff or request.user.is_superuser)
-        )
+from apps.orders.stock import restore_stock
 
 
 class AdminLoginView(APIView):
     permission_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'admin_login'
 
     def post(self, request):
         username = (request.data.get('username') or request.data.get('email') or '').strip()
@@ -57,19 +48,27 @@ class AdminLoginView(APIView):
             if matched and matched.check_password(password):
                 user = matched
 
-        # 2. Check for configured master initial admin credentials
-        configured_user = getattr(settings, 'ADMIN_USERNAME', 'admin')
-        configured_pass = getattr(settings, 'ADMIN_PASSWORD', 'TechnikWelt2026!Admin')
-        configured_email = getattr(settings, 'ADMIN_EMAIL', 'admin@technikwelt.shop')
+        # 2. Optional environment-seeded bootstrap admin. No hardcoded
+        # fallback exists (C1): this path is inert unless ADMIN_USERNAME,
+        # ADMIN_PASSWORD and ADMIN_EMAIL are all set in the environment.
+        configured_user = getattr(settings, 'ADMIN_USERNAME', '') or ''
+        configured_pass = getattr(settings, 'ADMIN_PASSWORD', '') or ''
+        configured_email = getattr(settings, 'ADMIN_EMAIL', '') or ''
 
-        if not user and (username.lower() in (configured_user.lower(), configured_email.lower())) and password == configured_pass:
-            user, _ = User.objects.get_or_create(
+        if (
+            not user and configured_user and configured_pass and configured_email
+            and username.lower() in (configured_user.lower(), configured_email.lower())
+            and hmac.compare_digest(password, configured_pass)
+        ):
+            user, created = User.objects.get_or_create(
                 username=configured_user,
                 defaults={'email': configured_email, 'is_staff': True, 'is_superuser': True}
             )
             user.is_staff = True
             user.is_superuser = True
-            user.set_password(configured_pass)
+            user.is_active = True
+            if created or not user.check_password(configured_pass):
+                user.set_password(configured_pass)
             user.save()
 
         if not user:
@@ -78,17 +77,40 @@ class AdminLoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        if not (user.is_staff or user.is_superuser):
+        if not user.is_active or not (user.is_staff or user.is_superuser):
             return Response(
                 {"error": "Keine Administrator-Berechtigung für dieses Konto."},
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        token = AuthToken.create_for_user(user, days_valid=14)
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        if profile.totp_enabled:
+            secret = security.decrypt_secret(profile.totp_secret_encrypted)
+            counter = security.verify_totp(secret, request.data.get('totp_code'),
+                                           profile.totp_last_counter)
+            if counter is None:
+                return Response(
+                    {"error": "MFA-Code erforderlich oder ungültig.", "mfa_required": True},
+                    status=status.HTTP_401_UNAUTHORIZED)
+            profile.totp_last_counter = counter
+            profile.save(update_fields=['totp_last_counter'])
+        elif getattr(settings, 'ADMIN_MFA_REQUIRED', False):
+            # Password-only login gets an enrollment-only token.
+            token = AuthToken.create_for_user(user, days_valid=1, audience='admin_mfa_enroll')
+            payload = {"success": False, "mfa_enrollment_required": True,
+                       "error": "MFA-Einrichtung erforderlich.",
+                       "user": {"id": user.id, "username": user.username,
+                                "email": user.email, "is_staff": user.is_staff,
+                                "is_superuser": user.is_superuser}}
+            response = Response(payload, status=status.HTTP_403_FORBIDDEN)
+            set_session_cookie(response, request, token.raw_key, 'admin', 1)
+            if not is_web_client(request):
+                payload['token'] = token.raw_key
+            return response
 
-        return Response({
+        token = AuthToken.create_for_user(user, days_valid=1, audience='admin')
+        payload = {
             "success": True,
-            "token": token.key,
             "user": {
                 "id": user.id,
                 "username": user.username,
@@ -96,14 +118,25 @@ class AdminLoginView(APIView):
                 "full_name": user.get_full_name() or "Administrator",
                 "is_staff": user.is_staff,
                 "is_superuser": user.is_superuser,
+                "role": user_admin_role(user),
+                "scopes": sorted(user_admin_scopes(user)),
+                "totp_enabled": profile.totp_enabled,
             }
-        }, status=status.HTTP_200_OK)
+        }
+        response = Response(payload, status=status.HTTP_200_OK)
+        set_session_cookie(response, request, token.raw_key, 'admin', 1)
+        if not is_web_client(request):
+            payload['token'] = token.raw_key
+        audit_admin(request, 'admin.login', 'user', user.id)
+        return response
 
 
 class AdminMeView(APIView):
     permission_classes = [IsAdminOrStaff]
 
     def get(self, request):
+        # IsAdminOrStaff requires a scope; unscoped staff get role info
+        # via login response instead. Superusers/scoped staff pass here.
         return Response({
             "id": request.user.id,
             "username": request.user.username,
@@ -111,12 +144,14 @@ class AdminMeView(APIView):
             "full_name": request.user.get_full_name() or "Administrator",
             "is_staff": request.user.is_staff,
             "is_superuser": request.user.is_superuser,
+            "role": user_admin_role(request.user),
+            "scopes": sorted(user_admin_scopes(request.user)),
             "server_time": timezone.now().isoformat(),
         })
 
 
 class AdminStatsView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','catalogue','operations','finance')]
 
     def get(self, request):
         now = timezone.now()
@@ -183,7 +218,7 @@ class AdminStatsView(APIView):
 
 
 class AdminOrdersView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','operations','finance')]
 
     def get(self, request):
         qs = Order.objects.all().prefetch_related('items').order_by('-created_at')
@@ -225,7 +260,7 @@ class AdminOrdersView(APIView):
 
             proof_url = None
             if o.payment_proof:
-                proof_url = o.payment_proof.url if hasattr(o.payment_proof, 'url') else str(o.payment_proof)
+                proof_url = f'/api/v1/intern/orders/{o.id}/payment-proof/'  # admin-only download, never a public media URL
 
             orders_data.append({
                 "id": o.id,
@@ -248,6 +283,14 @@ class AdminOrdersView(APIView):
                 "grand_total": float(o.grand_total),
                 "currency": o.currency,
                 "tracking_number": o.tracking_number,
+            "carrier": o.carrier,
+            "coupon_code": o.coupon_code,
+            "discount_total": float(o.discount_total),
+            "refunded_total": float(o.refunded_total),
+                "carrier": o.carrier,
+                "coupon_code": o.coupon_code,
+                "discount_total": float(o.discount_total),
+                "refunded_total": float(o.refunded_total),
                 "payment_proof_url": proof_url,
                 "payment_proof_note": o.payment_proof_note,
                 "payment_proof_uploaded_at": o.payment_proof_uploaded_at.isoformat() if o.payment_proof_uploaded_at else None,
@@ -261,7 +304,7 @@ class AdminOrdersView(APIView):
 
 
 class AdminOrderDetailView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','operations','finance')]
 
     def get(self, request, order_id):
         o = Order.objects.filter(id__iexact=order_id).prefetch_related('items').first()
@@ -280,7 +323,7 @@ class AdminOrderDetailView(APIView):
 
         proof_url = None
         if o.payment_proof:
-            proof_url = o.payment_proof.url if hasattr(o.payment_proof, 'url') else str(o.payment_proof)
+            proof_url = f'/api/v1/intern/orders/{o.id}/payment-proof/'  # admin-only download, never a public media URL
 
         return Response({
             "id": o.id,
@@ -303,6 +346,14 @@ class AdminOrderDetailView(APIView):
             "grand_total": float(o.grand_total),
             "currency": o.currency,
             "tracking_number": o.tracking_number,
+            "carrier": o.carrier,
+            "coupon_code": o.coupon_code,
+            "discount_total": float(o.discount_total),
+            "refunded_total": float(o.refunded_total),
+                "carrier": o.carrier,
+                "coupon_code": o.coupon_code,
+                "discount_total": float(o.discount_total),
+                "refunded_total": float(o.refunded_total),
             "payment_proof_url": proof_url,
             "payment_proof_note": o.payment_proof_note,
             "payment_proof_uploaded_at": o.payment_proof_uploaded_at.isoformat() if o.payment_proof_uploaded_at else None,
@@ -311,7 +362,7 @@ class AdminOrderDetailView(APIView):
 
 
 class AdminOrderStatusView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('operations')]
 
     def post(self, request, order_id):
         order = Order.objects.filter(id__iexact=order_id).first()
@@ -320,13 +371,31 @@ class AdminOrderStatusView(APIView):
 
         new_status = request.data.get('status')
         tracking_number = request.data.get('tracking_number')
-
+        carrier = request.data.get('carrier')
+        old_status = order.status
         if new_status:
+            valid = {c[0] for c in Order.ORDER_STATUS_CHOICES}
+            if new_status not in valid:
+                return Response({"error": "Ungültiger Bestellstatus."}, status=status.HTTP_400_BAD_REQUEST)
+            if not transition_allowed(ORDER_TRANSITIONS, order.status, new_status):
+                return Response({"error": f"Statuswechsel {order.status} -> {new_status} nicht zulässig."},
+                                status=status.HTTP_409_CONFLICT)
+            if new_status == 'shipped' and not (tracking_number or order.tracking_number):
+                return Response({"error": "Versand erfordert eine echte Sendungsnummer."},
+                                status=status.HTTP_400_BAD_REQUEST)
             order.status = new_status
         if tracking_number is not None:
             order.tracking_number = tracking_number.strip()
-
+        if carrier is not None:
+            order.carrier = carrier.strip().lower()
+        if order.status == 'cancelled' and old_status != 'cancelled':
+            order.cancelled_at = timezone.now()
         order.save()
+        if order.status == 'cancelled':
+            restore_stock(order)
+        audit_admin(request, 'order.status_changed', 'order', order.id,
+                    {'from': old_status, 'to': order.status,
+                     'carrier': order.carrier, 'tracking_number': order.tracking_number})
 
         return Response({
             "success": True,
@@ -334,21 +403,29 @@ class AdminOrderStatusView(APIView):
             "order_id": order.id,
             "status": order.status,
             "tracking_number": order.tracking_number,
+            "carrier": order.carrier,
         })
 
 
 class AdminOrderApprovePaymentView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('finance')]
 
     def post(self, request, order_id):
         order = Order.objects.filter(id__iexact=order_id).first()
         if not order:
             return Response({"error": "Bestellung nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
 
+        if order.payment_status == 'paid':
+            return Response({"success": True, "message": "Zahlung bereits bestätigt.",
+                             "payment_status": 'paid', "order_status": order.status})
+        if order.status == 'cancelled' or order.payment_status == 'refunded':
+            return Response({"error": "Stornierte/erstattete Bestellungen können nicht als bezahlt markiert werden."},
+                            status=status.HTTP_409_CONFLICT)
         order.payment_status = 'paid'
-        if order.status in ('order_received', 'pending'):
-            order.status = 'processing'
+        if order.status in ('pending_payment', 'pending'):
+            order.status = 'confirmed'
         order.save()
+        audit_admin(request, 'order.payment_approved', 'order', order.id)
 
         # Dispatch confirmation email with invoice upon payment confirmation
         email_result = send_order_confirmation_email(order)
@@ -363,17 +440,21 @@ class AdminOrderApprovePaymentView(APIView):
 
 
 class AdminOrderRejectPaymentView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('finance')]
 
     def post(self, request, order_id):
         order = Order.objects.filter(id__iexact=order_id).first()
         if not order:
             return Response({"error": "Bestellung nicht gefunden."}, status=status.HTTP_404_NOT_FOUND)
 
+        if order.payment_status == 'paid':
+            return Response({"error": "Bezahlte Bestellungen können nicht abgelehnt werden."},
+                            status=status.HTTP_409_CONFLICT)
         reason = request.data.get('reason', 'Zahlungsnachweis unvollständig oder unleserlich.')
         order.payment_status = 'failed'
         order.payment_proof_note = f"Abgelehnt: {reason}"
         order.save()
+        audit_admin(request, 'order.payment_rejected', 'order', order.id, {'reason': reason})
 
         return Response({
             "success": True,
@@ -384,7 +465,7 @@ class AdminOrderRejectPaymentView(APIView):
 
 
 class AdminOrderResendInvoiceView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','operations')]
 
     def post(self, request, order_id):
         order = Order.objects.filter(id__iexact=order_id).first()
@@ -396,7 +477,7 @@ class AdminOrderResendInvoiceView(APIView):
 
 
 class AdminProductsView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('catalogue','support','operations')]
 
     def get(self, request):
         qs = Product.objects.all().select_related('category', 'brand', 'emobility_compliance').order_by('name')
@@ -452,7 +533,7 @@ class AdminProductsView(APIView):
 
 
 class AdminProductUpdateView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('catalogue')]
 
     def patch(self, request, product_id):
         product = Product.objects.filter(id__iexact=product_id).first()
@@ -490,7 +571,11 @@ class AdminProductUpdateView(APIView):
             compliance.road_legal = bool(request.data['road_legal'])
             compliance.save()
 
+        if product.price is not None and product.price < 0:
+            return Response({"error": "Ungültiger Preis."}, status=status.HTTP_400_BAD_REQUEST)
         product.save()
+        audit_admin(request, 'product.updated', 'product', product.id,
+                    {'fields': sorted(request.data.keys())})
 
         compliance = getattr(product, 'emobility_compliance', None)
         return Response({
@@ -510,7 +595,7 @@ class AdminProductUpdateView(APIView):
 
 
 class AdminReturnsView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','operations','finance')]
 
     def get(self, request):
         qs = OrderReturn.objects.all().select_related('order').order_by('-created_at')
@@ -545,7 +630,7 @@ class AdminReturnsView(APIView):
 
 
 class AdminReturnStatusView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('operations','support')]
 
     def post(self, request, return_id):
         ret = OrderReturn.objects.filter(id__iexact=return_id).first()
@@ -554,8 +639,20 @@ class AdminReturnStatusView(APIView):
 
         new_status = request.data.get('status')
         if new_status:
+            if new_status not in {c[0] for c in OrderReturn.RETURN_STATUS_CHOICES}:
+                return Response({"error": "Ungültiger Retourenstatus."}, status=status.HTTP_400_BAD_REQUEST)
+            if not transition_allowed(RETURN_TRANSITIONS, ret.status, new_status):
+                return Response({"error": f"Statuswechsel {ret.status} -> {new_status} nicht zulässig."},
+                                status=status.HTTP_409_CONFLICT)
+            old = ret.status
             ret.status = new_status
+            if request.data.get('carrier') is not None:
+                ret.carrier = str(request.data['carrier']).strip().lower()
+            if request.data.get('return_tracking_number') is not None:
+                ret.return_tracking_number = str(request.data['return_tracking_number']).strip()
             ret.save()
+            audit_admin(request, 'return.status_changed', 'return', ret.id,
+                        {'from': old, 'to': new_status})
 
         return Response({
             "success": True,
@@ -566,7 +663,7 @@ class AdminReturnStatusView(APIView):
 
 
 class AdminWarrantyClaimsView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support','operations')]
 
     def get(self, request):
         qs = WarrantyClaim.objects.all().select_related('product').order_by('-created_at')
@@ -600,7 +697,7 @@ class AdminWarrantyClaimsView(APIView):
 
 
 class AdminWarrantyClaimStatusView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('operations','support')]
 
     def post(self, request, claim_id):
         claim = WarrantyClaim.objects.filter(
@@ -611,8 +708,16 @@ class AdminWarrantyClaimStatusView(APIView):
 
         new_status = request.data.get('status')
         if new_status:
+            if new_status not in {c[0] for c in WarrantyClaim.STATUS_CHOICES}:
+                return Response({"error": "Ungültiger Status."}, status=status.HTTP_400_BAD_REQUEST)
+            if not transition_allowed(WARRANTY_TRANSITIONS, claim.status, new_status):
+                return Response({"error": f"Statuswechsel {claim.status} -> {new_status} nicht zulässig."},
+                                status=status.HTTP_409_CONFLICT)
+            old = claim.status
             claim.status = new_status
             claim.save()
+            audit_admin(request, 'warranty.status_changed', 'warranty', claim.claim_number,
+                        {'from': old, 'to': new_status})
 
         return Response({
             "success": True,
@@ -623,7 +728,7 @@ class AdminWarrantyClaimStatusView(APIView):
 
 
 class AdminCustomersView(APIView):
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('support')]
 
     def get(self, request):
         users = User.objects.filter(is_staff=False).select_related('profile').order_by('-date_joined')
@@ -669,7 +774,7 @@ class AdminPurgeTestDataView(APIView):
     Purges synthetic/automated test orders, mock returns, warranty claims, and demo test accounts.
     Guarantees that all metrics, totals, and graphs in the dashboard represent 100% genuine transactions.
     """
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('superuser')]
 
     def post(self, request):
         test_email_patterns = [
@@ -739,6 +844,8 @@ class AdminPurgeTestDataView(APIView):
             Cart.objects.filter(user=u).delete()
             u.delete()
 
+        audit_admin(request, 'admin.purge_test_data', 'system', '',
+                    {'orders': orders_deleted, 'users': users_count})
         return Response({
             "success": True,
             "message": f"Testdaten erfolgreich bereinigt ({orders_deleted} Testbestellungen, {returns_count} Retouren, {warranties_count} Garantieanträge, {users_count} Testkonten entfernt). Alle Zahlen spiegeln nun reale Kundendaten wider.",
@@ -754,10 +861,15 @@ class AdminBankDetailsView(APIView):
     Administrative control endpoint to retrieve and update company bank account details
     used for manual bank transfer (Vorkasse), invoices, and customer notifications.
     """
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [admin_scope('finance')]
 
     def get(self, request):
         details = ManualBankDetails.get_details()
+        if details is None:
+            return Response(
+                {"error": "Keine Bankverbindung konfiguriert.", "configured": False},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response({
             "beneficiary": details.beneficiary,
             "iban": details.clean_iban,
@@ -790,7 +902,7 @@ class AdminBankDetailsView(APIView):
         if not iban:
             errors['iban'] = "Die IBAN ist erforderlich."
         elif not re.match(r'^[A-Z]{2}[0-9A-Z]{13,32}$', iban):
-            errors['iban'] = "Ungültiges IBAN-Format (z. B. DE96760703240086908100)."
+            errors['iban'] = "Ungültiges IBAN-Format."
 
         if not bic:
             errors['bic'] = "Der BIC / SWIFT-Code ist erforderlich."
@@ -800,7 +912,7 @@ class AdminBankDetailsView(APIView):
         if errors:
             return Response({"error": "Validierungsfehler", "details": errors}, status=status.HTTP_400_BAD_REQUEST)
 
-        obj = ManualBankDetails.get_details()
+        obj = ManualBankDetails.get_details() or ManualBankDetails()
         obj.beneficiary = beneficiary
         obj.iban = iban
         obj.bic = bic
@@ -809,6 +921,9 @@ class AdminBankDetailsView(APIView):
         if isinstance(is_active, bool):
             obj.is_active = is_active
         obj.save()
+        audit_admin(request, 'bank_details.updated', 'bank_details', obj.id or '',
+                    {'beneficiary': obj.beneficiary, 'iban_last4': obj.clean_iban[-4:],
+                     'is_active': obj.is_active})
 
         return Response({
             "success": True,
@@ -824,3 +939,16 @@ class AdminBankDetailsView(APIView):
             }
         }, status=status.HTTP_200_OK)
 
+
+
+class AdminOrderPaymentProofView(APIView):
+    """Admin-only payment-proof download (H3). Proofs are never served
+    from a public media URL."""
+    permission_classes = [admin_scope('finance','support')]
+
+    def get(self, request, order_id):
+        from django.http import FileResponse, Http404
+        order = Order.objects.filter(id__iexact=order_id).first()
+        if not order or not order.payment_proof:
+            raise Http404
+        return FileResponse(order.payment_proof.open('rb'), as_attachment=True)

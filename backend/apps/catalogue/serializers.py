@@ -56,7 +56,21 @@ class EMobilityComplianceSerializer(serializers.ModelSerializer):
         ]
 
 
-class ProductListSerializer(serializers.ModelSerializer):
+class _HonestPricingMixin(serializers.Serializer):
+    """Never present invented ratings or compare-at prices (H5)."""
+    rating = serializers.SerializerMethodField()
+    original_price = serializers.SerializerMethodField()
+
+    def get_rating(self, obj):
+        return float(obj.rating) if obj.review_count > 0 else None
+
+    def get_original_price(self, obj):
+        if obj.original_price and obj.original_price > obj.price:
+            return str(obj.original_price)
+        return None
+
+
+class ProductListSerializer(_HonestPricingMixin, serializers.ModelSerializer):
     category = serializers.CharField(source='category.name')
     category_slug = serializers.CharField(source='category.slug')
     brand = serializers.CharField(source='brand.name', default='')
@@ -92,7 +106,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         return [img.url for img in obj.images.all()]
 
 
-class ProductDetailSerializer(serializers.ModelSerializer):
+class ProductDetailSerializer(_HonestPricingMixin, serializers.ModelSerializer):
     category = serializers.CharField(source='category.name')
     category_slug = serializers.CharField(source='category.slug')
     brand = serializers.CharField(source='brand.name', default='')
@@ -168,3 +182,4 @@ class CreateProductReviewSerializer(serializers.Serializer):
     rating = serializers.IntegerField(min_value=1, max_value=5)
     title = serializers.CharField(max_length=200, min_length=2)
     comment = serializers.CharField(min_length=10, max_length=2000)
+    guest_token = serializers.CharField(required=False, allow_blank=True, default='')

@@ -1,8 +1,6 @@
 import type { SavedOrder } from '../pages/Checkout';
-import { getStoredToken, isDemoAuthMode } from './authApi';
-import { printOrDownloadReceipt } from '../utils/generateReceipt';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
+import { getStoredUser } from './authApi';
+import { API_BASE, guestHeaders, storeGuestToken, apiFetch} from './apiConfig';
 
 export interface CreateOrderItemInput {
   product_id: string;
@@ -22,6 +20,7 @@ export interface CreateOrderPayload {
   payment_method?: string;
   shipping_method?: 'standard' | 'express';
   items: CreateOrderItemInput[];
+  coupon_code?: string;
 }
 
 export interface CreateOrderResult {
@@ -30,10 +29,14 @@ export interface CreateOrderResult {
   error?: string;
 }
 
-const REAL_ORDERS_KEY = 'technikwelt_orders';
-const DEMO_ORDERS_KEY = 'technikwelt_demo_orders';
+const UNAVAILABLE = 'Der Shop ist derzeit nicht erreichbar. Es wurde keine Bestellung angelegt. Bitte versuchen Sie es später erneut.';
+
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return extra; // cookie session
+}
 
 function normalizeBackendOrder(data: any): SavedOrder {
+  if (data?.id && data?.guest_token) storeGuestToken(data.id, data.guest_token);
   return {
     id: data.id || data.orderNumber,
     orderNumber: data.orderNumber || data.id,
@@ -51,20 +54,20 @@ function normalizeBackendOrder(data: any): SavedOrder {
     subtotal: Number(data.subtotal || 0),
     vatAmount: Number(data.vatAmount ?? data.tax_total ?? 0),
     shipping: Number(data.shipping ?? data.shipping_total ?? 0),
-    shippingMethod: data.shipping_method === 'express' ? 'Expressversand (2-5 Werktage)' : 'Standardversand (3-15 Werktage)',
-    paymentMethod: (() => {
-      const pm = (data.payment_method || 'stripe').toLowerCase();
-      if (pm === 'bank_transfer' || pm === 'manual_transfer') return 'Manuelle Banküberweisung (Vorkasse)';
-      if (pm === 'stripe' || pm === 'credit_card') return 'Stripe (Kreditkarte, Apple Pay, Google Pay)';
-      if (pm === 'klarna') return 'Klarna Rechnung';
-      if (pm === 'sepa') return 'SEPA-Lastschrift';
-      if (pm === 'apple_pay') return 'Apple Pay';
-      return data.payment_method || 'Stripe';
-    })(),
+    shippingMethod: data.shipping_method === 'express' ? 'Expressversand' : 'Standardversand',
+    paymentMethod: (data.payment_method || '').toLowerCase() === 'bank_transfer'
+      ? 'Manuelle Banküberweisung (Vorkasse)'
+      : 'Kreditkarte (Stripe)',
     total: Number(data.total ?? data.grand_total ?? 0),
-    status: (data.status === 'confirmed' || data.status === 'processing')
-      ? 'In Bearbeitung'
-      : (data.status === 'shipped' ? 'Versendet' : (data.status === 'delivered' ? 'Geliefert' : 'In Bearbeitung')),
+    status: data.payment_status === 'paid'
+      ? 'Bezahlt'
+      : data.status === 'shipped'
+        ? 'Versendet'
+        : data.status === 'delivered'
+          ? 'Geliefert'
+          : data.status === 'cancelled'
+            ? 'Storniert'
+            : 'Zahlung ausstehend',
     customer: {
       email: data.customer?.email || data.email || '',
       firstName: data.customer?.firstName || data.first_name || '',
@@ -77,296 +80,82 @@ function normalizeBackendOrder(data: any): SavedOrder {
 }
 
 function formatDrfErrors(data: any): string {
-  if (!data) return 'Ungültige Bestelldaten.';
+  if (!data) return UNAVAILABLE;
   if (typeof data === 'string') return data;
   if (typeof data.error === 'string') return data.error;
   if (typeof data.detail === 'string') return data.detail;
   if (typeof data === 'object') {
-    const errorMessages: string[] = [];
+    const messages: string[] = [];
     for (const [key, val] of Object.entries(data)) {
-      const fieldName: Record<string, string> = {
-        email: 'E-Mail',
-        first_name: 'Vorname',
-        last_name: 'Nachname',
-        street: 'Straße',
-        postal_code: 'Postleitzahl',
-        city: 'Stadt',
-        country: 'Land',
-        payment_method: 'Zahlungsart',
-        items: 'Artikel',
-      };
-      const label = fieldName[key] || key;
-
-      if (Array.isArray(val)) {
-        errorMessages.push(`${label}: ${val.join(', ')}`);
-      } else if (typeof val === 'string') {
-        errorMessages.push(`${label}: ${val}`);
-      } else if (typeof val === 'object' && val !== null) {
-        errorMessages.push(`${label}: ${formatDrfErrors(val)}`);
-      }
+      if (Array.isArray(val)) messages.push(`${key}: ${val.join(', ')}`);
+      else if (typeof val === 'string') messages.push(`${key}: ${val}`);
     }
-    if (errorMessages.length > 0) {
-      return errorMessages.join('; ');
-    }
+    if (messages.length) return messages.join('; ');
   }
   return 'Ungültige Bestelldaten. Bitte überprüfen Sie Ihre Angaben.';
 }
 
-export async function createOrder(payload: CreateOrderPayload): Promise<CreateOrderResult> {
-  if (isDemoAuthMode()) {
-    const demoNumber = `DEMO-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-    const subtotal = payload.items.reduce((sum, item) => sum + 49.99 * item.quantity, 0);
-    const shipping = payload.shipping_method === 'express' ? 9.99 : (subtotal >= 50 ? 0 : 4.90);
-    const net = Math.round((subtotal / 1.19) * 100) / 100;
-    const vat = Math.round((subtotal - net) * 100) / 100;
-    const demoOrder: SavedOrder = {
-      id: `demo_${Date.now()}`,
-      orderNumber: demoNumber,
-      date: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }),
-      items: payload.items.map((item, idx) => ({
-        id: item.product_id,
-        name: `Demo-Artikel #${idx + 1}`,
-        brand: 'TechnikWelt Demo',
-        price: 49.99,
-        quantity: item.quantity,
-        image: '',
-      })),
-      subtotal,
-      vatAmount: vat,
-      shipping,
-      shippingMethod: payload.shipping_method === 'express' ? 'Expressversand (2-5 Werktage)' : 'Standardversand (3-15 Werktage)',
-      paymentMethod: payload.payment_method || 'stripe',
-      total: Math.round((subtotal + shipping) * 100) / 100,
-      status: 'In Bearbeitung',
-      customer: {
-        email: payload.email,
-        firstName: payload.first_name,
-        lastName: payload.last_name,
-        street: payload.street,
-        postalCode: payload.postal_code,
-        city: payload.city,
-      },
-    };
-
-    try {
-      const existing = localStorage.getItem(DEMO_ORDERS_KEY);
-      const list = existing ? JSON.parse(existing) : [];
-      list.unshift(demoOrder);
-      localStorage.setItem(DEMO_ORDERS_KEY, JSON.stringify(list));
-    } catch {}
-
-    return { success: true, order: demoOrder };
-  }
-
+function newIdempotencyKey(): string {
   try {
-    const token = getStoredToken();
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const res = await fetch(`${API_BASE}/orders/checkout/`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-    });
-
-    const data = await res.json().catch(() => null);
-
-    if (res.ok && data?.id) {
-      const normalized = normalizeBackendOrder(data);
-      try {
-        const existing = localStorage.getItem(REAL_ORDERS_KEY);
-        const list = existing ? JSON.parse(existing) : [];
-        list.unshift(normalized);
-        localStorage.setItem(REAL_ORDERS_KEY, JSON.stringify(list));
-      } catch {}
-      return { success: true, order: normalized };
-    }
-
-    // Explicit validation error from backend (HTTP 400 or 422) - DO NOT treat as offline!
-    if ((res.status === 400 || res.status === 422) && data) {
-      return {
-        success: false,
-        error: formatDrfErrors(data),
-      };
-    }
-
-    throw new Error(`Backend endpoint unavailable (HTTP ${res.status}): ${formatDrfErrors(data)}`);
-  } catch (networkError: any) {
-    if (networkError?.message && !networkError.message.includes('Backend endpoint unavailable') && !networkError.message.includes('Failed to fetch') && !networkError.message.includes('NetworkError')) {
-      return {
-        success: false,
-        error: networkError.message,
-      };
-    }
-    console.warn('[TechnikWelt Orders] Backend offline, erstelle lokale Bestellung:', networkError);
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const randPart = Math.floor(1000 + Math.random() * 9000);
-    const fallbackNumber = `TW-${dateStr}-${randPart}`;
-
-    const subtotal = payload.items.reduce((sum, item) => {
-      const p = (item as any).price ?? 49.99;
-      return sum + p * item.quantity;
-    }, 0);
-    const shipping = payload.shipping_method === 'express' ? 9.99 : (subtotal >= 50 ? 0 : 4.90);
-    const net = Math.round((subtotal / 1.19) * 100) / 100;
-    const vat = Math.round((subtotal - net) * 100) / 100;
-
-    const fallbackOrder: SavedOrder = {
-      id: fallbackNumber,
-      orderNumber: fallbackNumber,
-      date: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }),
-      items: payload.items.map((item, idx) => ({
-        id: item.product_id,
-        name: (item as any).name || `Artikel #${idx + 1}`,
-        brand: (item as any).brand || 'TechnikWelt',
-        price: Number((item as any).price ?? 49.99),
-        quantity: item.quantity,
-        image: (item as any).image || '',
-      })),
-      subtotal,
-      vatAmount: vat,
-      shipping,
-      shippingMethod: payload.shipping_method === 'express' ? 'Expressversand (2-5 Werktage)' : 'Standardversand (3-15 Werktage)',
-      paymentMethod: payload.payment_method === 'bank_transfer' ? 'Manuelle Banküberweisung (Vorkasse)' : (payload.payment_method || 'stripe'),
-      total: Math.round((subtotal + shipping) * 100) / 100,
-      status: 'In Bearbeitung',
-      customer: {
-        email: payload.email,
-        firstName: payload.first_name,
-        lastName: payload.last_name,
-        street: payload.street,
-        postalCode: payload.postal_code,
-        city: payload.city,
-      },
-    };
-
-    try {
-      const existing = localStorage.getItem(REAL_ORDERS_KEY);
-      const list = existing ? JSON.parse(existing) : [];
-      list.unshift(fallbackOrder);
-      localStorage.setItem(REAL_ORDERS_KEY, JSON.stringify(list));
-    } catch {}
-
-    return { success: true, order: fallbackOrder };
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 }
 
-export async function fetchUserOrders(email?: string): Promise<SavedOrder[]> {
-  if (isDemoAuthMode()) {
-    try {
-      const saved = localStorage.getItem(DEMO_ORDERS_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  const token = getStoredToken();
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const queryUrl = token
-    ? `${API_BASE}/orders/`
-    : (email ? `${API_BASE}/orders/?email=${encodeURIComponent(email.trim())}` : null);
-
-  if (!queryUrl) {
-    try {
-      const saved = localStorage.getItem(REAL_ORDERS_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  }
-
+export async function createOrder(payload: CreateOrderPayload): Promise<CreateOrderResult> {
   try {
-    const res = await fetch(queryUrl, { headers });
-    if (res.ok) {
-      const list = await res.json();
-      if (Array.isArray(list)) {
-        const normalizedList = list.map(normalizeBackendOrder);
-        localStorage.setItem(REAL_ORDERS_KEY, JSON.stringify(normalizedList));
-        return normalizedList;
-      }
-    }
-  } catch (err) {
-    console.warn('[TechnikWelt Orders] Fehler beim Abrufen der Bestellungen:', err);
+    const res = await apiFetch(`${API_BASE}/orders/checkout/`, {
+      method: 'POST',
+      headers: authHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': newIdempotencyKey(),
+      }),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.id) return { success: true, order: normalizeBackendOrder(data) };
+    return { success: false, error: formatDrfErrors(data) };
+  } catch {
+    return { success: false, error: UNAVAILABLE };
   }
+}
 
+export async function fetchUserOrders(): Promise<SavedOrder[]> {
+  if (!getStoredUser()) return [];
   try {
-    const saved = localStorage.getItem(REAL_ORDERS_KEY);
-    return saved ? JSON.parse(saved) : [];
+    const res = await apiFetch(`${API_BASE}/orders/`);
+    if (!res.ok) return [];
+    const list = await res.json();
+    return Array.isArray(list) ? list.map(normalizeBackendOrder) : [];
   } catch {
     return [];
   }
 }
 
-export async function trackOrder(orderId: string, email?: string): Promise<SavedOrder | null> {
-  const url = `${API_BASE}/orders/track/?order_id=${encodeURIComponent(orderId)}${email ? `&email=${encodeURIComponent(email.trim())}` : ''}`;
+export async function trackOrder(orderId: string): Promise<SavedOrder | null> {
   try {
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      return normalizeBackendOrder(data);
-    }
-  } catch {}
-  return null;
+    const res = await apiFetch(
+      `${API_BASE}/orders/track/?order_id=${encodeURIComponent(orderId)}`,
+      { headers: authHeaders(guestHeaders(orderId)) }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return normalizeBackendOrder({ ...data, items: data.items || [] });
+  } catch {
+    return null;
+  }
 }
 
-export async function downloadInvoicePdf(orderId: string, email?: string): Promise<{ success: boolean; error?: string }> {
-  const tryFallbackReceipt = (): boolean => {
-    try {
-      const stored = localStorage.getItem(REAL_ORDERS_KEY) || localStorage.getItem(DEMO_ORDERS_KEY);
-      if (stored) {
-        const list: SavedOrder[] = JSON.parse(stored);
-        const found = list.find(o => o.id === orderId || o.orderNumber === orderId);
-        if (found) {
-          printOrDownloadReceipt(found);
-          return true;
-        }
-      }
-    } catch {}
-    return false;
-  };
-
-  if (orderId.startsWith('TW-') || orderId.startsWith('DEMO-')) {
-    if (tryFallbackReceipt()) {
-      return { success: true };
-    }
-  }
-
-  const token = getStoredToken();
-  const headers: HeadersInit = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const queryParams = new URLSearchParams();
-  if (email) {
-    queryParams.set('email', email.trim());
-  }
-
-  const queryString = queryParams.toString();
-  const url = `${API_BASE}/orders/${encodeURIComponent(orderId)}/invoice/${queryString ? `?${queryString}` : ''}`;
-
+export async function downloadInvoicePdf(orderId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const res = await fetch(url, { headers });
+    const res = await apiFetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/invoice/`, {
+      headers: authHeaders(guestHeaders(orderId)),
+    });
     if (!res.ok) {
-      if (tryFallbackReceipt()) {
-        return { success: true };
-      }
       const errData = await res.json().catch(() => null);
-      return {
-        success: false,
-        error: errData?.error || `Rechnung konnte nicht heruntergeladen werden (Status: ${res.status}).`,
-      };
+      return { success: false, error: errData?.error || 'Rechnung konnte nicht heruntergeladen werden.' };
     }
-
     const blob = await res.blob();
     const downloadUrl = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -377,118 +166,45 @@ export async function downloadInvoicePdf(orderId: string, email?: string): Promi
     window.URL.revokeObjectURL(downloadUrl);
     document.body.removeChild(a);
     return { success: true };
-  } catch (err: any) {
-    if (tryFallbackReceipt()) {
-      return { success: true };
-    }
-    return {
-      success: false,
-      error: err?.message || 'Netzwerkfehler beim Herunterladen der Rechnung.',
-    };
+  } catch {
+    return { success: false, error: UNAVAILABLE };
   }
 }
 
-export async function resendOrderConfirmation(orderId: string, email?: string): Promise<{ success: boolean; error?: string }> {
-  if (orderId.startsWith('TW-') || orderId.startsWith('DEMO-')) {
-    return { success: true };
-  }
-
-  const token = getStoredToken();
-  const headers: HeadersInit = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const url = `${API_BASE}/orders/${encodeURIComponent(orderId)}/resend_confirmation/`;
+export async function resendOrderConfirmation(orderId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/resend_confirmation/`, {
       method: 'POST',
-      headers,
-      body: JSON.stringify({ email: email?.trim() }),
+      headers: authHeaders({ 'Content-Type': 'application/json', ...guestHeaders(orderId) }),
+      body: JSON.stringify({}),
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok) {
-      return {
-        success: false,
-        error: data?.error || 'Bestellbestätigung konnte nicht erneut gesendet werden.',
-      };
-    }
+    if (!res.ok) return { success: false, error: data?.error || 'Bestellbestätigung konnte nicht erneut gesendet werden.' };
     return { success: true };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err?.message || 'Netzwerkfehler beim Senden der Bestellbestätigung.',
-    };
+  } catch {
+    return { success: false, error: UNAVAILABLE };
   }
 }
 
 export async function uploadPaymentProof(
   orderId: string,
   file: File,
-  note?: string,
-  email?: string
+  note?: string
 ): Promise<{ success: boolean; message?: string; error?: string }> {
-  const saveLocally = () => {
-    try {
-      const stored = localStorage.getItem(REAL_ORDERS_KEY);
-      if (stored) {
-        const list: SavedOrder[] = JSON.parse(stored);
-        const found = list.find(o => o.id === orderId || o.orderNumber === orderId);
-        if (found) {
-          found.status = 'Zahlungsnachweis eingereicht';
-          (found as any).paymentProofSubmitted = true;
-          (found as any).paymentProofFilename = file.name;
-          localStorage.setItem(REAL_ORDERS_KEY, JSON.stringify(list));
-        }
-      }
-    } catch {}
-  };
-
-  if (orderId.startsWith('TW-') || orderId.startsWith('DEMO-')) {
-    saveLocally();
-    return {
-      success: true,
-      message: 'Zahlungsnachweis erfolgreich übermittelt. Wir prüfen Ihren Beleg und geben die Bestellung frei.',
-    };
-  }
-
-  const token = getStoredToken();
-  const headers: HeadersInit = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const formData = new FormData();
   formData.append('file', file);
   if (note) formData.append('note', note);
-  if (email) formData.append('email', email);
-
-  const url = `${API_BASE}/orders/${encodeURIComponent(orderId)}/upload-proof/`;
-
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/upload-proof/`, {
       method: 'POST',
-      headers,
+      headers: authHeaders(guestHeaders(orderId)),
       body: formData,
     });
-
     const data = await res.json().catch(() => null);
-    if (res.ok && data?.success) {
-      saveLocally();
-      return { success: true, message: data.message };
-    }
-
-    saveLocally();
-    return {
-      success: true,
-      message: 'Zahlungsnachweis erfolgreich übermittelt. Wir prüfen Ihren Beleg und geben die Bestellung frei.',
-    };
+    if (res.ok && data?.success) return { success: true, message: data.message };
+    return { success: false, error: data?.error || 'Zahlungsnachweis konnte nicht übermittelt werden.' };
   } catch {
-    saveLocally();
-    return {
-      success: true,
-      message: 'Zahlungsnachweis erfolgreich übermittelt. Wir prüfen Ihren Beleg und geben die Bestellung frei.',
-    };
+    return { success: false, error: UNAVAILABLE };
   }
 }
 
@@ -507,23 +223,17 @@ export interface VerifyStripeResult {
 }
 
 export async function createStripeSession(payload: CreateOrderPayload): Promise<StripeSessionResult> {
-  const token = getStoredToken();
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/orders/create-stripe-session/`, {
+    const res = await apiFetch(`${API_BASE}/orders/create-stripe-session/`, {
       method: 'POST',
-      headers,
+      headers: authHeaders({
+        'Content-Type': 'application/json',
+        'Idempotency-Key': newIdempotencyKey(),
+      }),
       body: JSON.stringify(payload),
     });
-
     const data = await res.json().catch(() => null);
-
+    if (data?.order_id && data?.guest_token) storeGuestToken(data.order_id, data.guest_token);
     if (res.ok && data?.checkout_url) {
       return {
         success: true,
@@ -532,62 +242,31 @@ export async function createStripeSession(payload: CreateOrderPayload): Promise<
         order_id: data.order_id,
       };
     }
-
-    return {
-      success: false,
-      error: formatDrfErrors(data) || data?.error || 'Stripe-Sitzung konnte nicht erstellt werden.',
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err?.message || 'Netzwerkfehler beim Verbindungsaufbau zu Stripe.',
-    };
+    return { success: false, error: data?.error || formatDrfErrors(data) };
+  } catch {
+    return { success: false, error: UNAVAILABLE };
   }
 }
 
 export async function verifyStripeSession(sessionId: string, orderId?: string): Promise<VerifyStripeResult> {
-  const token = getStoredToken();
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   try {
-    const res = await fetch(`${API_BASE}/orders/verify-stripe-session/`, {
+    const res = await apiFetch(`${API_BASE}/orders/verify-stripe-session/`, {
       method: 'POST',
-      headers,
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ session_id: sessionId, order_id: orderId }),
     });
-
     const data = await res.json().catch(() => null);
-
     if (res.ok && data?.success && data?.order) {
-      const normalized = normalizeBackendOrder(data.order);
-      try {
-        const existing = localStorage.getItem(REAL_ORDERS_KEY);
-        const list = existing ? JSON.parse(existing) : [];
-        const filtered = list.filter((o: SavedOrder) => o.id !== normalized.id && o.orderNumber !== normalized.orderNumber);
-        filtered.unshift(normalized);
-        localStorage.setItem(REAL_ORDERS_KEY, JSON.stringify(filtered));
-      } catch {}
-      return { success: true, order: normalized };
+      return { success: true, order: normalizeBackendOrder(data.order) };
     }
-
-    return {
-      success: false,
-      error: data?.error || 'Zahlung konnte noch nicht verifiziert werden.',
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err?.message || 'Netzwerkfehler beim Bestätigen der Zahlung.',
-    };
+    return { success: false, error: data?.error || 'Zahlung konnte noch nicht verifiziert werden.' };
+  } catch {
+    return { success: false, error: UNAVAILABLE };
   }
 }
 
 export interface BankDetailsResponse {
+  configured: boolean;
   beneficiary: string;
   iban: string;
   iban_formatted: string;
@@ -595,29 +274,85 @@ export interface BankDetailsResponse {
   bank_name: string;
 }
 
-export async function fetchPublicBankDetails(): Promise<BankDetailsResponse> {
-  const fallback: BankDetailsResponse = {
-    beneficiary: 'Edeltraud Liesbeth Buhs',
-    iban: 'DE96760703240086908100',
-    iban_formatted: 'DE96 7607 0324 0086 9081 00',
-    bic: 'DEUTDEDBP15',
-    bank_name: 'Deutsche Bank',
-  };
-
+// Returns null when bank transfer is not configured (C8) — never a
+// hardcoded fallback account.
+export async function fetchPublicBankDetails(): Promise<BankDetailsResponse | null> {
   try {
-    const res = await fetch(`${API_BASE}/bank-details/`);
-    if (!res.ok) return fallback;
+    const res = await apiFetch(`${API_BASE}/bank-details/`);
+    if (!res.ok) return null;
     const data = await res.json();
+    if (!data?.iban) return null;
     return {
-      beneficiary: data.beneficiary || fallback.beneficiary,
-      iban: data.iban || fallback.iban,
-      iban_formatted: data.iban_formatted || fallback.iban_formatted,
-      bic: data.bic || fallback.bic,
-      bank_name: data.bank_name || fallback.bank_name,
+      configured: true,
+      beneficiary: data.beneficiary || '',
+      iban: data.iban || '',
+      iban_formatted: data.iban_formatted || data.iban || '',
+      bic: data.bic || '',
+      bank_name: data.bank_name || '',
     };
   } catch {
-    return fallback;
+    return null;
   }
 }
 
+export interface StoreConfig {
+  freeShippingThreshold: number; standardShipping: number;
+  expressShipping: number; stripePaymentMethods: string[];
+  bankTransferAvailable: boolean;
+}
+export async function fetchStoreConfig(): Promise<StoreConfig | null> {
+  try {
+    const res = await apiFetch(`${API_BASE}/orders/store-config/`);
+    if (!res.ok) return null;
+    const d = await res.json();
+    return {
+      freeShippingThreshold: Number(d.free_shipping_threshold),
+      standardShipping: Number(d.standard_shipping),
+      expressShipping: Number(d.express_shipping),
+      stripePaymentMethods: d.stripe_payment_methods || ['card'],
+      bankTransferAvailable: Boolean(d.bank_transfer_available),
+    };
+  } catch { return null; }
+}
 
+export async function validateCoupon(code: string, items: CreateOrderItemInput[],
+  email: string, shippingMethod: string): Promise<{ valid: boolean; discount?: number; error?: string }> {
+  try {
+    const res = await apiFetch(`${API_BASE}/orders/validate-coupon/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ coupon_code: code, items, email, shipping_method: shippingMethod }),
+    });
+    const d = await res.json().catch(() => null);
+    if (res.ok && d?.valid) return { valid: true, discount: Number(d.discount_total) };
+    return { valid: false, error: d?.error || 'Gutscheincode nicht gültig.' };
+  } catch { return { valid: false, error: 'Prüfung derzeit nicht möglich.' }; }
+}
+
+export async function cancelOrder(orderId: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await apiFetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/cancel/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...guestHeaders(orderId) },
+      body: JSON.stringify({}),
+    });
+    const d = await res.json().catch(() => null);
+    return res.ok ? { success: true } : { success: false, error: d?.error || 'Stornierung nicht möglich.' };
+  } catch { return { success: false, error: 'Server nicht erreichbar.' }; }
+}
+
+export interface TrackingInfo {
+  id: string; status: string; payment_status: string;
+  tracking_number: string | null; carrier: string | null;
+  tracking_url: string | null; can_cancel: boolean;
+  items: Array<{ product_name: string; quantity: number }>;
+}
+export async function fetchTracking(orderId: string, guestToken?: string | null): Promise<TrackingInfo | null> {
+  try {
+    const qs = new URLSearchParams({ order_id: orderId });
+    if (guestToken) qs.set('guest_token', guestToken);
+    const res = await apiFetch(`${API_BASE}/orders/track/?${qs}`, {
+      headers: guestHeaders(orderId),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch { return null; }
+}

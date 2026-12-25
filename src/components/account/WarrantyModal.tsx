@@ -199,7 +199,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               </div>
 
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 text-left max-w-md mx-auto leading-relaxed">
-                <strong>Bearbeitungszeit:</strong> Unser Technik-Team prüft Ihre Angaben in der Regel innerhalb von 24 Stunden. Sie erhalten ein kostenfreies DHL Versandetikett zur Einsendung des defekten Geräts an unsere Vertragswerkstatt.
+                Wir prüfen Ihre Angaben und melden uns mit den nächsten Schritten.
               </div>
 
               <div className="pt-2">
@@ -393,7 +393,7 @@ export const WarrantyModal: React.FC<WarrantyModalProps> = ({
               <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-3">
                 <div className="text-[11px] text-neutral-500 flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-electric-500 shrink-0" />
-                  <span>Kostenfreie Abwicklung & Rücksendung</span>
+                  <span>Abwicklung nach Prüfung</span>
                 </div>
                 <div className="flex gap-2">
                   <button

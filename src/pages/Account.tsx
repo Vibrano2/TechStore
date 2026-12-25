@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { formatPrice } from '../utils/formatPrice';
 import type { SavedOrder } from './Checkout';
 import type { OrderReturn, WarrantyClaim } from '../types';
-import { fetchUserOrders, downloadInvoicePdf } from '../services/ordersApi';
+import { fetchUserOrders, downloadInvoicePdf, cancelOrder } from '../services/ordersApi';
+import { exportMyData, setConsent, deleteMyAccount } from '../services/authApi';
 import { fetchUserReturns, downloadReturnLabelPdf } from '../services/returnsApi';
 import { fetchUserWarrantyClaims } from '../services/warrantyApi';
 import { ReturnModal } from '../components/account/ReturnModal';
@@ -29,7 +30,7 @@ export const Account = () => {
 
   useSEO({
     title: 'Mein Kundenkonto | TechnikWelt',
-    description: 'Verwalten Sie Ihre Bestellungen, Sendungsverfolgung, 30 Tage Rücksendungen und persönliche Daten bei TechnikWelt.',
+    description: 'Verwalten Sie Ihre Bestellungen, Sendungsverfolgung, Rücksendungen und persönliche Daten bei TechnikWelt.',
   });
 
   const getTabFromPath = () => {
@@ -53,14 +54,7 @@ export const Account = () => {
     }
   }
 
-  const [orders, setOrders] = useState<SavedOrder[]>(() => {
-    try {
-      const savedOrders = localStorage.getItem('technikwelt_orders');
-      if (savedOrders) return JSON.parse(savedOrders);
-    } catch {
-    }
-    return [];
-  });
+  const [orders, setOrders] = useState<SavedOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<SavedOrder | null>(null);
   const [downloadingOrderId, setDownloadingOrderId] = useState<string | null>(null);
   const [invoiceError, setInvoiceError] = useState<string | null>(null);
@@ -70,7 +64,7 @@ export const Account = () => {
     if (downloadingOrderId) return;
     setDownloadingOrderId(id);
     setInvoiceError(null);
-    const res = await downloadInvoicePdf(id, ord.customer?.email || user?.email);
+    const res = await downloadInvoicePdf(id);
     if (!res.success) {
       setInvoiceError(res.error || 'Rechnung konnte nicht heruntergeladen werden.');
     }
@@ -98,9 +92,9 @@ export const Account = () => {
     if (downloadingReturnId) return;
     setDownloadingReturnId(ret.id);
     setReturnError(null);
-    const res = await downloadReturnLabelPdf(ret.id, ret.customer_email || user?.email);
+    const res = await downloadReturnLabelPdf(ret.id, ret.order_id);
     if (!res.success) {
-      setReturnError(res.error || 'DHL Retourenschein konnte nicht heruntergeladen werden.');
+      setReturnError(res.error || 'Retourenschein konnte nicht heruntergeladen werden.');
     }
     setDownloadingReturnId(null);
   };
@@ -115,9 +109,9 @@ export const Account = () => {
       {
         id: 'addr_1',
         name: 'Standard-Lieferadresse',
-        street: user?.street || 'Musterstraße 42',
-        postalCode: user?.postal_code || '10115',
-        city: user?.city || 'Berlin',
+        street: user?.street || '',
+        postalCode: user?.postal_code || '',
+        city: user?.city || '',
         isDefault: true,
       }
     ];
@@ -152,15 +146,15 @@ export const Account = () => {
   useEffect(() => {
     let isMounted = true;
     if (isAuthenticated && user?.email) {
-      fetchUserOrders(user.email).then((fetched) => {
-        if (isMounted && fetched && fetched.length > 0) {
+      fetchUserOrders().then((fetched) => {
+        if (isMounted && fetched) {
           setOrders(fetched);
         }
       });
-      fetchUserReturns(user.email).then((fetched) => {
+      fetchUserReturns().then((fetched) => {
         if (isMounted) setReturnsList(fetched);
       });
-      fetchUserWarrantyClaims(user.email).then((fetched) => {
+      fetchUserWarrantyClaims().then((fetched) => {
         if (isMounted) setWarrantyList(fetched);
       });
     }
@@ -173,15 +167,15 @@ export const Account = () => {
     setActiveTab(tabId);
     setSelectedOrder(null);
     if (tabId === 'orders' && user?.email) {
-      fetchUserOrders(user.email).then((fetched) => {
-        if (fetched && fetched.length > 0) {
+      fetchUserOrders().then((fetched) => {
+        if (fetched) {
           setOrders(fetched);
         }
       });
     }
     if (tabId === 'returns' && user?.email) {
       setIsLoadingReturns(true);
-      fetchUserReturns(user.email).then((res) => {
+      fetchUserReturns().then((res) => {
         setReturnsList(res);
         setIsLoadingReturns(false);
       });
@@ -189,7 +183,7 @@ export const Account = () => {
     if (tabId === 'warranty' && user?.email) {
       setIsLoadingWarranty(true);
       setWarrantyError(null);
-      fetchUserWarrantyClaims(user.email)
+      fetchUserWarrantyClaims()
         .then((res) => {
           setWarrantyList(res);
           setIsLoadingWarranty(false);
@@ -219,6 +213,7 @@ export const Account = () => {
     { id: 'returns', label: 'Rücksendungen', icon: <RefreshCw size={18} /> },
     { id: 'warranty', label: 'Garantie & BGB', icon: <ShieldCheck size={18} /> },
     { id: 'favorites', label: 'Favoriten', icon: <Heart size={18} /> },
+    { id: 'privacy', label: 'Datenschutz & Daten', icon: <ShieldCheck size={18} /> },
   ];
 
   const handleProfileSave = async (e: React.FormEvent) => {
@@ -459,13 +454,26 @@ export const Account = () => {
                               </>
                             )}
                           </button>
+                          {ord.status !== 'Storniert' && ord.status !== 'Geliefert' && ord.status !== 'Versendet' && (
+                          <button
+                            onClick={async () => {
+                              if (!window.confirm('Bestellung wirklich stornieren?')) return;
+                              const res = await cancelOrder(ord.orderNumber || ord.id);
+                              window.alert(res.success ? 'Bestellung storniert.' : (res.error || 'Stornierung nicht möglich.'));
+                              if (res.success) window.location.reload();
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors cursor-pointer"
+                          >
+                            Stornieren
+                          </button>
+                          )}
                           <button
                             onClick={() => {
                               setReturnModalOrderId(ord.orderNumber || ord.id);
                               setIsReturnModalOpen(true);
                             }}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-neutral-600 hover:text-navy-900 bg-neutral-100 hover:bg-neutral-200/80 rounded-md transition-colors cursor-pointer"
-                            title="Artikel aus dieser Bestellung zurücksenden (30 Tage Rückgaberecht)"
+                            title="Artikel aus dieser Bestellung zurücksenden (14 Tage Widerrufsrecht)"
                           >
                             <RefreshCw size={12} className="text-electric-500" />
                             <span>Retoure</span>
@@ -750,7 +758,7 @@ export const Account = () => {
                   <div>
                     <h3 className="text-xl font-bold text-navy-900">Rücksendungen & Retouren</h3>
                     <p className="text-xs text-neutral-500 mt-0.5">
-                      30 Tage Rückgaberecht • Kostenfreies DHL Retourenetikett • Gesetzlicher Widerruf gem. § 355 BGB
+                      14 Tage Widerrufsrecht • Retourenlabel nach Prüfung • Gesetzlicher Widerruf gem. § 355 BGB
                     </p>
                   </div>
                   <button
@@ -782,7 +790,7 @@ export const Account = () => {
                     <RefreshCw size={36} className="mx-auto mb-3 text-neutral-300" />
                     <p className="font-semibold text-navy-900">Keine aktiven Rücksendungen</p>
                     <p className="text-xs text-neutral-500 max-w-md mx-auto mt-1 leading-relaxed">
-                      Möchten Sie einen Artikel aus einer Ihrer Bestellungen zurücksenden? Bei TechnikWelt genießen Sie 30 Tage Rückgaberecht mit kostenfreier DHL Retoure.
+                      Möchten Sie einen Artikel aus einer Ihrer Bestellungen zurücksenden? Bei TechnikWelt genießen Sie 14 Tage Widerrufsrecht mit Retoure nach Prüfung.
                     </p>
                     <button
                       onClick={() => {
@@ -834,7 +842,7 @@ export const Account = () => {
                             <span className="font-medium text-navy-900">{ret.carrier}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-500">DHL Sendungsnummer:</span>{' '}
+                            <span className="text-neutral-500">Sendungsnummer:</span>{' '}
                             <span className="font-mono text-navy-900 font-medium">{ret.return_tracking_number}</span>
                           </div>
                         </div>
@@ -853,7 +861,7 @@ export const Account = () => {
 
                         <div className="mt-4 pt-3 border-t border-neutral-100 flex flex-wrap justify-between items-center gap-2">
                           <span className="text-[11px] text-neutral-500">
-                            Paket kostenfrei in jeder DHL Filiale oder Packstation abgeben.
+
                           </span>
                           <button
                             onClick={() => handleDownloadReturnPdf(ret)}
@@ -868,7 +876,7 @@ export const Account = () => {
                             ) : (
                               <>
                                 <Download size={13} />
-                                <span>DHL Retourenschein (PDF)</span>
+                                <span>Retourenschein (PDF)</span>
                               </>
                             )}
                           </button>
@@ -982,7 +990,7 @@ export const Account = () => {
                         </div>
 
                         <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
-                          <span>Technik-Servicecenter Prüfung läuft • Kostenfreie Abwicklung</span>
+                          <span>Prüfung läuft</span>
                           <span className="text-electric-500 font-medium">TechnikWelt Servicestatus: Aktiv</span>
                         </div>
                       </div>
@@ -992,6 +1000,48 @@ export const Account = () => {
               </div>
             )}
 
+            {activeTab === 'privacy' && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="font-bold text-navy-900 mb-2">Telefon</h3>
+                  <p className="text-sm text-neutral-600">
+                    {user?.phone ? `${user.phone} · ${user.phone_verified ? 'verifiziert' : 'nicht verifiziert'}` : 'Keine Telefonnummer hinterlegt.'}
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-navy-900 mb-2">Meine Daten (DSGVO)</h3>
+                  <button onClick={() => exportMyData()} className="btn-primary px-5 py-2.5 text-sm">
+                    Daten exportieren (JSON)
+                  </button>
+                </div>
+                <div>
+                  <h3 className="font-bold text-navy-900 mb-2">Einwilligungen</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={async () => { await setConsent('analytics', false); window.alert('Analyse-Einwilligung widerrufen.'); }}
+                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">Analyse widerrufen</button>
+                    <button onClick={async () => { await setConsent('marketing', false); window.alert('Marketing-Einwilligung widerrufen.'); }}
+                      className="border border-neutral-300 rounded-lg px-4 py-2 text-sm">Marketing widerrufen</button>
+                  </div>
+                </div>
+                <div className="border border-red-200 bg-red-50 rounded-xl p-4">
+                  <h3 className="font-bold text-red-700 mb-2">Konto löschen</h3>
+                  <p className="text-sm text-neutral-600 mb-3">
+                    Ihr Konto und Ihre Profildaten werden gelöscht. Bestelldaten werden
+                    anonymisiert und nur zur steuerlichen Aufbewahrung behalten.
+                  </p>
+                  <button onClick={async () => {
+                      const confirmEmail = window.prompt('Zur Bestätigung Ihre E-Mail-Adresse eingeben:');
+                      if (!confirmEmail) return;
+                      const res = await deleteMyAccount(confirmEmail);
+                      if (res.success) { window.alert('Konto gelöscht.'); window.location.href = '/'; }
+                      else window.alert(res.error || 'Löschung fehlgeschlagen.');
+                    }}
+                    className="bg-red-600 text-white rounded-lg px-5 py-2.5 text-sm font-bold">
+                    Konto endgültig löschen
+                  </button>
+                </div>
+              </div>
+            )}
             {activeTab === 'favorites' && (
               <div className="text-center py-12">
                 <Heart size={40} className="mx-auto mb-3 text-neutral-300" />

@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Mail, Phone, MapPin, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Building2, Mail, MapPin, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
 
 export const Impressum: React.FC = () => {
   useSEO({
     title: 'Impressum | Gesetzliche Anbieterkennzeichnung',
-    description: 'Gesetzliche Anbieterkennzeichnung der TechnikWelt GmbH gemäß § 5 DDG und § 18 Abs. 2 MStV.',
+    description: 'Gesetzliche Anbieterkennzeichnung der TechnikWelt gemäß § 5 DDG und § 18 Abs. 2 MStV.',
     canonical: '/impressum'
   });
 
@@ -35,10 +35,9 @@ export const Impressum: React.FC = () => {
             Dienstanbieter
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-            <p className="font-semibold text-navy-900 text-base">TechnikWelt GmbH</p>
-            <p className="mt-1">Vertreten durch den Geschäftsführer: <strong>Dr. Markus Lindemann</strong></p>
+            <p className="font-semibold text-navy-900 text-base">TechnikWelt</p>
             <p className="flex items-center gap-1.5 mt-2 text-neutral-600">
-              <MapPin size={14} className="text-neutral-400" /> Maximilianstraße 35, 80539 München, Deutschland
+              <MapPin size={14} className="text-neutral-400" /> Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.
             </p>
           </div>
         </section>
@@ -50,18 +49,11 @@ export const Impressum: React.FC = () => {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-neutral-700">
             <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-              <span className="text-xs text-neutral-400 block font-medium uppercase">Telefon Support</span>
-              <p className="font-semibold text-navy-900 mt-0.5 flex items-center gap-1.5">
-                <Phone size={14} className="text-electric-500" /> +49 (0) 89 2154 7890
-              </p>
-              <span className="text-[11px] text-neutral-400 mt-1 block">Mo. - Fr. 09:00 - 18:00 Uhr</span>
-            </div>
-            <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
               <span className="text-xs text-neutral-400 block font-medium uppercase">E-Mail Kontakt</span>
               <p className="font-semibold text-navy-900 mt-0.5 flex items-center gap-1.5">
                 <Mail size={14} className="text-electric-500" /> info@technikwelt.shop
               </p>
-              <span className="text-[11px] text-neutral-400 mt-1 block">Antwort innerhalb von 24h</span>
+              <span className="text-[11px] text-neutral-400 mt-1 block"></span>
             </div>
           </div>
         </section>
@@ -72,15 +64,7 @@ export const Impressum: React.FC = () => {
             Handelsregister & Umsatzsteuer-Identifikationsnummer
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed space-y-2 bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-            <p>
-              <strong>Registergericht:</strong> Amtsgericht München, HRB 284910
-            </p>
-            <p>
-              <strong>Umsatzsteuer-Identifikationsnummer (§ 27 a UStG):</strong> DE 362 891 042
-            </p>
-            <p>
-              <strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong> Dr. Markus Lindemann, Maximilianstraße 35, 80539 München
-            </p>
+            <p>Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>
           </div>
         </section>
 

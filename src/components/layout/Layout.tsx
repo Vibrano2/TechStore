@@ -3,7 +3,7 @@ import { ShoppingCart, Heart, User, Search, Menu, Truck, ShieldCheck, CreditCard
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
 import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
-import { mockProducts } from '../../data/mockProducts';
+import { useProducts } from '../../services/catalogueApi';
 import { formatPrice } from '../../utils/formatPrice';
 import { LANGUAGES, type Language } from '../../i18n/translations';
 import logoSvg from '../../assets/SVG/logo.svg';
@@ -11,12 +11,14 @@ import logoSvg from '../../assets/SVG/logo.svg';
 const AuthModal = lazy(() => import('../auth/AuthModal').then(m => ({ default: m.AuthModal })));
 const ChatbotWidget = lazy(() => import('../chat/ChatbotWidget').then(m => ({ default: m.ChatbotWidget })));
 const CookieConsent = lazy(() => import('../common/CookieConsent').then(m => ({ default: m.CookieConsent })));
-const PromoPopup = lazy(() => import('../common/PromoPopup').then(m => ({ default: m.PromoPopup })));
+const CompareBar = lazy(() => import('../common/CompareBar').then(m => ({ default: m.CompareBar })));
+const NewsletterForm = lazy(() => import('../common/NewsletterForm').then(m => ({ default: m.NewsletterForm })));
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const Layout = () => {
   const { cartCount, wishlist, language, setLanguage, t } = useShop();
+  const { products: catalogueProducts } = useProducts();
   const { user, isAuthenticated, logout, openAuthModal } = useAuth();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -27,12 +29,12 @@ export const Layout = () => {
   const matchingProducts = useMemo(() => {
     if (searchTerm.trim().length < 2) return [];
     const term = searchTerm.toLowerCase();
-    return mockProducts.filter(p =>
+    return catalogueProducts.filter(p =>
       p.name.toLowerCase().includes(term) ||
       p.brand.toLowerCase().includes(term) ||
       p.category.toLowerCase().includes(term)
     ).slice(0, 6);
-  }, [searchTerm]);
+  }, [searchTerm, catalogueProducts]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -82,10 +84,10 @@ export const Layout = () => {
             <div className="flex items-center gap-1.5 cursor-pointer hover:text-electric-500">
               <span role="img" aria-label="Flag">
                 {LANGUAGES.find(l => l.code === language)?.flag || '🇩🇪'}
-              </span> 
-              <select 
-                value={language} 
-                onChange={(e) => setLanguage(e.target.value as Language)} 
+              </span>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
                 className="bg-transparent border-none outline-none font-medium cursor-pointer text-xs"
               >
                 {LANGUAGES.map(lang => (
@@ -108,7 +110,7 @@ export const Layout = () => {
         <div className="container-custom py-4 flex items-center justify-between gap-6 md:gap-10">
           {/* Mobile Menu & Logo */}
           <div className="flex items-center gap-4">
-            <button 
+            <button
               className="md:hidden text-neutral-900 p-1 hover:text-electric-500 transition-colors"
               aria-label="Kategorien anzeigen"
               onClick={() => navigate('/category/all')}
@@ -116,12 +118,12 @@ export const Layout = () => {
               <Menu size={24} />
             </button>
             <Link to="/" className="text-2xl md:text-[28px] font-bold text-navy-900 tracking-tight flex items-center gap-2.5 group">
-              <img 
-                src={logoSvg} 
-                alt="TechnikWelt Logo" 
-                className="w-9 h-9 object-contain transition-transform duration-200 group-hover:scale-105" 
-                width="36" 
-                height="36" 
+              <img
+                src={logoSvg}
+                alt="TechnikWelt Logo"
+                className="w-9 h-9 object-contain transition-transform duration-200 group-hover:scale-105"
+                width="36"
+                height="36"
               />
               <span>TechnikWelt<span className="text-electric-500">.</span></span>
               <span className="hidden sm:inline-flex items-center gap-1.5 bg-[#F6F8FB] text-navy-900 text-[11px] font-bold px-2 py-0.5 rounded-full border border-neutral-200/90 tracking-wide">
@@ -138,28 +140,28 @@ export const Layout = () => {
           {/* Desktop Search */}
           <div ref={searchContainerRef} className="hidden md:flex flex-1 max-w-2xl relative">
             <form onSubmit={handleSearchSubmit} className="w-full relative">
-              <input 
-                type="text" 
-                placeholder={t('searchPlaceholder')} 
+              <input
+                type="text"
+                placeholder={t('searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setIsSearchOpen(true);
                 }}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full pl-5 pr-14 py-3 rounded-full border border-[#E3E8EF] focus:outline-none focus:border-electric-500 focus:ring-4 focus:ring-electric-500/10 bg-[#F6F8FB] focus:bg-white transition-all text-sm font-medium" 
+                className="w-full pl-5 pr-14 py-3 rounded-full border border-[#E3E8EF] focus:outline-none focus:border-electric-500 focus:ring-4 focus:ring-electric-500/10 bg-[#F6F8FB] focus:bg-white transition-all text-sm font-medium"
               />
               {searchTerm && (
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => { setSearchTerm(''); setIsSearchOpen(false); }}
                   className="absolute right-12 top-3 text-neutral-400 hover:text-neutral-600"
                 >
                   <X size={18} />
                 </button>
               )}
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="absolute right-1.5 top-1.5 bottom-1.5 bg-electric-500 text-white w-10 rounded-full hover:bg-electric-600 transition-colors flex items-center justify-center shadow-sm"
               >
                 <Search size={18} />
@@ -316,12 +318,12 @@ export const Layout = () => {
             <div>
               <Link to="/" className="text-white text-2xl font-bold mb-6 tracking-tight flex items-center gap-2.5 group">
                 <div className="w-8 h-8 bg-white rounded-lg p-1 flex items-center justify-center shadow-sm shrink-0 transition-transform duration-200 group-hover:scale-105">
-                  <img 
-                    src={logoSvg} 
-                    alt="TechnikWelt Logo" 
-                    className="w-full h-full object-contain" 
-                    width="24" 
-                    height="24" 
+                  <img
+                    src={logoSvg}
+                    alt="TechnikWelt Logo"
+                    className="w-full h-full object-contain"
+                    width="24"
+                    height="24"
                   />
                 </div>
                 <span>TechnikWelt<span className="text-electric-500">.</span></span>
@@ -348,6 +350,8 @@ export const Layout = () => {
                 <li><Link to="/account/returns" className="hover:text-electric-500 transition-colors">Rücksendungen</Link></li>
                 <li><Link to="/warranty" className="hover:text-electric-500 transition-colors">Garantie</Link></li>
                 <li><Link to="/contact" className="hover:text-electric-500 transition-colors">Kontakt</Link></li>
+                <li><Link to="/order-tracking" className="hover:text-electric-500 transition-colors">Bestellung verfolgen</Link></li>
+                <li><Link to="/compare" className="hover:text-electric-500 transition-colors">Produktvergleich</Link></li>
               </ul>
             </div>
             <div>
@@ -361,6 +365,8 @@ export const Layout = () => {
             </div>
           </div>
 
+          <div className="mt-10 max-w-md"><Suspense fallback={null}><NewsletterForm /></Suspense></div>
+
           {/* German Quality Assurance Strip */}
           <div className="my-8 pt-6 border-t border-neutral-800 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-neutral-400">
             <div className="flex items-center gap-3">
@@ -369,10 +375,10 @@ export const Layout = () => {
                 <span className="h-full w-1/3 bg-[#DC2626]"></span>
                 <span className="h-full w-1/3 bg-[#F59E0B]"></span>
               </span>
-              <span className="font-medium text-neutral-300">Deutscher Fachhandel • Geprüfte Originalprodukte mit 24 Monaten Gewährleistung</span>
+              <span className="font-medium text-neutral-300">TechnikWelt • Gesetzliche Gewährleistung</span>
             </div>
             <div className="flex items-center gap-5 text-neutral-400">
-              <span className="flex items-center gap-1.5"><Truck size={14} className="text-electric-500" /> Versand ab deutschem Lager mit DHL & DPD</span>
+              <span className="flex items-center gap-1.5"><Truck size={14} className="text-electric-500" /> Versand innerhalb Deutschlands</span>
               <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-electric-500" /> Sichere SSL-Zahlung</span>
             </div>
           </div>
@@ -434,7 +440,7 @@ export const Layout = () => {
         <ChatbotWidget />
         <AuthModal />
         <CookieConsent />
-        <PromoPopup />
+        <CompareBar />
       </Suspense>
     </div>
   );

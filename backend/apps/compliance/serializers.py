@@ -9,6 +9,7 @@ class LegalNoticeSerializer(serializers.ModelSerializer):
 
 
 class WarrantyClaimSerializer(serializers.ModelSerializer):
+    guest_token = serializers.CharField(write_only=True, required=False, allow_blank=True, default='')
     product_name = serializers.CharField(source='product.name', read_only=True)
     defect_category_display = serializers.CharField(source='get_defect_category_display', read_only=True)
     remedy_preference_display = serializers.CharField(source='get_remedy_preference_display', read_only=True)
@@ -34,6 +35,7 @@ class WarrantyClaimSerializer(serializers.ModelSerializer):
             'status_display',
             'created_at',
             'updated_at',
+            'guest_token',
         ]
         read_only_fields = ['id', 'claim_number', 'status', 'created_at', 'updated_at']
 

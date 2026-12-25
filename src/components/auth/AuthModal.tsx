@@ -1,16 +1,23 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Mail, KeyRound, CheckCircle, ShieldCheck, ArrowRight, RefreshCw } from 'lucide-react';
+import { X, Mail, KeyRound, CheckCircle, ShieldCheck, ArrowRight, RefreshCw, Phone } from 'lucide-react';
+import { fetchSmsStatus } from '../../services/authApi';
 import { useAuth } from '../../context/AuthContext';
 import { useShop } from '../../context/ShopContext';
 
 export const AuthModal: React.FC = () => {
-  const { isAuthModalOpen, closeAuthModal, authModalMode, sendOtp, verifyOtp } = useAuth();
+  const { isAuthModalOpen, closeAuthModal, authModalMode, sendOtp, verifyOtp, sendSmsOtp, verifySmsOtp } = useAuth();
   const { t, language } = useShop();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [step, setStep] = useState<'email' | 'otp'>('email');
 
   const [email, setEmail] = useState('');
+  const [channel, setChannel] = useState<'email' | 'sms'>('email');
+  const [phone, setPhone] = useState('');
+  const [smsConfigured, setSmsConfigured] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (isAuthModalOpen) fetchSmsStatus().then(setSmsConfigured);
+  }, [isAuthModalOpen]);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
 
@@ -135,14 +142,17 @@ export const AuthModal: React.FC = () => {
     setSuccessNotice('');
 
     const cleanEmail = email.trim();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
+    if (channel === 'email' && (!cleanEmail || !cleanEmail.includes('@'))) {
       setErrorMessage(t('authErrorInvalidEmail'));
       return;
     }
-
+    if (channel === 'sms' && phone.trim().length < 7) {
+      setErrorMessage('Bitte eine gültige Telefonnummer angeben.');
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const res = await sendOtp(cleanEmail, language);
+      const res = channel === 'sms' ? await sendSmsOtp(phone.trim()) : await sendOtp(cleanEmail, language);
       if (res.success) {
         setStep('otp');
         setCooldown(res.cooldownSeconds || 60);
@@ -244,13 +254,11 @@ export const AuthModal: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      const res = await verifyOtp(
-        email,
-        fullCode,
-        mode === 'signup' ? firstName : '',
-        mode === 'signup' ? lastName : '',
-        language
-      );
+      const res = channel === 'sms'
+        ? await verifySmsOtp(phone.trim(), fullCode,
+            mode === 'signup' ? firstName : '', mode === 'signup' ? lastName : '')
+        : await verifyOtp(email, fullCode,
+            mode === 'signup' ? firstName : '', mode === 'signup' ? lastName : '', language);
 
       if (!res.success) {
         setErrorMessage(res.error || t('authErrorInvalidCode'));
@@ -349,8 +357,40 @@ export const AuthModal: React.FC = () => {
             </div>
           )}
 
+          {step === 'email' && (
+            <div className="flex gap-2 mb-4" role="tablist" aria-label="Anmeldeart">
+              <button type="button" onClick={() => setChannel('email')}
+                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'email' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'}`}>
+                E-Mail-Code
+              </button>
+              <button type="button" onClick={() => setChannel('sms')}
+                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'sms' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'}`}>
+                SMS-Code
+              </button>
+            </div>
+          )}
+          {step === 'email' && channel === 'sms' && smsConfigured === false && (
+            <p className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+              SMS-Anmeldung ist derzeit nicht verfügbar. Bitte nutzen Sie den E-Mail-Code.
+            </p>
+          )}
           {step === 'email' ? (
             <form onSubmit={handleSendCode} className="space-y-4">
+              {channel === 'sms' ? (
+              <div>
+                <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
+                  Telefonnummer <span className="text-status-error">*</span>
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
+                    <Phone size={18} />
+                  </div>
+                  <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+49 171 2345678"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#E3E8EF] focus:border-electric-500 focus:ring-2 focus:ring-electric-500/20 outline-none text-sm font-medium transition-all" />
+                </div>
+              </div>
+              ) : (
               <div>
                 <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
                   {t('authEmailLabel')} <span className="text-status-error">*</span>
@@ -370,6 +410,7 @@ export const AuthModal: React.FC = () => {
                   />
                 </div>
               </div>
+              )}
 
               {mode === 'signup' && (
                 <div className="grid grid-cols-2 gap-3 pt-1">

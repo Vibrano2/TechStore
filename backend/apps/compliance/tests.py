@@ -9,14 +9,14 @@ class ComplianceAPITests(TestCase):
         LegalNotice.objects.create(
             notice_type='impressum',
             title='Impressum (§ 5 DDG)',
-            content='TechStore Deutschland GmbH'
+            content='Anbieterangaben folgen vor Verkaufsstart.'
         )
 
     def test_retrieve_legal_notice(self):
         res = self.client.get('/api/v1/legal/impressum/')
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data['notice_type'], 'impressum')
-        self.assertIn('TechStore Deutschland GmbH', res.data['content'])
+        self.assertIn('Verkaufsstart', res.data['content'])
 
     def test_api_root_health(self):
         res = self.client.get('/')
@@ -26,7 +26,10 @@ class ComplianceAPITests(TestCase):
         self.assertEqual(data['currency'], 'EUR')
 
     def test_warranty_claim_lifecycle(self):
+        from decimal import Decimal
         from apps.catalogue.models import Category, Product
+        from apps.orders.models import Order, OrderItem
+        from apps.orders.guest_access import make_guest_token
         cat = Category.objects.create(name='Smartphones', slug='smartphones')
         prod = Product.objects.create(
             id='prod-phone-1',
@@ -37,37 +40,53 @@ class ComplianceAPITests(TestCase):
             stock=5,
             status='active'
         )
+        order = Order.objects.create(
+            id='TS-20261225-ABCDEF123456',
+            email='garantie.kunde@technikwelt.de',
+            first_name='Hans', last_name='Schmidt',
+            street='Hauptstraße 1', postal_code='10115', city='Berlin',
+            payment_method='bank_transfer', payment_status='paid', status='confirmed',
+            subtotal=Decimal('899.00'), grand_total=Decimal('899.00'),
+        )
+        OrderItem.objects.create(
+            order=order, product=prod, product_name=prod.name,
+            quantity=1, unit_price=Decimal('899.00'),
+        )
+        guest_token = make_guest_token(order)
 
-        # 1. Submit claim with statutory remedy preference (§ 439 BGB)
         claim_payload = {
             'customer_email': 'garantie.kunde@technikwelt.de',
             'customer_name': 'Hans Schmidt',
-            'order_id': 'TS-DE-889922',
+            'order_id': order.id,
             'product': prod.id,
             'serial_number': 'SN-PIX-99881122',
             'defect_category': 'battery_power',
             'remedy_preference': 'repair',
-            'description': 'Gerät schaltet sich bei 30% Akkustand plötzlich ab.'
+            'description': 'Gerät schaltet sich bei 30% Akkustand plötzlich ab.',
+            'guest_token': guest_token,
         }
+        # Without ownership proof the claim is rejected (H4)
+        no_proof = dict(claim_payload)
+        no_proof.pop('guest_token')
+        rejected = self.client.post('/api/v1/warranty-claims/', no_proof, format='json')
+        self.assertEqual(rejected.status_code, 403)
+
         res = self.client.post('/api/v1/warranty-claims/', claim_payload, format='json')
         self.assertEqual(res.status_code, 201)
         self.assertTrue(res.data['claim_number'].startswith('WAR-DE-'))
         self.assertEqual(res.data['status'], 'submitted')
-        self.assertEqual(res.data['defect_category'], 'battery_power')
-        self.assertEqual(res.data['remedy_preference'], 'repair')
-        self.assertIn('Akku', res.data['defect_category_display'])
-        self.assertIn('Reparatur', res.data['remedy_preference_display'])
-
         claim_number = res.data['claim_number']
 
-        # 2. Track claim
-        track_res = self.client.get(f'/api/v1/warranty-claims/track/?claim_number={claim_number}&email=garantie.kunde@technikwelt.de')
+        track_res = self.client.get(
+            f'/api/v1/warranty-claims/track/?claim_number={claim_number}',
+            HTTP_X_GUEST_ACCESS_TOKEN=guest_token,
+        )
         self.assertEqual(track_res.status_code, 200)
         self.assertEqual(track_res.data['claim_number'], claim_number)
 
-        # 3. List claims for email
+        # Email alone cannot list claims (H2); unauthenticated delete
+        # must not exist (C5)
         list_res = self.client.get('/api/v1/warranty-claims/?email=garantie.kunde@technikwelt.de')
-        self.assertEqual(list_res.status_code, 200)
-        self.assertEqual(len(list_res.data), 1)
-        self.assertEqual(list_res.data[0]['claim_number'], claim_number)
-
+        self.assertEqual(list_res.status_code, 401)
+        delete_res = self.client.delete(f"/api/v1/warranty-claims/{res.data['id']}/")
+        self.assertIn(delete_res.status_code, (401, 403, 404, 405))

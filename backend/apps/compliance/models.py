@@ -70,3 +70,63 @@ class WarrantyClaim(models.Model):
 
     def __str__(self):
         return f"Garantie {self.claim_number} - {self.product.name}"
+
+
+class NewsletterSubscriber(models.Model):
+    """Double opt-in promotions list (item 14). Only 'confirmed'
+    subscribers may ever receive campaign email (GDPR/UWG)."""
+    STATUS = [('pending', 'Bestätigung ausstehend'),
+              ('confirmed', 'Bestätigt'),
+              ('unsubscribed', 'Abgemeldet'),
+              ('bounced', 'Unzustellbar'),
+              ('complained', 'Beschwerde')]
+    email = models.EmailField(unique=True)
+    status = models.CharField(max_length=20, choices=STATUS, default='pending', db_index=True)
+    language = models.CharField(max_length=5, default='de')
+    source = models.CharField(max_length=50, default='website')
+    consent_ip = models.GenericIPAddressField(null=True, blank=True)
+    consent_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    unsubscribed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-consent_at']
+
+
+class EmailCampaign(models.Model):
+    STATUS = [('draft', 'Entwurf'), ('scheduled', 'Geplant'),
+              ('sending', 'Wird gesendet'), ('sent', 'Gesendet'),
+              ('failed', 'Fehlgeschlagen')]
+    subject = models.CharField(max_length=255)
+    html_body = models.TextField()
+    text_body = models.TextField(blank=True)
+    language = models.CharField(max_length=5, blank=True, default='')  # '' = all
+    coupon_code = models.CharField(max_length=50, blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS, default='draft')
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL,
+                                   null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class CampaignSend(models.Model):
+    STATUS = [('sent', 'Gesendet'), ('failed', 'Fehlgeschlagen'),
+              ('bounced', 'Unzustellbar'), ('complained', 'Beschwerde')]
+    campaign = models.ForeignKey(EmailCampaign, on_delete=models.CASCADE,
+                                 related_name='sends')
+    subscriber = models.ForeignKey(NewsletterSubscriber, on_delete=models.CASCADE,
+                                   related_name='campaign_sends')
+    email = models.EmailField()
+    status = models.CharField(max_length=20, choices=STATUS)
+    error = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('campaign', 'subscriber')

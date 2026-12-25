@@ -85,24 +85,85 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
         search_query = params.get('q') or params.get('search')
         if search_query:
-            qs = qs.filter(
-                Q(name__icontains=search_query) |
-                Q(short_description__icontains=search_query) |
-                Q(description__icontains=search_query) |
-                Q(brand__name__icontains=search_query)
-            )
+            # Tokenized AND search, DB-portable (SQLite now, Postgres
+            # later); matches name/brand/category/specs/SKU (feature 2).
+            for token in search_query.split()[:8]:
+                qs = qs.filter(
+                    Q(name__icontains=token) |
+                    Q(short_description__icontains=token) |
+                    Q(description__icontains=token) |
+                    Q(brand__name__icontains=token) |
+                    Q(category__name__icontains=token) |
+                    Q(specifications__name__icontains=token) |
+                    Q(specifications__value__icontains=token) |
+                    Q(variants__sku__icontains=token)
+                ).distinct()
+
+        featured = params.get('featured')
+        if featured and featured.lower() in ('true', '1'):
+            qs = qs.filter(featured=True)
+        on_sale = params.get('on_sale')
+        if on_sale and on_sale.lower() in ('true', '1'):
+            qs = qs.filter(original_price__isnull=False, original_price__gt=models.F('price'))
 
         sort = params.get('sort')
         if sort == 'price_asc':
-            qs = qs.order_by('price')
+            qs = qs.order_by('price', 'name')
         elif sort == 'price_desc':
-            qs = qs.order_by('-price')
+            qs = qs.order_by('-price', 'name')
         elif sort == 'rating':
-            qs = qs.order_by('-rating', '-review_count')
+            qs = qs.order_by('-rating', '-review_count', 'name')
         elif sort == 'newest':
             qs = qs.order_by('-created_at')
-
+        elif sort == 'name_asc':
+            qs = qs.order_by('name')
+        elif sort == 'name_desc':
+            qs = qs.order_by('-name')
+        elif sort == 'stock_desc':
+            qs = qs.order_by('-stock', 'name')
         return qs
+
+    @action(detail=False, methods=['get', 'post'])
+    def compare(self, request):
+        """Structured comparison of 2-4 real products (feature 1).
+        Missing specs are explicit nulls, never invented."""
+        raw = request.query_params.get('ids') or ''
+        if request.method == 'POST':
+            raw_ids = request.data.get('ids') or []
+            ids = [str(i).strip() for i in raw_ids if str(i).strip()]
+        else:
+            ids = [i.strip() for i in raw.split(',') if i.strip()]
+        ids = list(dict.fromkeys(ids))
+        if len(ids) < 2 or len(ids) > 4:
+            return Response({'error': 'Bitte 2 bis 4 Produkte zum Vergleich auswählen.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        found = {}
+        for product in self.get_queryset().filter(Q(id__in=ids) | Q(slug__in=ids)):
+            found[product.id] = product
+            found[product.slug] = product
+        products = [found[i] for i in ids if i in found]
+        if len(products) != len(ids):
+            missing = [i for i in ids if i not in found]
+            return Response({'error': f'Produkt nicht gefunden: {", ".join(missing)}'},
+                            status=status.HTTP_404_NOT_FOUND)
+        spec_names = []
+        for product in products:
+            for spec in product.specifications.all():
+                key = (spec.group, spec.name)
+                if key not in spec_names:
+                    spec_names.append(key)
+        rows = []
+        for group, name in spec_names:
+            values = {}
+            for product in products:
+                match = next((sp.value for sp in product.specifications.all()
+                              if sp.group == group and sp.name == name), None)
+                values[product.id] = match  # null = not specified, honest
+            rows.append({'group': group, 'name': name, 'values': values})
+        return Response({
+            'products': ProductDetailSerializer(products, many=True).data,
+            'spec_rows': rows,
+        })
 
     @action(detail=False, methods=['get'])
     def featured(self, request):
@@ -137,7 +198,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             serializer = ProductReviewSerializer(reviews_qs, many=True)
             return Response({
                 "productId": product.id,
-                "averageRating": float(product.rating),
+                "averageRating": float(reviews_qs.aggregate(models.Avg('rating'))['rating__avg'] or 0),
                 "totalReviews": total,
                 "distribution": distribution,
                 "reviews": serializer.data
@@ -150,12 +211,25 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         user = request.user if request.user and request.user.is_authenticated else None
         author_email = data['author_email'].lower().strip()
 
+        # Verified-buyer only with proven purchase: authenticated owner
+        # of a paid order containing the product, or its guest token.
+        # An email claim alone never verifies (C7).
         from apps.orders.models import Order
-        is_verified = Order.objects.filter(
-            Q(user=user) | Q(email__iexact=author_email),
-            items__product=product,
-            status__in=['confirmed', 'processing', 'shipped', 'delivered']
-        ).exists()
+        from apps.orders.guest_access import guest_token_valid
+        is_verified = False
+        if user:
+            is_verified = Order.objects.filter(
+                user=user, items__product=product, payment_status='paid'
+            ).exists()
+        if not is_verified:
+            guest_token = request.headers.get('X-Guest-Access-Token') or request.data.get('guest_token')
+            if guest_token:
+                for candidate in Order.objects.filter(
+                    items__product=product, payment_status='paid'
+                ):
+                    if guest_token_valid(guest_token, candidate):
+                        is_verified = True
+                        break
 
         review_id = f"REV-{secrets.token_hex(4).upper()}"
         review = ProductReview.objects.create(
@@ -168,7 +242,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             title=data['title'].strip(),
             comment=data['comment'].strip(),
             is_verified_buyer=is_verified,
-            status='approved',
+            status='pending',  # moderation before publication
         )
 
         approved_reviews = product.reviews.filter(status='approved')

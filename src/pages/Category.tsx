@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { formatPrice } from '../utils/formatPrice';
 import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
-import { mockProducts } from '../data/mockProducts';
+import { useProducts, searchProducts } from '../services/catalogueApi';
+import type { Product } from '../types';
 import { useShop } from '../context/ShopContext';
 import { ShoppingCart, Filter, X, ChevronLeft, ChevronRight, RotateCcw, Heart, Star, Check } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
@@ -38,7 +39,8 @@ export const Category = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get('q') || searchParams.get('search') || '').trim().toLowerCase();
   const isAngebote = location.pathname === '/angebote';
-  const { addToCart, addToWishlist, removeFromWishlist, wishlist, t } = useShop();
+  const { addToCart, addToWishlist, removeFromWishlist, wishlist, compareIds, toggleCompare, t } = useShop();
+  const { products: catalogueProducts, status: catalogueStatus } = useProducts();
 
   const initialBrands = useMemo(() => {
     const b = searchParams.get('brand');
@@ -109,57 +111,74 @@ export const Category = () => {
     setSearchParams(new URLSearchParams(), { replace: true });
   };
 
+  // Server-side search (feature 2); client filter is only a fallback
+  // while the request is in flight / if the API is unreachable.
+  const [serverResults, setServerResults] = useState<Product[] | null>(null);
+  useEffect(() => {
+    if (!searchQuery) { setServerResults(null); return; }
+    let alive = true;
+    searchProducts({ q: searchQuery }).then((results) => {
+      if (alive) setServerResults(results);
+    });
+    return () => { alive = false; };
+  }, [searchQuery]);
+
   const cleanSlug = slug?.toLowerCase();
   const matchedCategory = cleanSlug ? categorySlugMap[cleanSlug] : undefined;
 
   const baseProducts = useMemo(() => {
-    let prods = mockProducts;
+    let prods = catalogueProducts;
     if (isAngebote) {
-      prods = mockProducts.filter(p => p.discountPercentage);
+      prods = catalogueProducts.filter(p => p.discountPercentage);
     } else if (!slug || slug === 'all') {
-      prods = mockProducts;
+      prods = catalogueProducts;
     } else if (cleanSlug === 'gaming') {
-      prods = mockProducts.filter(p => {
+      prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.category}`.toLowerCase();
         return text.includes('gaming') || text.includes('switch') || text.includes('ps5') || text.includes('xbox') || text.includes('gamepad') || text.includes('controller') || text.includes('stream deck') || text.includes('geforce') || text.includes('rtx');
       });
     } else if (cleanSlug === 'beauty') {
-      prods = mockProducts.filter(p => {
+      prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
         return text.includes('beauty') || text.includes('facial') || text.includes('led mask') || text.includes('lichttherapie') || text.includes('ipl') || text.includes('haartrockner') || text.includes('hair') || text.includes('gesichts') || text.includes('hifu') || text.includes('microneedling') || text.includes('haut');
       });
     } else if (cleanSlug === 'wellness') {
-      prods = mockProducts.filter(p => {
+      prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
         return text.includes('massage') || text.includes('wellness') || text.includes('entspannung') || text.includes('matte') || text.includes('shiatsu') || text.includes('wärme') || text.includes('fußmassage');
       });
     } else if (cleanSlug === 'recovery') {
-      prods = mockProducts.filter(p => {
+      prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
         return text.includes('recovery') || text.includes('compression') || text.includes('kompression') || text.includes('ice bath') || text.includes('eisbad') || text.includes('chiller') || text.includes('lymph') || text.includes('therapie') || text.includes('cooling');
       });
     } else if (cleanSlug === 'pro-equipment') {
-      prods = mockProducts.filter(p => {
+      prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
         return text.includes('3d printer') || text.includes('3d-drucker') || text.includes('filament') || text.includes('corexy') || text.includes('laser') || text.includes('single-board') || text.includes('raspberry') || text.includes('entwicklung');
       });
     } else if (matchedCategory) {
-      prods = mockProducts.filter(p => p.category === matchedCategory);
+      prods = catalogueProducts.filter(p => p.category === matchedCategory);
     } else {
-      prods = mockProducts.filter(p => p.category.toLowerCase().replace(/[^a-z0-9]/g, '-') === cleanSlug?.replace(/[^a-z0-9]/g, '-'));
+      prods = catalogueProducts.filter(p => p.category.toLowerCase().replace(/[^a-z0-9]/g, '-') === cleanSlug?.replace(/[^a-z0-9]/g, '-'));
     }
 
     if (searchQuery) {
-      prods = prods.filter(p =>
-        p.name.toLowerCase().includes(searchQuery) ||
-        p.brand.toLowerCase().includes(searchQuery) ||
-        p.category.toLowerCase().includes(searchQuery) ||
-        p.shortDescription.toLowerCase().includes(searchQuery)
-      );
+      if (serverResults) {
+        const allowed = new Set(prods.map(p => p.id));
+        prods = serverResults.filter(p => allowed.has(p.id) || !slug || slug === 'all');
+      } else {
+        prods = prods.filter(p =>
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.brand.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery) ||
+          p.shortDescription.toLowerCase().includes(searchQuery)
+        );
+      }
     }
 
     return prods;
-  }, [cleanSlug, matchedCategory, isAngebote, slug, searchQuery]);
+  }, [catalogueProducts, cleanSlug, matchedCategory, isAngebote, slug, searchQuery, serverResults]);
 
   const availableBrands = useMemo(() => {
     return Array.from(new Set(baseProducts.map(p => p.brand))).sort();
@@ -212,12 +231,12 @@ export const Category = () => {
 
   const hasActiveFilters = selectedBrands.length > 0 || minPrice !== '' || maxPrice !== '' || inStockOnly || minRating > 0 || sortOrder !== 'Relevanz' || !!searchQuery;
 
-  const displayTitle = searchQuery 
-    ? `${t('searchResultsFor')} "${searchQuery}"` 
-    : isAngebote 
-      ? t('topDeals') 
-      : slug === 'all' 
-        ? t('allProductsTitle') 
+  const displayTitle = searchQuery
+    ? `${t('searchResultsFor')} "${searchQuery}"`
+    : isAngebote
+      ? t('topDeals')
+      : slug === 'all'
+        ? t('allProductsTitle')
         : cleanSlug === 'gaming'
           ? t('gaming')
           : cleanSlug === 'beauty'
@@ -232,7 +251,7 @@ export const Category = () => {
 
   useSEO({
     title: `${displayTitle} | TechnikWelt`,
-    description: `Entdecken Sie ${displayTitle} bei TechnikWelt: Premium-Elektronik, schnelle DHL-Lieferung, 30 Tage kostenfreier Rückversand und 24 Monate gesetzliche Gewährleistung.`,
+    description: `Entdecken Sie ${displayTitle} bei TechnikWelt.`,
     canonical: isAngebote ? '/angebote' : `/category/${slug || 'all'}`,
     schema: {
       '@context': 'https://schema.org',
@@ -289,6 +308,16 @@ export const Category = () => {
 
   return (
     <div className="container-custom py-5 sm:py-6">
+      {catalogueStatus === 'error' && (
+        <p className="text-sm text-status-error font-medium mb-4">
+          Der Produktkatalog ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
+        </p>
+      )}
+      {catalogueStatus === 'ready' && catalogueProducts.length === 0 && (
+        <p className="text-sm text-neutral-600 font-medium mb-4">
+          Derzeit sind keine Produkte verfügbar. Unser Sortiment wird gerade vorbereitet.
+        </p>
+      )}
       <div className="text-xs text-neutral-500 mb-3 sm:mb-4 flex items-center justify-between">
         <div className="flex items-center gap-1.5 truncate">
           <Link to="/" className="hover:text-electric-500 font-medium transition-colors">Start</Link>
@@ -325,7 +354,7 @@ export const Category = () => {
                 <h3 className="font-bold text-navy-900 text-xs uppercase tracking-wider">{t('brand')}</h3>
                 <span className="text-[10px] text-neutral-400 font-medium">{availableBrands.length}</span>
               </div>
-              
+
               {availableBrands.length > 7 && (
                 <div className="relative mb-2">
                   <input
@@ -350,43 +379,43 @@ export const Category = () => {
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 {displayedBrands.map(brand => (
                   <label key={brand} className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer hover:text-navy-900">
-                    <input 
-                      type="checkbox" 
+                    <input
+                      type="checkbox"
                       checked={selectedBrands.includes(brand)}
                       onChange={() => handleBrandToggle(brand)}
-                      className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer" 
+                      className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                     />
                     <span className="truncate">{brand}</span>
                   </label>
                 ))}
               </div>
             </div>
-            
+
             <hr className="border-neutral-100" />
-            
+
             {/* Price Filter */}
             <div>
               <h3 className="font-bold text-navy-900 mb-2 text-xs uppercase tracking-wider">{t('price')}</h3>
               <div className="flex items-center gap-1.5">
                 <div className="relative flex-1">
                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]">€</span>
-                  <input 
-                    type="number" 
-                    placeholder="Min" 
+                  <input
+                    type="number"
+                    placeholder="Min"
                     value={minPrice}
                     onChange={e => handlePriceChange(e.target.value, maxPrice)}
-                    className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60" 
+                    className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60"
                   />
                 </div>
                 <span className="text-neutral-400 text-xs">-</span>
                 <div className="relative flex-1">
                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]">€</span>
-                  <input 
-                    type="number" 
-                    placeholder="Max" 
+                  <input
+                    type="number"
+                    placeholder="Max"
                     value={maxPrice}
                     onChange={e => handlePriceChange(minPrice, e.target.value)}
-                    className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60" 
+                    className="w-full border border-neutral-200 rounded-lg py-1 pl-5 pr-1.5 text-xs outline-none focus:border-electric-500 bg-neutral-50/60"
                   />
                 </div>
               </div>
@@ -397,11 +426,11 @@ export const Category = () => {
             {/* Quick Toggles */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer hover:text-navy-900">
-                <input 
-                  type="checkbox" 
+                <input
+                  type="checkbox"
                   checked={inStockOnly}
                   onChange={() => setInStockOnly(!inStockOnly)}
-                  className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer" 
+                  className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                 />
                 <span className="font-medium">Nur sofort lieferbar</span>
               </label>
@@ -453,7 +482,7 @@ export const Category = () => {
               </span>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <select 
+              <select
                 value={sortOrder}
                 onChange={e => handleSortChange(e.target.value)}
                 className="border border-neutral-200 rounded-lg text-xs font-medium py-1.5 px-3 bg-white outline-none cursor-pointer w-full sm:w-auto shadow-2xs focus:border-electric-500"
@@ -485,8 +514,8 @@ export const Category = () => {
                 {paginatedProducts.map((product, idx) => {
                   const isWishlisted = wishlist.some(w => w.id === product.id);
                   return (
-                    <div 
-                      key={product.id} 
+                    <div
+                      key={product.id}
                       className="bg-white rounded-xl border border-neutral-200/90 p-3 sm:p-3.5 hover:shadow-md hover:border-electric-300 transition-all duration-200 group flex flex-col relative"
                     >
                       {product.discountPercentage && (
@@ -518,14 +547,14 @@ export const Category = () => {
                       </button>
 
                       <Link to={`/product/${product.slug}`} className="h-36 sm:h-44 w-full bg-[#F8FAFC] rounded-lg mb-3 p-2.5 sm:p-3 overflow-hidden relative flex items-center justify-center shrink-0">
-                        <img 
-                          src={product.images[0]} 
-                          alt={product.name} 
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
                           loading={idx < 4 ? "eager" : "lazy"}
                           decoding="async"
                           width="200"
                           height="180"
-                          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300 mix-blend-multiply" 
+                          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300 mix-blend-multiply"
                         />
                       </Link>
 
@@ -537,7 +566,7 @@ export const Category = () => {
                           {product.name}
                         </Link>
 
-                        <div className="flex items-center gap-1 mb-2.5">
+                        {product.reviewCount > 0 && (<div className="flex items-center gap-1 mb-2.5">
                           <div className="flex text-amber-400">
                             {[1, 2, 3, 4, 5].map((i) => (
                               <Star
@@ -548,7 +577,7 @@ export const Category = () => {
                             ))}
                           </div>
                           <span className="text-[10px] text-neutral-400 font-medium">({product.reviewCount})</span>
-                        </div>
+                        </div>)}
 
                         <div className="flex items-end justify-between mt-auto pt-2.5 border-t border-neutral-100">
                           <div className="min-w-0">
@@ -562,16 +591,25 @@ export const Category = () => {
                             </span>
                             <span className="text-[10px] text-neutral-400 block leading-tight">inkl. MwSt.</span>
                           </div>
-                          <button 
+                          <button
                             type="button"
-                            className="bg-electric-500 text-white p-2 sm:p-2.5 rounded-lg hover:bg-electric-600 active:scale-95 transition-all shadow-xs flex items-center justify-center cursor-pointer shrink-0 ml-2" 
-                            onClick={(e) => { 
-                              e.preventDefault(); 
+                            className="bg-electric-500 text-white p-2 sm:p-2.5 rounded-lg hover:bg-electric-600 active:scale-95 transition-all shadow-xs flex items-center justify-center cursor-pointer shrink-0 ml-2"
+                            onClick={(e) => {
+                              e.preventDefault();
                               addToCart(product, 1);
                             }}
                             title={t('addToCart')}
                           >
                             <ShoppingCart size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={compareIds.includes(product.id)}
+                            className={`ml-1.5 px-2 py-2 rounded-lg border text-[10px] font-bold cursor-pointer ${compareIds.includes(product.id) ? 'bg-navy-900 text-white border-navy-900' : 'border-neutral-300 text-neutral-600 hover:border-electric-500'}`}
+                            onClick={(e) => { e.preventDefault(); toggleCompare(product.id); }}
+                            title="Zum Vergleich hinzufügen (max. 4)"
+                          >
+                            Vergleich
                           </button>
                         </div>
                       </div>
@@ -647,11 +685,11 @@ export const Category = () => {
                   <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                     {availableBrands.map(brand => (
                       <label key={brand} className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer">
-                        <input 
-                          type="checkbox" 
+                        <input
+                          type="checkbox"
                           checked={selectedBrands.includes(brand)}
                           onChange={() => handleBrandToggle(brand)}
-                          className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer" 
+                          className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                         />
                         <span>{brand}</span>
                       </label>
@@ -664,20 +702,20 @@ export const Category = () => {
                 <div>
                   <h4 className="font-bold text-navy-900 mb-2 text-xs uppercase tracking-wider">{t('price')}</h4>
                   <div className="flex items-center gap-2">
-                    <input 
-                      type="number" 
-                      placeholder="Min €" 
+                    <input
+                      type="number"
+                      placeholder="Min €"
                       value={minPrice}
                       onChange={e => handlePriceChange(e.target.value, maxPrice)}
-                      className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50" 
+                      className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50"
                     />
                     <span>-</span>
-                    <input 
-                      type="number" 
-                      placeholder="Max €" 
+                    <input
+                      type="number"
+                      placeholder="Max €"
                       value={maxPrice}
                       onChange={e => handlePriceChange(minPrice, e.target.value)}
-                      className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50" 
+                      className="w-full border border-neutral-200 rounded-lg p-1.5 text-xs outline-none bg-neutral-50"
                     />
                   </div>
                 </div>
@@ -685,11 +723,11 @@ export const Category = () => {
                 <hr className="border-neutral-100" />
 
                 <label className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer">
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
                     checked={inStockOnly}
                     onChange={() => setInStockOnly(!inStockOnly)}
-                    className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer" 
+                    className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
                   />
                   <span className="font-medium">Nur sofort lieferbar</span>
                 </label>
@@ -697,14 +735,14 @@ export const Category = () => {
             </div>
 
             <div className="pt-4 border-t border-neutral-100 flex gap-2">
-              <button 
+              <button
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="btn-primary w-full text-xs py-2.5 cursor-pointer"
               >
                 Ergebnisse ({filteredProducts.length})
               </button>
               {hasActiveFilters && (
-                <button 
+                <button
                   onClick={handleClearFilters}
                   className="btn-secondary text-xs px-3 cursor-pointer"
                 >

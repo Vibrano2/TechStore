@@ -1,39 +1,28 @@
 import { formatPrice } from '../utils/formatPrice';
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { mockProducts } from '../data/mockProducts';
+import { useProducts } from '../services/catalogueApi';
 import { ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Truck, RefreshCw, Zap } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useSEO } from '../utils/useSEO';
 
 export const Home = () => {
   const { addToCart, addToWishlist, removeFromWishlist, wishlist, t } = useShop();
+  const { products, status: catalogueStatus } = useProducts();
 
   useSEO({
     title: 'TechnikWelt | Ihr Elektronik- & E-Mobilitäts-Fachhändler',
-    description: 'Entdecken Sie bei TechnikWelt die neuesten Smartphones, Laptops, TV-Geräte, Audio, Smart Home und E-Mobilität mit 24 Monaten Gewährleistung & 30 Tagen Rückgaberecht.',
+    description: 'Entdecken Sie bei TechnikWelt Smartphones, Laptops, TV-Geräte, Audio, Smart Home und E-Mobilität.',
     canonical: '/'
   });
 
   const [activeFilter, setActiveFilter] = useState('Alle');
   const [highlightCategory, setHighlightCategory] = useState('Alle');
 
-  // Top attractive flagship showcase products
   const flagshipHighlights = useMemo(() => {
-    const slugs = [
-      'apple-iphone-17-pro',
-      'samsung-75-crystal-uhd-4k-smart-tv',
-      'navee-xt5-ultra-electric-scooter',
-      'sony-wf-1000xm5-true-wireless-earbuds',
-      'roborock-q-revo-saug-wisch-roboter',
-      'apple-macbook-pro-14-m4-pro',
-      'anker-solix-balkonkraftwerk-mit-1-6kwh-speicher',
-      'dyson-v15-detect-extra-akku-staubsauger'
-    ];
-    return slugs
-      .map(slug => mockProducts.find(p => p.slug === slug))
-      .filter((p): p is typeof mockProducts[0] => Boolean(p));
-  }, []);
+    const featured = products.filter(p => p.featured);
+    return (featured.length > 0 ? featured : products).slice(0, 8);
+  }, [products]);
 
   const filteredHighlights = useMemo(() => {
     if (highlightCategory === 'Alle') return flagshipHighlights;
@@ -54,22 +43,22 @@ export const Home = () => {
 
   // Curate top discounted deals ordered by discount percentage & rating
   const dealsPool = useMemo(() => {
-    return [...mockProducts]
+    return [...products]
       .filter(p => p.discountPercentage && p.discountPercentage >= 10)
-      .sort((a, b) => ((b.discountPercentage || 0) * (b.rating || 4)) - ((a.discountPercentage || 0) * (a.rating || 4)));
-  }, []);
+      .sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0));
+  }, [products]);
 
   const filteredDeals = useMemo(() => {
     if (activeFilter === 'Alle') {
-      return dealsPool.length >= 8 ? dealsPool.slice(0, 8) : mockProducts.slice(0, 8);
+      return dealsPool.slice(0, 8);
     }
     const catDeals = dealsPool.filter(p => p.category === activeFilter);
-    return catDeals.length > 0 ? catDeals.slice(0, 8) : mockProducts.filter(p => p.category === activeFilter).slice(0, 8);
+    return catDeals.slice(0, 8);
   }, [activeFilter, dealsPool]);
 
   const newArrivals = useMemo(() => {
-    return mockProducts.filter(p => p.isNew || p.rating >= 4.9).slice(0, 4);
-  }, []);
+    return products.filter(p => p.isNew).slice(0, 4);
+  }, [products]);
 
   const popularCategories = useMemo(() => [
     { id: 'smartphones', name: t('smartphones'), image: new URL('../assets/icons/smartphones.webp', import.meta.url).href, imgClasses: 'max-w-[135px] max-h-[125px] w-auto h-auto' },
@@ -84,6 +73,15 @@ export const Home = () => {
 
   return (
     <div className="flex-1 bg-white">
+      {catalogueStatus !== 'loading' && products.length === 0 && (
+        <div className="container-custom py-10 text-center">
+          <p className="text-neutral-600 font-medium">
+            {catalogueStatus === 'error'
+              ? 'Der Produktkatalog ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.'
+              : 'Derzeit sind keine Produkte verfügbar. Unser Sortiment wird gerade vorbereitet.'}
+          </p>
+        </div>
+      )}
       {/* Hero Section with Trust Guarantees */}
       <section className="bg-[#F6F8FB] relative overflow-hidden">
         <div className="container-custom py-10 md:py-16 grid md:grid-cols-2 gap-8 items-center relative z-10">
@@ -129,45 +127,45 @@ export const Home = () => {
               </div>
               <div className="flex items-center gap-2">
                 <RefreshCw size={16} className="text-status-success flex-shrink-0" />
-                <span>30 Tage Rückgaberecht</span>
+                <span>14 Tage Widerrufsrecht</span>
               </div>
             </div>
           </div>
 
           <div className="relative h-[350px] md:h-[450px] w-full flex items-center justify-center">
              <div className="relative w-full h-full max-w-[500px] mx-auto rounded-2xl flex items-center justify-center">
-               <img 
-                 src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href} 
-                 className="absolute left-0 bottom-10 w-[35%] object-contain z-30 drop-shadow-2xl" 
-                 alt="Apple iPhone 17 Pro Smartphone" 
+               <img
+                 src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href}
+                 className="absolute left-0 bottom-10 w-[35%] object-contain z-30 drop-shadow-2xl"
+                 alt="Apple iPhone 17 Pro Smartphone"
                  width="175"
                  height="175"
                  loading="eager"
                  decoding="async"
                />
-               <img 
-                 src={new URL('../assets/icons/products/sony-bravia-4k-tv.webp', import.meta.url).href} 
-                 className="absolute right-0 top-[20%] w-[75%] object-contain z-10 drop-shadow-xl" 
-                 alt="Sony Bravia 4K Fernseher" 
+               <img
+                 src={new URL('../assets/icons/products/sony-bravia-4k-tv.webp', import.meta.url).href}
+                 className="absolute right-0 top-[20%] w-[75%] object-contain z-10 drop-shadow-xl"
+                 alt="Sony Bravia 4K Fernseher"
                  width="375"
                  height="250"
                  loading="eager"
                  fetchPriority="high"
                  decoding="async"
                />
-               <img 
-                 src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href} 
-                 className="absolute right-4 bottom-4 w-[45%] object-contain z-20 drop-shadow-2xl" 
-                 alt="NAVEE XT5 Ultra E-Scooter" 
+               <img
+                 src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href}
+                 className="absolute right-4 bottom-4 w-[45%] object-contain z-20 drop-shadow-2xl"
+                 alt="NAVEE XT5 Ultra E-Scooter"
                  width="225"
                  height="180"
                  loading="eager"
                  decoding="async"
                />
-               <img 
-                 src={new URL('../assets/icons/products/sony-wh-1000xm-headphones.webp', import.meta.url).href} 
-                 className="absolute left-[20%] top-[10%] w-[30%] object-contain z-20 drop-shadow-2xl" 
-                 alt="Sony WH-1000XM Premium Kopfhörer" 
+               <img
+                 src={new URL('../assets/icons/products/sony-wh-1000xm-headphones.webp', import.meta.url).href}
+                 className="absolute left-[20%] top-[10%] w-[30%] object-contain z-20 drop-shadow-2xl"
+                 alt="Sony WH-1000XM Premium Kopfhörer"
                  width="150"
                  height="150"
                  loading="eager"
@@ -175,8 +173,8 @@ export const Home = () => {
                />
 
                {/* Spotlight Floating Pill */}
-               <Link 
-                 to="/product/sony-bravia-4k-tv" 
+               <Link
+                 to="/product/sony-bravia-4k-tv"
                  className="absolute bottom-2 left-6 z-40 bg-white/95 backdrop-blur-md border border-[#E3E8EF] px-3.5 py-2 rounded-xl shadow-lg hover:border-electric-500 transition-all flex items-center gap-2.5 text-xs text-navy-900 font-semibold group"
                >
                  <span className="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
@@ -195,19 +193,19 @@ export const Home = () => {
             <h2 className="text-2xl font-bold text-navy-900">{t('popularCategories')}</h2>
             <Link to="/category/all" className="text-electric-500 font-medium hover:underline flex items-center gap-1">{t('viewAll')} <ArrowRight size={16}/></Link>
           </div>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-6">
             {popularCategories.map(cat => (
               <Link key={cat.id} to={`/category/${cat.id}`} className="flex flex-col bg-white border border-[#E3E8EF] rounded-[20px] hover:border-[#B8CEF5] hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-200 group h-[270px] w-full overflow-hidden">
                 <div className="h-[165px] w-full flex items-center justify-center p-[20px_20px_8px]">
-                  <img 
-                    src={cat.image} 
-                    alt={cat.name} 
-                    loading="lazy" 
-                    decoding="async" 
-                    width="135" 
-                    height="125" 
-                    className={`object-contain transition-transform duration-200 group-hover:scale-[1.03] ${cat.imgClasses}`} 
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    loading="lazy"
+                    decoding="async"
+                    width="135"
+                    height="125"
+                    className={`object-contain transition-transform duration-200 group-hover:scale-[1.03] ${cat.imgClasses}`}
                   />
                 </div>
                 <div className="flex-1 flex items-center justify-center px-4 pb-4">
@@ -236,7 +234,7 @@ export const Home = () => {
                 Top-Bestseller & Technik-Highlights
               </h2>
               <p className="text-sm text-neutral-500 mt-1">
-                Handverlesene Premium-Produkte mit geprüfter Qualität, 24 Monaten Gewährleistung und Bestpreis-Garantie.
+                Produkte mit gesetzlicher Gewährleistung.
               </p>
             </div>
 
@@ -260,8 +258,8 @@ export const Home = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredHighlights.map((product) => (
-              <div 
-                key={product.id} 
+              <div
+                key={product.id}
                 className="border border-[#E3E8EF] rounded-2xl p-4 sm:p-5 flex flex-col hover:border-electric-500 hover:shadow-[0_10px_30px_rgba(15,91,216,0.08)] transition-all duration-300 bg-white relative group h-full"
               >
                 {/* Badges */}
@@ -283,7 +281,7 @@ export const Home = () => {
                 </div>
 
                 {/* Wishlist */}
-                <button 
+                <button
                   className="absolute top-4 right-4 z-10 text-neutral-400 hover:text-status-error transition-colors p-1 rounded-full hover:bg-neutral-50 cursor-pointer"
                   onClick={(e) => {
                     e.preventDefault();
@@ -300,9 +298,9 @@ export const Home = () => {
 
                 {/* Product Image */}
                 <Link to={`/product/${product.slug}`} className="mb-4 h-[200px] w-full flex items-center justify-center overflow-hidden bg-neutral-50/50 rounded-xl p-3">
-                  <img 
-                    src={product.images[0]} 
-                    alt={product.name} 
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
                     loading="lazy"
                     decoding="async"
                     width="200"
@@ -318,18 +316,18 @@ export const Home = () => {
                     {product.name}
                   </h3>
 
-                  <div className="flex items-center gap-1.5 mb-3">
+                  {product.reviewCount > 0 && (<div className="flex items-center gap-1.5 mb-3">
                     <div className="flex text-yellow-400">
                       {[1,2,3,4,5].map(i => (
-                        <Star 
-                          key={i} 
-                          size={13} 
-                          className={i <= Math.round(product.rating) ? "fill-current" : "text-neutral-200 fill-current"} 
+                        <Star
+                          key={i}
+                          size={13}
+                          className={i <= Math.round(product.rating) ? "fill-current" : "text-neutral-200 fill-current"}
                         />
                       ))}
                     </div>
                     <span className="text-xs text-neutral-500 font-medium">({product.reviewCount})</span>
-                  </div>
+                  </div>)}
 
                   <div className="mt-auto flex flex-col items-start gap-1">
                     <div className="flex items-baseline gap-2">
@@ -340,14 +338,14 @@ export const Home = () => {
                     </div>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
                       <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span>
-                      Auf Lager • 3-15 Werktage
+                      {product.stock > 0 ? 'Auf Lager' : 'Derzeit nicht auf Lager'}
                     </span>
                   </div>
                 </Link>
 
                 {/* Add to Cart CTA */}
                 <div className="mt-4 pt-3 border-t border-neutral-100">
-                  <button 
+                  <button
                     onClick={(e) => {
                       e.preventDefault();
                       addToCart(product, 1);
@@ -374,7 +372,7 @@ export const Home = () => {
             </div>
             <Link to="/angebote" className="text-electric-500 font-medium hover:underline flex items-center gap-1 text-sm">{t('viewAll')} <ArrowRight size={16}/></Link>
           </div>
-          
+
           <div className="flex items-center gap-2.5 mb-8 overflow-x-auto pb-2 scrollbar-hide">
              {[
                { id: 'Alle', label: t('allFilter') },
@@ -387,12 +385,12 @@ export const Home = () => {
                { id: 'Haushalt', label: t('household') },
                { id: 'Zubehör', label: t('accessories') }
              ].map(filter => (
-               <button 
+               <button
                  key={filter.id}
                  onClick={() => setActiveFilter(filter.id)}
                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                   activeFilter === filter.id 
-                     ? 'bg-navy-900 text-white shadow-xs' 
+                   activeFilter === filter.id
+                     ? 'bg-navy-900 text-white shadow-xs'
                      : 'bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-200'
                  }`}
                >
@@ -411,7 +409,7 @@ export const Home = () => {
                      </span>
                   </div>
                 )}
-                <button 
+                <button
                   className="absolute top-4 right-4 z-10 text-neutral-400 hover:text-status-error transition-colors cursor-pointer p-1"
                   onClick={(e) => {
                     e.preventDefault();
@@ -426,9 +424,9 @@ export const Home = () => {
                   <Heart size={20} className={wishlist.some(w => w.id === product.id) ? "fill-status-error text-status-error" : ""} />
                 </button>
                 <Link to={`/product/${product.slug}`} className="mb-4 h-[180px] w-full flex items-center justify-center overflow-hidden">
-                  <img 
-                    src={product.images[0]} 
-                    alt={product.name} 
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
                     loading="lazy"
                     decoding="async"
                     width="180"
@@ -439,12 +437,12 @@ export const Home = () => {
                 <Link to={`/product/${product.slug}`} className="flex flex-col flex-1">
                   <div className="text-xs text-neutral-500 mb-1 font-medium">{product.brand}</div>
                   <h3 className="font-semibold text-navy-900 mb-2 line-clamp-2 min-h-[44px] leading-snug text-sm">{product.name}</h3>
-                  <div className="flex items-center gap-1 mb-3">
+                  {product.reviewCount > 0 && (<div className="flex items-center gap-1 mb-3">
                     <div className="flex text-yellow-400">
                       {[1,2,3,4,5].map(i => <Star key={i} size={13} className={i <= Math.round(product.rating) ? "fill-current" : "text-neutral-200 fill-current"} />)}
                     </div>
                     <span className="text-xs text-neutral-500 font-medium">({product.reviewCount})</span>
-                  </div>
+                  </div>)}
                   <div className="mt-auto flex flex-col items-start gap-1">
                     <div className="flex items-baseline gap-2">
                        <span className="text-xl font-bold text-navy-900">{formatPrice(product.price)}</span>
@@ -453,13 +451,13 @@ export const Home = () => {
                        )}
                     </div>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {t('inStock')}
+                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : 'Derzeit nicht auf Lager'}
                     </span>
                   </div>
                 </Link>
-                
+
                 <div className="mt-4">
-                  <button 
+                  <button
                     onClick={(e) => {
                       e.preventDefault();
                       addToCart(product, 1);
@@ -496,7 +494,7 @@ export const Home = () => {
                     {t('newBadge')}
                   </span>
                 </div>
-                <button 
+                <button
                   className="absolute top-4 right-4 z-10 text-neutral-400 hover:text-status-error transition-colors cursor-pointer p-1"
                   onClick={(e) => {
                     e.preventDefault();
@@ -511,9 +509,9 @@ export const Home = () => {
                   <Heart size={20} className={wishlist.some(w => w.id === product.id) ? "fill-status-error text-status-error" : ""} />
                 </button>
                 <Link to={`/product/${product.slug}`} className="mb-4 h-[180px] w-full flex items-center justify-center overflow-hidden">
-                  <img 
-                    src={product.images[0]} 
-                    alt={product.name} 
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
                     loading="lazy"
                     decoding="async"
                     width="180"
@@ -524,21 +522,21 @@ export const Home = () => {
                 <Link to={`/product/${product.slug}`} className="flex flex-col flex-1">
                   <div className="text-xs text-neutral-500 mb-1 font-medium">{product.brand}</div>
                   <h3 className="font-semibold text-navy-900 mb-2 line-clamp-2 min-h-[44px] leading-snug text-sm">{product.name}</h3>
-                  <div className="flex items-center gap-1 mb-3">
+                  {product.reviewCount > 0 && (<div className="flex items-center gap-1 mb-3">
                     <div className="flex text-yellow-400">
                       {[1,2,3,4,5].map(i => <Star key={i} size={13} className={i <= Math.round(product.rating) ? "fill-current" : "text-neutral-200 fill-current"} />)}
                     </div>
                     <span className="text-xs text-neutral-500 font-medium">({product.reviewCount})</span>
-                  </div>
+                  </div>)}
                   <div className="mt-auto flex flex-col items-start gap-1">
                     <span className="text-xl font-bold text-navy-900">{formatPrice(product.price)}</span>
                     <span className="text-xs text-status-success font-medium flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {t('inStock')}
+                      <span className="w-2 h-2 rounded-full bg-status-success inline-block"></span> {product.stock > 0 ? t('inStock') : 'Derzeit nicht auf Lager'}
                     </span>
                   </div>
                 </Link>
                 <div className="mt-4">
-                  <button 
+                  <button
                     onClick={(e) => {
                       e.preventDefault();
                       addToCart(product, 1);
@@ -565,17 +563,17 @@ export const Home = () => {
                 <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Jetzt entdecken</span>
               </div>
               <div className="absolute right-[-10%] md:right-[-5%] top-1/2 -translate-y-1/2 w-[60%] h-full flex items-center justify-center p-4">
-                <img 
-                  src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href} 
-                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
-                  alt="NAVEE XT5 Ultra E-Scooter mit ABE" 
+                <img
+                  src={new URL('../assets/icons/products/navee-xt5-ultra-electric-scooter.webp', import.meta.url).href}
+                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                  alt="NAVEE XT5 Ultra E-Scooter mit ABE"
                   loading="lazy"
                   width="220"
                   height="180"
                 />
               </div>
            </Link>
-           
+
            <Link to="/category/tv-video" className="bg-[#F6F8FB] rounded-[24px] p-8 relative overflow-hidden flex flex-col md:flex-row items-center min-h-[220px] group cursor-pointer border border-[#E3E8EF] hover:border-[#B8CEF5] transition-colors">
               <div className="relative z-20 w-full md:w-1/2 flex flex-col items-start">
                 <span className="text-xs font-bold text-electric-600 bg-electric-50 px-2.5 py-1 rounded-md mb-2">Cinema 4K HDR</span>
@@ -584,10 +582,10 @@ export const Home = () => {
                 <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Zur Auswahl</span>
               </div>
               <div className="absolute right-[-10%] md:right-[-10%] top-1/2 -translate-y-1/2 w-[65%] h-full flex items-center justify-center p-4">
-                <img 
-                  src={new URL('../assets/icons/products/lg-oled-55-tv.webp', import.meta.url).href} 
-                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
-                  alt="LG OLED 55 Zoll 4K Smart TV" 
+                <img
+                  src={new URL('../assets/icons/products/lg-oled-55-tv.webp', import.meta.url).href}
+                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                  alt="LG OLED 55 Zoll 4K Smart TV"
                   loading="lazy"
                   width="240"
                   height="180"
@@ -603,10 +601,10 @@ export const Home = () => {
                 <span className="bg-white text-navy-900 px-4 py-2 rounded-xl font-semibold text-xs hover:bg-electric-500 hover:text-white transition-colors border border-neutral-200 group-hover:border-transparent">Jetzt entdecken</span>
               </div>
               <div className="absolute right-[0%] md:right-[-5%] top-1/2 -translate-y-1/2 w-[55%] h-[80%] flex items-center justify-center p-2">
-                <img 
-                  src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href} 
-                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" 
-                  alt="Apple iPhone 17 Pro Flaggschiff-Smartphone" 
+                <img
+                  src={new URL('../assets/icons/products/apple-iphone-17-pro.webp', import.meta.url).href}
+                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                  alt="Apple iPhone 17 Pro Flaggschiff-Smartphone"
                   loading="lazy"
                   width="180"
                   height="180"

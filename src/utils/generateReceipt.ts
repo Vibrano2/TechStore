@@ -56,17 +56,17 @@ export function printOrDownloadReceipt(
   const timeStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const orderNum = order.orderNumber || order.id || 'TW-2026';
   const receiptNum = `KB-${orderNum.replace(/^TW-/, '')}`;
-  const isBankTransfer = order.paymentMethod.toLowerCase().includes('überweis') || 
+  const isBankTransfer = order.paymentMethod.toLowerCase().includes('überweis') ||
                          order.paymentMethod.toLowerCase().includes('bank') ||
                          order.paymentMethod === 'bank_transfer';
 
-  const bBeneficiary = bankDetails?.beneficiary || 'Edeltraud Liesbeth Buhs';
-  const bBank = bankDetails?.bankName || 'Deutsche Bank';
-  const bIban = bankDetails?.ibanFormatted || bankDetails?.iban || 'DE96 7607 0324 0086 9081 00';
-  const bBic = bankDetails?.bic || 'DEUTDEDBP15';
+  const bBeneficiary = bankDetails?.beneficiary || '';
+  const bBank = bankDetails?.bankName || '';
+  const bIban = bankDetails?.ibanFormatted || bankDetails?.iban || '';
+  const bBic = bankDetails?.bic || '';
 
   const customerName = `${order.customer.firstName || ''} ${order.customer.lastName || ''}`.trim() || 'Kunde';
-  const customerAddress = order.customer.street 
+  const customerAddress = order.customer.street
     ? `${order.customer.street}<br>${order.customer.postalCode || ''} ${order.customer.city || ''}`
     : 'Lieferadresse gem. Kundenkonto';
 
@@ -258,10 +258,10 @@ export function printOrDownloadReceipt(
       </div>
     </div>
     <div class="company-details">
-      <strong>TechnikWelt GmbH</strong><br>
-      Maximilianstraße 35 • 80539 München<br>
-      Amtsgericht München HRB 284910<br>
-      USt-IdNr.: DE 362 891 042<br>
+      <strong>TechnikWelt</strong><br>
+      <br>
+      <br>
+      USt-IdNr.: <br>
       info@technikwelt.shop • www.technikwelt.shop
     </div>
   </div>
@@ -290,7 +290,7 @@ export function printOrDownloadReceipt(
       <div>Bestellnummer: <strong style="font-family: monospace;">#${orderNum}</strong></div>
       <div style="margin-top: 4px;">Bestelldatum: ${dateStr}</div>
       <div style="margin-top: 4px;">Zahlungsart: <strong>${order.paymentMethod}</strong></div>
-      <div style="margin-top: 4px;">Versandart: <strong>${(order as any).shippingMethod || (order.shipping > 5 ? 'DHL Expressversand (2-5 Werktage)' : 'DHL Standardversand (3-15 Werktage)')}</strong></div>
+      <div style="margin-top: 4px;">Versandart: <strong>${(order as any).shippingMethod || (order.shipping > 5 ? 'Expressversand' : 'Standardversand')}</strong></div>
     </div>
   </div>
 
@@ -320,7 +320,7 @@ export function printOrDownloadReceipt(
         <td style="text-align: right; font-family: monospace;">${formatPrice(order.vatAmount)}</td>
       </tr>
       <tr>
-        <td style="color: #6B7280;">Versandkosten (DHL):</td>
+        <td style="color: #6B7280;">Versandkosten:</td>
         <td style="text-align: right; font-family: monospace;">${order.shipping === 0 ? '0,00 € (Kostenlos)' : formatPrice(order.shipping)}</td>
       </tr>
       <tr class="total-row">
@@ -356,7 +356,7 @@ export function printOrDownloadReceipt(
   `}
 
   <div class="footer-note">
-    TechnikWelt GmbH • Geschäftsführer: Dr. Markus Lindemann • Registergericht: Amtsgericht München HRB 284910 • USt-IdNr.: DE 362 891 042<br>
+    TechnikWelt • Geschäftsführer:  • Registergericht:  • USt-IdNr.: <br>
     Dieser Kaufbeleg wurde maschinell erstellt und dient als rechtsgültige Bestätigung über den Vertragsschluss gemäß §§ 312i, 368 BGB.
   </div>
 

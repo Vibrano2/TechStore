@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RotateCcw, ArrowLeft, FileText, CheckCircle2, Send, ShieldCheck } from 'lucide-react';
+import { RotateCcw, ArrowLeft, FileText, CheckCircle2, Send } from 'lucide-react';
 import { useSEO } from '../utils/useSEO';
+import { API_BASE, apiFetch } from '../services/apiConfig';
 
 export const Widerruf: React.FC = () => {
   useSEO({
     title: 'Widerrufsbelehrung & Elektronischer Widerruf | TechnikWelt',
-    description: 'Gesetzliche Widerrufsbelehrung (14 Tage gem. § 355 BGB), elektronische Widerrufsfunktion und freiwilliges 30-Tage-Rückgaberecht bei TechnikWelt.',
+    description: 'Gesetzliche Widerrufsbelehrung (14 Tage gem. § 355 BGB) und elektronische Widerrufsfunktion bei TechnikWelt.',
     canonical: '/widerruf'
   });
 
@@ -18,14 +19,34 @@ export const Widerruf: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleElectronicRevocation = (e: React.FormEvent) => {
+  const [submitError, setSubmitError] = useState('');
+  const handleElectronicRevocation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderNumber || !customerEmail || !customerName) return;
+    if (!orderNumber || !customerEmail || !customerName || isSubmitting) return;
     setIsSubmitting(true);
-    setTimeout(() => {
+    setSubmitError('');
+    try {
+      const res = await apiFetch(`${API_BASE}/widerruf/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_id: orderNumber.trim(),
+          email: customerEmail.trim(),
+          name: customerName.trim(),
+          items: itemsToRevoke.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setSubmitted(true);
+      } else {
+        setSubmitError(data?.error || 'Der Widerruf konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder per E-Mail.');
+      }
+    } catch {
+      setSubmitError('Der Shop ist derzeit nicht erreichbar. Der Widerruf wurde nicht übermittelt.');
+    } finally {
       setIsSubmitting(false);
-      setSubmitted(true);
-    }, 600);
+    }
   };
 
   return (
@@ -43,7 +64,7 @@ export const Widerruf: React.FC = () => {
           </span>
           <h1 className="text-3xl font-extrabold text-navy-900 mt-3 tracking-tight">Widerrufsbelehrung</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Informationen zum gesetzlichen 14-tägigen Widerrufsrecht, elektronischen Widerruf und unserem freiwilligen 30-Tage-Rückgaberecht
+            Informationen zum gesetzlichen 14-tägigen Widerrufsrecht und zum elektronischen Widerruf
           </p>
         </div>
 
@@ -71,9 +92,9 @@ export const Widerruf: React.FC = () => {
               Um Ihr Widerrufsrecht auszuüben, müssen Sie uns:
             </p>
             <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200 text-xs font-medium text-navy-900 space-y-1">
-              <p className="font-bold text-sm">TechnikWelt GmbH</p>
-              <p>Maximilianstraße 35, 80539 München, Deutschland</p>
-              <p>Telefon: +49 (0) 89 2154 7890 (Mo. - Fr. 09:00 - 18:00 Uhr)</p>
+              <p className="font-bold text-sm">TechnikWelt</p>
+              <p>Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>
+              <p>Telefon:  (Mo. - Fr. 09:00 - 18:00 Uhr)</p>
               <p>E-Mail: <a href="mailto:widerruf@technikwelt.shop" className="text-electric-600 hover:underline">widerruf@technikwelt.shop</a></p>
             </div>
             <p>
@@ -98,9 +119,7 @@ export const Widerruf: React.FC = () => {
             <p>
               Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an unser Retourenzentrum zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.
             </p>
-            <p className="bg-green-50 text-green-900 p-3 rounded-xl border border-green-200 text-xs">
-              <strong>Kostenlose Rücksendung:</strong> Wir tragen die unmittelbaren Kosten der Rücksendung der Waren, wenn Sie das von uns kostenlos bereitgestellte DHL-Retourenlabel verwenden.
-            </p>
+            <p>Die unmittelbaren Kosten der Rücksendung tragen Sie, sofern wir kein Retourenlabel bereitstellen.</p>
           </div>
         </section>
 
@@ -115,7 +134,7 @@ export const Widerruf: React.FC = () => {
                 Vertrag hier online widerrufen
               </h2>
               <p className="text-xs text-neutral-600 mt-1">
-                Nutzen Sie diese Schaltfläche, um Ihren Widerruf schnell, verbindlich und ohne gesondertes E-Mail-Programm direkt digital einzureichen. Sie erhalten unverzüglich eine Eingangsbestätigung.
+                Nutzen Sie diese Schaltfläche, um Ihren Widerruf direkt digital einzureichen.
               </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-electric-100 text-electric-600 flex items-center justify-center shrink-0">
@@ -128,7 +147,7 @@ export const Widerruf: React.FC = () => {
               <CheckCircle2 size={40} className="text-status-success mx-auto" />
               <h3 className="text-base font-bold text-navy-900">Widerruf erfolgreich übermittelt</h3>
               <p className="text-xs text-neutral-600 max-w-md mx-auto">
-                Ihr Widerruf zur Bestellnummer <strong>{orderNumber}</strong> ist bei uns eingegangen. Eine offizielle Eingangsbestätigung wurde an <strong>{customerEmail}</strong> versandt. Ihr kostenfreies DHL-Retourenlabel steht in Ihrem Kundenkonto zur Verfügung.
+                Ihr Widerruf zur Bestellnummer <strong>{orderNumber}</strong> wurde erfasst. Wir melden uns mit den nächsten Schritten zur Rücksendung.
               </p>
               <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                 <Link to="/account/returns" className="btn-primary text-xs py-2 px-4">
@@ -145,6 +164,7 @@ export const Widerruf: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleElectronicRevocation} className="space-y-4 pt-2">
+              {submitError && <p className="text-xs text-status-error font-medium">{submitError}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="revocation-order" className="block text-xs font-semibold text-navy-900 mb-1">
@@ -222,28 +242,7 @@ export const Widerruf: React.FC = () => {
           )}
         </section>
 
-        {/* SECTION 3: Voluntary 30-Day Return Guarantee */}
-        <section className="bg-blue-50/70 border border-blue-200 p-6 rounded-2xl space-y-3">
-          <div className="flex items-start gap-3">
-            <ShieldCheck size={22} className="text-electric-600 shrink-0 mt-0.5" />
-            <div className="space-y-2 text-xs text-neutral-700 leading-relaxed">
-              <h2 className="text-base font-bold text-navy-900">
-                2. Freiwilliges 30-Tage-Rückgaberecht von TechnikWelt
-              </h2>
-              <p>
-                Zusätzlich zum gesetzlichen 14-tägigen Widerrufsrecht gewährt die <strong>TechnikWelt GmbH</strong> allen Verbrauchern ein freiwilliges Rückgaberecht von insgesamt <strong>30 Tagen</strong> ab Warenerhalt.
-              </p>
-              <p>
-                Mit diesem freiwilligen Rückgaberecht können Sie sich auch nach Ablauf der gesetzlichen 14-tägigen Widerrufsfrist vom Vertrag lösen, indem Sie die Ware innerhalb von 30 Tagen nach Erhalt an uns zurücksenden. Voraussetzung für die Ausübung des freiwilligen Rückgaberechts ist, dass Sie die Ware lediglich wie in einem Ladengeschäft ausprobiert haben und die Ware vollständig, in ihrem ursprünglichen Zustand und unbeschädigt in der Originalverpackung an uns zurücksenden.
-              </p>
-              <p className="font-semibold text-navy-900">
-                Wichtiger Hinweis: Ihre gesetzlichen Mängelrechte (Gewährleistung nach §§ 437 ff. BGB) sowie Ihr gesetzliches 14-tägiges Widerrufsrecht gemäß Ziffer 1 bleiben durch dieses freiwillige Rückgaberecht uneingeschränkt in vollem Umfang bestehen.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: Statutory Model Withdrawal Form */}
+        {/* SECTION 3: Statutory Model Withdrawal Form */}
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-6 rounded-xl border border-neutral-200">
           <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
             <FileText size={18} className="text-electric-500" />
@@ -253,7 +252,7 @@ export const Widerruf: React.FC = () => {
             (Wenn Sie den Vertrag schriftlich widerrufen wollen, können Sie dieses Musterformular ausfüllen und per Post oder E-Mail an uns senden)
           </p>
           <div className="bg-white p-4 rounded-lg border border-neutral-200 font-mono text-xs text-neutral-600 space-y-1.5 leading-relaxed">
-            <p><strong>An:</strong> TechnikWelt GmbH, Maximilianstraße 35, 80539 München, Deutschland</p>
+            <p><strong>An:</strong> TechnikWelt, Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>
             <p><strong>E-Mail:</strong> widerruf@technikwelt.shop</p>
             <p className="pt-2">Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*):</p>
             <p>Bestellt am (*): ____________________ / Erhalten am (*): ____________________</p>

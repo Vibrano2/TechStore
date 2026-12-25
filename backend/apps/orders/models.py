@@ -63,6 +63,7 @@ class CartItem(models.Model):
 class Order(models.Model):
     ORDER_STATUS_CHOICES = [
         ('pending', 'Ausstehend'),
+        ('pending_payment', 'Zahlung ausstehend'),
         ('confirmed', 'Bestätigt'),
         ('processing', 'In Bearbeitung'),
         ('shipped', 'Versendet'),
@@ -76,6 +77,7 @@ class Order(models.Model):
         ('paid', 'Bezahlt'),
         ('failed', 'Fehlgeschlagen'),
         ('refunded', 'Erstattet'),
+        ('partially_refunded', 'Teilweise erstattet'),
     ]
 
     PAYMENT_METHOD_CHOICES = [
@@ -117,7 +119,18 @@ class Order(models.Model):
     phone = models.CharField(max_length=50, blank=True)
 
     tracking_number = models.CharField(max_length=100, blank=True)
-    payment_proof = models.FileField(upload_to='payment_proofs/', null=True, blank=True, help_text='Zahlungsnachweis / Überweisungsbeleg')
+    carrier = models.CharField(max_length=50, blank=True, default='')
+    coupon_code = models.CharField(max_length=50, blank=True, default='')
+    refunded_total = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    stripe_payment_intent_id = models.CharField(max_length=255, blank=True, default='')
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=255, blank=True, default='')
+    # Idempotency + Stripe binding (H1/H10); stock reservation flag so a
+    # cancelled/rejected order restores stock exactly once.
+    idempotency_key = models.CharField(max_length=128, null=True, blank=True, unique=True)
+    stripe_session_id = models.CharField(max_length=255, null=True, blank=True, unique=True)
+    stock_reserved = models.BooleanField(default=False)
+    payment_proof = models.FileField(upload_to='private_payment_proofs/', null=True, blank=True, help_text='Zahlungsnachweis / Überweisungsbeleg')
     payment_proof_uploaded_at = models.DateTimeField(null=True, blank=True)
     payment_proof_note = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -184,9 +197,9 @@ class OrderReturn(models.Model):
     refund_method = models.CharField(max_length=30, choices=REFUND_METHOD_CHOICES, default='original_payment')
     refund_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     items_data = models.JSONField(default=list, help_text='Liste der zurückgesendeten Artikel mit Stückzahl und Preis')
-    status = models.CharField(max_length=30, choices=RETURN_STATUS_CHOICES, default='label_created')
+    status = models.CharField(max_length=30, choices=RETURN_STATUS_CHOICES, default='requested')
     return_tracking_number = models.CharField(max_length=100, blank=True)
-    carrier = models.CharField(max_length=50, default='DHL Retoure Deutschland')
+    carrier = models.CharField(max_length=50, blank=True, default='')  # set only with a real carrier label
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -200,10 +213,10 @@ class OrderReturn(models.Model):
 
 
 class ManualBankDetails(models.Model):
-    beneficiary = models.CharField(max_length=255, default='Edeltraud Liesbeth Buhs', verbose_name='Empfänger / Kontoinhaber')
-    iban = models.CharField(max_length=50, default='DE96 7607 0324 0086 9081 00', verbose_name='IBAN')
-    bic = models.CharField(max_length=30, default='DEUTDEDBP15', verbose_name='BIC / SWIFT')
-    bank_name = models.CharField(max_length=255, default='Deutsche Bank', verbose_name='Bankname')
+    beneficiary = models.CharField(max_length=255, default='', verbose_name='Empfänger / Kontoinhaber')
+    iban = models.CharField(max_length=50, default='', verbose_name='IBAN')
+    bic = models.CharField(max_length=30, default='', verbose_name='BIC / SWIFT')
+    bank_name = models.CharField(max_length=255, default='', verbose_name='Bankname')
     is_active = models.BooleanField(default=True, verbose_name='Aktiv')
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -225,19 +238,70 @@ class ManualBankDetails(models.Model):
 
     @classmethod
     def get_details(cls):
-        obj = cls.objects.filter(is_active=True).first()
-        if not obj:
-            obj = cls.objects.first()
-        if not obj:
-            beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', 'Edeltraud Liesbeth Buhs')
-            iban = getattr(settings, 'COMPANY_BANK_IBAN', 'DE96 7607 0324 0086 9081 00')
-            bic = getattr(settings, 'COMPANY_BANK_BIC', 'DEUTDEDBP15')
-            bank_name = getattr(settings, 'COMPANY_BANK_NAME', 'Deutsche Bank')
-            obj = cls.objects.create(
-                beneficiary=beneficiary,
-                iban=iban,
-                bic=bic,
-                bank_name=bank_name
+        """Active configured account, or None. Never invents/falls back to
+        a hardcoded account and never creates a row on read (C8)."""
+        obj = cls.objects.filter(is_active=True).exclude(iban='').first()
+        if obj:
+            return obj
+        beneficiary = getattr(settings, 'COMPANY_BANK_BENEFICIARY', '') or ''
+        iban = getattr(settings, 'COMPANY_BANK_IBAN', '') or ''
+        bic = getattr(settings, 'COMPANY_BANK_BIC', '') or ''
+        if beneficiary and iban and bic:
+            return cls(
+                beneficiary=beneficiary, iban=iban, bic=bic,
+                bank_name=getattr(settings, 'COMPANY_BANK_NAME', '') or '',
+                is_active=True,
             )
-        return obj
+        return None
 
+
+class Coupon(models.Model):
+    """Promotions engine (feature 4): server-validated codes only."""
+    DISCOUNT_TYPES = [('percentage', 'Prozent'), ('fixed', 'Festbetrag')]
+    code = models.CharField(max_length=50, unique=True)
+    discount_type = models.CharField(max_length=20, choices=DISCOUNT_TYPES)
+    value = models.DecimalField(max_digits=10, decimal_places=2)
+    min_spend = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    max_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    per_customer_limit = models.PositiveIntegerField(null=True, blank=True)
+    times_redeemed = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.code
+
+
+class CouponRedemption(models.Model):
+    coupon = models.ForeignKey(Coupon, on_delete=models.CASCADE, related_name='redemptions')
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name='coupon_redemption')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                             null=True, blank=True, related_name='coupon_redemptions')
+    customer_email = models.EmailField()
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class RefundRecord(models.Model):
+    """Executed refunds (feature 3): idempotent, bound to a paid order."""
+    STATUS = [('pending', 'Ausstehend'), ('succeeded', 'Erfolgreich'),
+              ('failed', 'Fehlgeschlagen'), ('manual', 'Manuell (Bank)')]
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='refunds')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default='EUR')
+    provider = models.CharField(max_length=30, default='stripe')
+    provider_refund_id = models.CharField(max_length=255, blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS, default='pending')
+    reason = models.CharField(max_length=255, blank=True, default='')
+    idempotency_key = models.CharField(max_length=128, unique=True)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                              null=True, blank=True, related_name='refunds_executed')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']

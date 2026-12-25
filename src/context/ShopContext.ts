@@ -11,6 +11,9 @@ export interface ShopContextType {
   clearCart: () => void;
   addToWishlist: (product: Product) => void;
   removeFromWishlist: (productId: string) => void;
+  compareIds: string[];
+  toggleCompare: (productId: string) => void;
+  clearCompare: () => void;
   cartTotal: number;
   cartCount: number;
   language: Language;

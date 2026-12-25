@@ -102,7 +102,7 @@ def send_otp_email(email: str) -> dict:
             </p>
         </div>
         <div style="background-color: #F6F8FB; border-top: 1px solid #E3E8EF; padding: 16px 32px; text-align: center; font-size: 12px; color: #64748B;">
-            TechnikWelt GmbH • Maximilianstraße 35, 80539 München • Sicherer E-Commerce nach DSGVO
+            TechnikWelt
         </div>
     </div>
     """
@@ -115,7 +115,7 @@ Dieser Code ist 10 Minuten gültig.
 
 Falls Sie diesen Code nicht angefordert haben, können Sie diese Nachricht ignorieren.
 
-TechnikWelt GmbH - Maximilianstraße 35, 80539 München
+TechnikWelt
 """
 
     sent_successfully = False
@@ -263,7 +263,7 @@ def verify_otp_and_login(email: str, code: str, first_name: str = '', last_name:
     return {
         "success": True,
         "is_new_user": created,
-        "token": token.key,
+        "token": token.raw_key,
         "user": {
             "id": user.id,
             "email": user.email,

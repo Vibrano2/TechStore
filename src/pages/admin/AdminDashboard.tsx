@@ -28,7 +28,6 @@ import {
   Landmark
 } from 'lucide-react';
 import {
-  getAdminToken,
   getAdminUser,
   clearAdminSession,
   fetchAdminStats,
@@ -57,8 +56,9 @@ import type {
   AdminCustomer,
   AdminBankDetails,
 } from '../../services/adminApi';
+import { AdminFeatures } from './AdminFeatures';
 
-type DashboardTab = 'overview' | 'orders' | 'products' | 'returns' | 'customers' | 'bank_details';
+type DashboardTab = 'overview' | 'orders' | 'products' | 'returns' | 'customers' | 'bank_details' | 'features';
 
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -108,12 +108,12 @@ export const AdminDashboard: React.FC = () => {
 
   // Bank Configuration State
   const [bankConfig, setBankConfig] = useState<AdminBankDetails>({
-    beneficiary: 'Edeltraud Liesbeth Buhs',
-    iban: 'DE96760703240086908100',
-    iban_formatted: 'DE96 7607 0324 0086 9081 00',
-    bic: 'DEUTDEDBP15',
-    bank_name: 'Deutsche Bank',
-    is_active: true,
+    beneficiary: '',
+    iban: '',
+    iban_formatted: '',
+    bic: '',
+    bank_name: '',
+    is_active: false,
   });
   const [initialBankConfig, setInitialBankConfig] = useState<AdminBankDetails | null>(null);
   const [isSavingBank, setIsSavingBank] = useState<boolean>(false);
@@ -148,7 +148,7 @@ export const AdminDashboard: React.FC = () => {
   };
 
   const loadAllData = useCallback(async (silent = false) => {
-    if (!getAdminToken()) {
+    if (!getAdminUser()) {
       navigate('/intern/login', { replace: true });
       return;
     }
@@ -566,6 +566,17 @@ export const AdminDashboard: React.FC = () => {
             <Landmark size={14} />
             <span>Bankverbindung (Manuell)</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('features')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'features'
+                ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+            }`}
+          >
+            <span>Gutscheine · Kampagnen · Sicherheit</span>
+          </button>
         </div>
       </header>
 
@@ -579,6 +590,7 @@ export const AdminDashboard: React.FC = () => {
         ) : (
           <>
             {/* TAB 1: OVERVIEW */}
+            {activeTab === 'features' && <AdminFeatures />}
             {activeTab === 'overview' && (
               <div className="space-y-6 animate-fadeIn">
                 {/* Pending Actions Banner if proofs exist */}
@@ -748,7 +760,7 @@ export const AdminDashboard: React.FC = () => {
                       <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                         <span className="text-slate-300 flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full bg-indigo-400"></span>
-                          Versendet (DHL)
+                          Versendet
                         </span>
                         <span className="font-bold text-indigo-400 font-mono">
                           {orders.filter(o => o.status === 'shipped').length}
@@ -1003,7 +1015,7 @@ export const AdminDashboard: React.FC = () => {
                                     setNewOrderStatus(o.status);
                                     setNewOrderTracking(o.tracking_number || '');
                                   }}
-                                  title="Status & DHL Tracking ändern"
+                                  title="Status & Tracking ändern"
                                   className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
                                 >
                                   <Truck size={13} />
@@ -1190,7 +1202,7 @@ export const AdminDashboard: React.FC = () => {
                         : 'bg-slate-900 text-slate-400 hover:text-white'
                     }`}
                   >
-                    DHL Retouren ({returns.length})
+                    Retouren ({returns.length})
                   </button>
                   <button
                     onClick={() => setReturnsSubTab('warranties')}
@@ -1451,7 +1463,7 @@ export const AdminDashboard: React.FC = () => {
                           required
                           value={bankConfig.beneficiary}
                           onChange={(e) => setBankConfig({ ...bankConfig, beneficiary: e.target.value })}
-                          placeholder="z. B. Edeltraud Liesbeth Buhs oder Firmenname"
+                          placeholder="Kontoinhaber / Firmenname"
                           className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 font-medium"
                         />
                         <span className="text-[11px] text-slate-500 mt-1 block">
@@ -1469,7 +1481,7 @@ export const AdminDashboard: React.FC = () => {
                             required
                             value={bankConfig.iban}
                             onChange={(e) => setBankConfig({ ...bankConfig, iban: e.target.value })}
-                            placeholder="DE96 7607 0324 0086 9081 00"
+                            placeholder="IBAN"
                             className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 font-mono font-semibold"
                           />
                           <span className="text-[11px] text-slate-500 mt-1 block">
@@ -1486,7 +1498,7 @@ export const AdminDashboard: React.FC = () => {
                             required
                             value={bankConfig.bic}
                             onChange={(e) => setBankConfig({ ...bankConfig, bic: e.target.value })}
-                            placeholder="z. B. DEUTDEDBP15"
+                            placeholder="BIC"
                             className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 font-mono font-semibold"
                           />
                           <span className="text-[11px] text-slate-500 mt-1 block">
@@ -1576,7 +1588,7 @@ export const AdminDashboard: React.FC = () => {
                         <div className="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm text-slate-900 space-y-2.5">
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-slate-500 font-medium">Empfänger:</span>
-                            <span className="font-semibold text-slate-900">{bankConfig.beneficiary || 'Edeltraud Liesbeth Buhs'}</span>
+                            <span className="font-semibold text-slate-900">{bankConfig.beneficiary || 'Nicht konfiguriert'}</span>
                           </div>
                           <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
                             <span className="text-slate-500 font-medium">IBAN:</span>
@@ -1586,7 +1598,7 @@ export const AdminDashboard: React.FC = () => {
                           </div>
                           <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
                             <span className="text-slate-500 font-medium">BIC:</span>
-                            <span className="font-mono font-semibold text-slate-900">{bankConfig.bic || 'DEUTDEDBP15'}</span>
+                            <span className="font-mono font-semibold text-slate-900">{bankConfig.bic || '—'}</span>
                           </div>
                           <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100">
                             <span className="text-slate-500 font-medium">Bank:</span>
@@ -1602,9 +1614,9 @@ export const AdminDashboard: React.FC = () => {
                         </span>
                         <div className="bg-slate-950 rounded-xl p-3 border border-slate-800 text-[11px] font-mono text-slate-300 space-y-1">
                           <p className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Rechnungsfußzeile Spalte 3:</p>
-                          <p className="font-bold text-white">{bankConfig.beneficiary || 'Edeltraud Liesbeth Buhs'}</p>
+                          <p className="font-bold text-white">{bankConfig.beneficiary || 'Nicht konfiguriert'}</p>
                           <p className="text-blue-400">IBAN: {bankConfig.iban_formatted || bankConfig.iban}</p>
-                          <p className="text-slate-300">BIC: {bankConfig.bic || 'DEUTDEDBP15'}</p>
+                          <p className="text-slate-300">BIC: {bankConfig.bic || '—'}</p>
                         </div>
                       </div>
 
@@ -1772,7 +1784,7 @@ export const AdminDashboard: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  DHL Sendungsverfolgungsnummer (Tracking-Code)
+                  Sendungsverfolgungsnummer (Tracking-Code)
                 </label>
                 <input
                   type="text"

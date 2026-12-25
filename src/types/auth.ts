@@ -6,6 +6,7 @@ export interface User {
   full_name: string;
   language: 'de' | 'en' | 'fr' | 'es';
   phone?: string;
+  phone_verified?: boolean;
   street?: string;
   house_number?: string;
   postal_code?: string;

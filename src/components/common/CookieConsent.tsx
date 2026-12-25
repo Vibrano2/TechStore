@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie, ShieldCheck } from 'lucide-react';
+import { setConsent } from '../../services/authApi';
 
 const STORAGE_KEY = 'technikwelt_cookie_consent_choice';
 
@@ -18,13 +19,23 @@ export const CookieConsent: React.FC = () => {
 
   const handleAcceptAll = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ essential: true, analytics: true, timestamp: Date.now() }));
+    void setConsent('analytics', true); // recorded server-side when logged in
     setIsVisible(false);
   };
 
   const handleAcceptEssential = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ essential: true, analytics: false, timestamp: Date.now() }));
+    void setConsent('analytics', false);
     setIsVisible(false);
   };
+
+  // Consent can be revoked anytime via the footer/account settings;
+  // this listener reopens the banner on request.
+  useEffect(() => {
+    const reopen = () => setIsVisible(true);
+    window.addEventListener('techstore:cookie-settings', reopen);
+    return () => window.removeEventListener('techstore:cookie-settings', reopen);
+  }, []);
 
   if (!isVisible) return null;
 

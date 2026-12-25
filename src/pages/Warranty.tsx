@@ -6,7 +6,7 @@ import { useSEO } from '../utils/useSEO';
 export const Warranty: React.FC = () => {
   useSEO({
     title: 'Garantie & Gesetzliche Gewährleistung (§ 439 BGB)',
-    description: '24 Monate gesetzliche Gewährleistung auf alle Produkte bei TechnikWelt sowie herstellerseitige Garantieleistungen und Reparaturabwicklung.',
+    description: '24 Monate gesetzliche Gewährleistung auf alle Produkte bei TechnikWelt .',
     canonical: '/warranty'
   });
 
@@ -61,7 +61,7 @@ export const Warranty: React.FC = () => {
         <section className="space-y-3 text-sm text-neutral-700 leading-relaxed">
           <h2 className="text-lg font-bold text-navy-900">Herstellergarantie</h2>
           <p>
-            Zusätzlich zur gesetzlichen Gewährleistung gewähren viele unserer Markenhersteller (z. B. Apple, Sony, Samsung, Acer) eigenständige Herstellergarantien von meist 12 bis 36 Monaten. Diese Garantien schränken Ihre gesetzlichen Gewährleistungsrechte in keiner Weise ein.
+            Ob für ein Produkt zusätzlich eine Herstellergarantie besteht, entnehmen Sie den Angaben beim jeweiligen Produkt. Ihre gesetzlichen Gewährleistungsrechte bleiben unberührt.
           </p>
         </section>
 
@@ -70,7 +70,7 @@ export const Warranty: React.FC = () => {
           <ol className="list-decimal pl-5 space-y-1.5 text-xs text-neutral-600">
             <li>Öffnen Sie Ihr <strong>Kundenkonto</strong> und wählen Sie die betroffene Bestellung aus.</li>
             <li>Klicken Sie auf <strong>„Garantie / Reparatur anfordern“</strong> oder schreiben Sie an service@technikwelt.shop.</li>
-            <li>Sie erhalten umgehend ein kostenfreies DHL-Versandlabel für die Einsendung zum autorisierten Prüfzentrum.</li>
+            <li>Nach Prüfung Ihres Antrags teilen wir Ihnen die nächsten Schritte mit.</li>
           </ol>
         </section>
       </div>

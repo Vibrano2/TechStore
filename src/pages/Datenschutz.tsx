@@ -6,7 +6,7 @@ import { useSEO } from '../utils/useSEO';
 export const Datenschutz: React.FC = () => {
   useSEO({
     title: 'Datenschutzerklärung | DSGVO',
-    description: 'Informationen zur Verarbeitung personenbezogener Daten im Online-Shop der TechnikWelt GmbH gemäß Art. 13, 14 DSGVO.',
+    description: 'Informationen zur Verarbeitung personenbezogener Daten im Online-Shop der TechnikWelt gemäß Art. 13, 14 DSGVO.',
     canonical: '/datenschutz'
   });
 
@@ -36,11 +36,9 @@ export const Datenschutz: React.FC = () => {
             1. Name und Kontaktdaten des Verantwortlichen
           </h2>
           <div className="text-sm text-neutral-700 leading-relaxed bg-neutral-50 p-4 rounded-xl border border-neutral-200/80">
-            <p className="font-semibold text-navy-900">TechnikWelt GmbH</p>
-            <p>Maximilianstraße 35, 80539 München, Deutschland</p>
-            <p className="mt-1">Geschäftsführer: Dr. Markus Lindemann</p>
+            <p className="font-semibold text-navy-900">TechnikWelt</p>
+            <p>Die vollständigen Anbieterangaben werden vor dem Verkaufsstart an dieser Stelle veröffentlicht.</p>
             <p>E-Mail: <a href="mailto:datenschutz@technikwelt.shop" className="text-electric-600 hover:underline">datenschutz@technikwelt.shop</a></p>
-            <p>Telefon: +49 (0) 89 2154 7890</p>
           </div>
         </section>
 
@@ -71,7 +69,7 @@ export const Datenschutz: React.FC = () => {
               Wenn Sie in unserem Online-Shop Waren bestellen oder ein Kundenkonto anlegen, erheben wir Ihren Namen, Ihre Liefer- und Rechnungsanschrift, E-Mail-Adresse sowie Zahlungsdaten. Die Verarbeitung erfolgt zur Erfüllung des Kaufvertrags gemäß <strong>Art. 6 Abs. 1 S. 1 lit. b DSGVO</strong>.
             </p>
             <p>
-              Zur Zustellung Ihrer Pakete übermitteln wir Ihre Anschrift an unseren Versandpartner <strong>DHL Paket GmbH</strong> (Sträßchensweg 10, 53113 Bonn).
+              Zur Zustellung Ihrer Pakete übermitteln wir Ihre Anschrift an den mit der Zustellung beauftragten Versanddienstleister.
             </p>
             <p>
               Bei Zahlung via Stripe werden Ihre Zahlungsdaten über eine verschlüsselte SSL/TLS-Verbindung direkt an den Zahlungsdienstleister <strong>Stripe Payments Europe, Ltd.</strong> (1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland) übermittelt. Stripe ist nach dem höchsten Sicherheitsstandard PCI-DSS Level 1 zertifiziert. Die Übermittlung erfolgt ausschließlich zur Zahlungs- und Vertragsabwicklung gemäß <strong>Art. 6 Abs. 1 lit. b DSGVO</strong>.

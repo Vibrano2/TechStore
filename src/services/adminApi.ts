@@ -1,9 +1,9 @@
 /**
  * Dedicated Admin & Internal Control API Client for TechnikWelt.
- * Connects to /api/v1/intern/ endpoints with Bearer token authentication.
+ * Connects to /api/v1/intern/ endpoints; session is an httpOnly cookie (H7).
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+import { API_BASE as BASE_URL, apiFetch} from './apiConfig';
 
 const TOKEN_KEY = 'technikwelt_admin_token';
 const USER_KEY = 'technikwelt_admin_user';
@@ -15,6 +15,9 @@ export interface AdminUser {
   full_name: string;
   is_staff: boolean;
   is_superuser: boolean;
+  role?: string;
+  scopes?: string[];
+  totp_enabled?: boolean;
 }
 
 export interface AdminStats {
@@ -139,27 +142,26 @@ export interface AdminCustomer {
 }
 
 export function getAdminToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
+  try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+  return null; // cookie session
 }
 
 export function getAdminUser(): AdminUser | null {
   try {
-    const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
+    const raw = sessionStorage.getItem(USER_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-export function storeAdminSession(token: string, user: AdminUser, remember: boolean = true) {
+export function storeAdminSession(_token: string | null, user: AdminUser, _remember: boolean = false) {
+  // Admin session is an httpOnly cookie; only the profile is cached.
   try {
-    const storage = remember ? localStorage : sessionStorage;
-    storage.setItem(TOKEN_KEY, token);
-    storage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
   } catch (err) {
     console.warn('Failed to store admin session:', err);
   }
@@ -177,15 +179,9 @@ export function clearAdminSession() {
 }
 
 async function adminFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
-  const token = getAdminToken();
   const headers = new Headers(options.headers || {});
-
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
-  }
-
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
   }
 
   // Fallback to internal master key if passed in dev
@@ -195,7 +191,7 @@ async function adminFetch(endpoint: string, options: RequestInit = {}): Promise<
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${normalizedBase}${cleanEndpoint}`;
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await apiFetch(url, { ...options, headers });
 
   if (res.status === 401 || res.status === 403) {
     // If unauthorized on a protected endpoint, clear session
@@ -220,17 +216,18 @@ async function adminFetch(endpoint: string, options: RequestInit = {}): Promise<
   return data;
 }
 
-export async function adminLogin(credentials: { username: string; password: string; remember?: boolean }): Promise<{ success: boolean; token: string; user: AdminUser }> {
+export async function adminLogin(credentials: { username: string; password: string; remember?: boolean; totp_code?: string }): Promise<any> {
   const data = await adminFetch('/intern/login/', {
     method: 'POST',
     body: JSON.stringify({
       username: credentials.username,
       password: credentials.password,
+      totp_code: credentials.totp_code || undefined,
     }),
   });
 
-  if (data?.token && data?.user) {
-    storeAdminSession(data.token, data.user, credentials.remember ?? true);
+  if (data?.user) {
+    storeAdminSession(null, data.user, credentials.remember ?? true);
   }
 
   return data;
@@ -392,4 +389,32 @@ export async function updateAdminBankDetails(data: {
     method: 'PUT',
     body: JSON.stringify(data),
   });
+}
+
+// --- Feature stack: coupons, refunds, shipment, audit, MFA, roles ---
+export async function fetchAdminCoupons(): Promise<any> { return adminFetch('/intern/coupons/'); }
+export async function createAdminCoupon(data: any): Promise<any> {
+  return adminFetch('/intern/coupons/', { method: 'POST', body: JSON.stringify(data) });
+}
+export async function updateAdminCoupon(id: string | number, data: any): Promise<any> {
+  return adminFetch(`/intern/coupons/${id}/`, { method: 'PATCH', body: JSON.stringify(data) });
+}
+export async function refundAdminOrder(orderId: string, amount: string, reason: string): Promise<any> {
+  return adminFetch(`/intern/orders/${orderId}/refund/`, {
+    method: 'POST', headers: { 'Idempotency-Key': `refund-${orderId}-${Date.now()}` },
+    body: JSON.stringify({ amount, reason }),
+  });
+}
+export async function shipAdminOrder(orderId: string, carrier: string, trackingNumber: string): Promise<any> {
+  return adminFetch(`/intern/orders/${orderId}/shipment/`, {
+    method: 'POST', body: JSON.stringify({ carrier, tracking_number: trackingNumber }),
+  });
+}
+export async function fetchAdminAuditLog(): Promise<any> { return adminFetch('/intern/audit-log/'); }
+export async function fetchAdminMfa(): Promise<any> { return adminFetch('/intern/mfa/'); }
+export async function adminMfaAction(action: string, code?: string): Promise<any> {
+  return adminFetch('/intern/mfa/', { method: 'POST', body: JSON.stringify({ action, code }) });
+}
+export async function assignAdminRole(email: string, role: string): Promise<any> {
+  return adminFetch('/intern/roles/', { method: 'POST', body: JSON.stringify({ email, role }) });
 }

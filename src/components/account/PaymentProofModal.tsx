@@ -16,7 +16,6 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
   isOpen,
   onClose,
   order,
-  userEmail,
   onProofSubmitted,
 }) => {
   const [file, setFile] = useState<File | null>(null);
@@ -38,7 +37,7 @@ export const PaymentProofModal: React.FC<PaymentProofModalProps> = ({
     setSuccessMessage(null);
 
     const orderId = order.orderNumber || order.id;
-    const res = await uploadPaymentProof(orderId, file, note, userEmail || order.customer?.email);
+    const res = await uploadPaymentProof(orderId, file, note);
 
     if (res.success) {
       setSuccessMessage(res.message || 'Zahlungsnachweis erfolgreich übermittelt!');

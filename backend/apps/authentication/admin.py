@@ -17,5 +17,5 @@ class EmailOTPAdmin(admin.ModelAdmin):
 
 @admin.register(AuthToken)
 class AuthTokenAdmin(admin.ModelAdmin):
-    list_display = ('user', 'key', 'created_at', 'expires_at')
+    list_display = ('user', 'created_at', 'expires_at')  # never show token material
     search_fields = ('user__email', 'user__username')

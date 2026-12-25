@@ -173,7 +173,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
   const handleDownloadPdf = async () => {
     if (!createdReturn || isDownloadingPdf) return;
     setIsDownloadingPdf(true);
-    await downloadReturnLabelPdf(createdReturn.id, userEmail);
+    await downloadReturnLabelPdf(createdReturn.id, createdReturn.order_id);
     setIsDownloadingPdf(false);
   };
 
@@ -195,10 +195,10 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
             </div>
             <div>
               <h2 id="return-modal-title" className="text-lg font-bold text-navy-900">
-                Rücksendung veranlassen (30 Tage Rückgaberecht)
+                Rücksendung veranlassen (14 Tage Widerrufsrecht)
               </h2>
               <p className="text-xs text-neutral-500">
-                Kostenfreies DHL Retourenetikett • Gesetzlicher Widerruf gem. § 355 BGB
+                Retourenlabel nach Prüfung • Gesetzlicher Widerruf gem. § 355 BGB
               </p>
             </div>
           </div>
@@ -220,7 +220,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
               <div>
                 <h3 className="text-xl font-bold text-navy-900">Rücksendeantrag erfolgreich erstellt!</h3>
                 <p className="text-xs text-neutral-500 mt-1">
-                  Ihr kostenfreies DHL Retourenetikett wurde generiert und für Sie hinterlegt.
+                  Ihr Rücksendeantrag wurde erfasst. Das Retourenlabel erhalten Sie nach Prüfung.
                 </p>
               </div>
 
@@ -234,7 +234,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                   <span className="font-bold text-navy-900">{createdReturn.order_id}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-neutral-200/60 pb-2">
-                  <span className="text-neutral-500 font-medium">DHL Sendungsnummer:</span>
+                  <span className="text-neutral-500 font-medium">Sendungsnummer:</span>
                   <span className="font-mono text-neutral-800">{createdReturn.return_tracking_number}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
@@ -244,7 +244,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
               </div>
 
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 text-left max-w-md mx-auto leading-relaxed">
-                <strong>Nächste Schritte:</strong> Drucken Sie das Retourenlabel aus, legen Sie den Retourenschein ins Paket und kleben Sie den DHL Aufkleber auf. Sie können das Paket kostenfrei in jeder Filiale oder Packstation abgeben.
+                <strong>Nächste Schritte:</strong> Wir prüfen Ihren Antrag und teilen Ihnen mit, wie die Rücksendung erfolgt.
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2 max-w-md mx-auto">
@@ -262,7 +262,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
                   ) : (
                     <>
                       <Download size={15} />
-                      <span>DHL Retourenschein (PDF)</span>
+                      <span>Retourenschein (PDF)</span>
                     </>
                   )}
                 </button>
@@ -456,7 +456,7 @@ export const ReturnModal: React.FC<ReturnModalProps> = ({
               <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-3">
                 <div className="text-[11px] text-neutral-500 flex items-center gap-1.5">
                   <Package size={14} className="text-electric-500 shrink-0" />
-                  <span>Kostenfreier DHL Rückversand innerhalb Deutschlands</span>
+                  <span>Rückversand nach Prüfung des Antrags</span>
                 </div>
                 <div className="flex gap-2">
                   <button

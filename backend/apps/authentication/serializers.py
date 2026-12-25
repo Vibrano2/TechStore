@@ -29,6 +29,7 @@ class VerifyOTPSerializer(serializers.Serializer):
 
 class UserProfileSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
+    phone_verified = serializers.SerializerMethodField()
     phone = serializers.CharField(source='profile.phone', required=False, allow_blank=True)
     language = serializers.CharField(source='profile.language', required=False)
     street = serializers.CharField(source='profile.street', required=False, allow_blank=True)
@@ -41,10 +42,14 @@ class UserProfileSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'first_name', 'last_name', 'full_name',
-            'phone', 'language', 'street', 'house_number', 'postal_code', 'city', 'country',
+            'phone', 'phone_verified', 'language', 'street', 'house_number', 'postal_code', 'city', 'country',
             'date_joined'
         ]
         read_only_fields = ['id', 'email', 'date_joined']
+
+    def get_phone_verified(self, obj):
+        profile = getattr(obj, 'profile', None)
+        return bool(profile and profile.phone_verified_at)
 
     def get_full_name(self, obj):
         name = f"{obj.first_name} {obj.last_name}".strip()

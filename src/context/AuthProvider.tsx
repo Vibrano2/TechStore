@@ -63,6 +63,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return result;
   };
 
+  const sendSmsOtp = async (phone: string) => authApi.sendSmsOtp(phone);
+  const verifySmsOtp = async (phone: string, otp: string, firstName?: string, lastName?: string) => {
+    const result = await authApi.verifySmsOtp(phone, otp, firstName, lastName);
+    if (result.success && result.user) { setUser(result.user); setIsAuthModalOpen(false); }
+    return result;
+  };
+
   const logout = async () => {
     await authApi.logoutUser();
     setUser(null);
@@ -70,9 +77,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateUser = async (updated: User) => {
     setUser(updated);
-    const token = authApi.getStoredToken();
-    if (token) {
-      authApi.storeSession(token, updated);
+    if (user) {
+      authApi.storeSession(null, updated);
       const serverUser = await authApi.updateProfile({
         first_name: updated.first_name,
         last_name: updated.last_name,
@@ -101,6 +107,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closeAuthModal,
         sendOtp,
         verifyOtp,
+        sendSmsOtp,
+        verifySmsOtp,
         logout,
         updateUser,
       }}
