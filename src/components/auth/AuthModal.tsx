@@ -146,6 +146,10 @@ export const AuthModal: React.FC = () => {
       setErrorMessage(t('authErrorInvalidEmail'));
       return;
     }
+    if (channel === 'sms' && smsConfigured === false) {
+      setErrorMessage('SMS-Anmeldung ist derzeit nicht verfügbar. Bitte nutzen Sie den E-Mail-Code.');
+      return;
+    }
     if (channel === 'sms' && phone.trim().length < 7) {
       setErrorMessage('Bitte eine gültige Telefonnummer angeben.');
       return;
@@ -363,9 +367,12 @@ export const AuthModal: React.FC = () => {
                 className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'email' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'}`}>
                 E-Mail-Code
               </button>
-              <button type="button" onClick={() => setChannel('sms')}
-                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'sms' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'}`}>
-                SMS-Code
+              <button type="button" disabled={smsConfigured === false}
+                onClick={() => setChannel('sms')}
+                aria-disabled={smsConfigured === false}
+                title={smsConfigured === false ? 'SMS-Anmeldung ist derzeit nicht verfügbar' : undefined}
+                className={`flex-1 py-2 rounded-lg text-sm font-bold border ${channel === 'sms' ? 'bg-navy-900 text-white' : 'border-neutral-200 text-neutral-600'} ${smsConfigured === false ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                SMS-Code{smsConfigured === false ? ' (bald verfügbar)' : ''}
               </button>
             </div>
           )}
