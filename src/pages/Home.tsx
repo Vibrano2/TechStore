@@ -5,6 +5,7 @@ import { useProducts } from '../services/catalogueApi';
 import { ShoppingCart, Star, Heart, ArrowRight, ShieldCheck, Truck, RefreshCw, Zap } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useSEO } from '../utils/useSEO';
+import { NewYearPromo } from '../components/home/NewYearPromo';
 
 export const Home = () => {
   const { addToCart, addToWishlist, removeFromWishlist, wishlist, t } = useShop();
@@ -85,6 +86,9 @@ export const Home = () => {
           </p>
         </div>
       )}
+      {/* New Year promo (auto-hides after 1 Jan 2027 23:59 Berlin) */}
+      <NewYearPromo products={products} categories={popularCategories} t={t} />
+
       {/* Hero Section with Trust Guarantees */}
       <section className="bg-[#F6F8FB] relative overflow-hidden">
         <div className="container-custom py-10 md:py-16 grid md:grid-cols-2 gap-8 items-center relative z-10">
