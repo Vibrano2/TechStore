@@ -6,7 +6,7 @@ import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useProducts } from '../../services/catalogueApi';
 import { formatPrice } from '../../utils/formatPrice';
 import { LANGUAGES, type Language } from '../../i18n/translations';
-import logoSvg from '../../assets/SVG/logo.svg';
+import logoSvg from '../../assets/logo.webp';
 
 const AuthModal = lazy(() => import('../auth/AuthModal').then(m => ({ default: m.AuthModal })));
 const ChatbotWidget = lazy(() => import('../chat/ChatbotWidget').then(m => ({ default: m.ChatbotWidget })));

@@ -18,7 +18,7 @@ export function useSEO({
   description = DEFAULT_DESC,
   canonical,
   ogType = 'website',
-  ogImage = `${BASE_URL}/logo.svg`,
+  ogImage = `${BASE_URL}/logo.webp`,
   schema
 }: SEOProps) {
   useEffect(() => {

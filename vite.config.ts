@@ -6,23 +6,9 @@ export default defineConfig({
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 600,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
-            return 'vendor-react';
-          }
-          if (id.includes('node_modules/react-router') || id.includes('node_modules/@remix-run/')) {
-            return 'vendor-router';
-          }
-          if (id.includes('node_modules/lucide-react/')) {
-            return 'vendor-icons';
-          }
-          if (id.includes('src/data/mockProducts.ts')) {
-            return 'catalog-data';
-          }
-        }
-      }
-    }
+    // No manual vendor chunks: on the production host every request
+    // costs ~0.9s TTFB, so splitting React/router/icons into separate
+    // files multiplied first-load latency and caused a blank screen.
+    // Route-level lazy chunks still split per page.
   }
 })

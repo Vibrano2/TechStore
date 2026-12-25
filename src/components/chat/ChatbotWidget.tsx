@@ -22,7 +22,7 @@ import {
   getStoredChatHistory,
   saveStoredChatHistory
 } from '../../services/aiChatService';
-import logoSvg from '../../assets/SVG/logo.svg';
+import logoSvg from '../../assets/logo.webp';
 
 const getFormattedTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const makeMessageId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
