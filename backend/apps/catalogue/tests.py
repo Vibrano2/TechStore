@@ -27,6 +27,22 @@ class CatalogueAPITests(TestCase):
         self.assertEqual(response.data['count'], 1)
         self.assertEqual(response.data['results'][0]['name'], 'Apple iPhone 15')
 
+    def test_products_api_no_store_and_page_size(self):
+        # Regression 2026-12-25: host cached products API 30 days,
+        # browsers kept pre-activation empty catalogue.
+        for i in range(30):
+            Product.objects.create(
+                id=f'bulk-{i}', slug=f'bulk-{i}', name=f'Bulk {i}',
+                category=self.category, price=Decimal('10.00'),
+                currency='EUR', status='active')
+        res = self.client.get('/api/v1/products/?page_size=100')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res['Cache-Control'], 'no-store')
+        self.assertEqual(len(res.data['results']), 31)
+        self.assertIsNone(res.data['next'])
+        capped = self.client.get('/api/v1/products/?page_size=500')
+        self.assertLessEqual(len(capped.data['results']), 100)
+
     def test_retrieve_product_by_slug_and_id(self):
         # By slug
         res1 = self.client.get('/api/v1/products/apple-iphone-15/')

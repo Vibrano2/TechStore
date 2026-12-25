@@ -308,6 +308,11 @@ export const Category = () => {
 
   return (
     <div className="container-custom py-5 sm:py-6">
+      {catalogueStatus === 'loading' && (
+        <p className="text-sm text-neutral-600 font-medium mb-4" role="status">
+          Produkte werden geladen…
+        </p>
+      )}
       {catalogueStatus === 'error' && (
         <p className="text-sm text-status-error font-medium mb-4">
           Der Produktkatalog ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.
@@ -478,7 +483,9 @@ export const Category = () => {
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold text-navy-900 tracking-tight capitalize">{displayTitle}</h1>
               <span className="text-xs text-neutral-500 mt-0.5 block">
-                {filteredProducts.length} {t('productsFound')} {filteredProducts.length > ITEMS_PER_PAGE && `(Seite ${currentPage} von ${totalPages})`}
+                {catalogueStatus === 'loading'
+                  ? 'Produkte werden geladen…'
+                  : `${filteredProducts.length} ${t('productsFound')}`} {filteredProducts.length > ITEMS_PER_PAGE && `(Seite ${currentPage} von ${totalPages})`}
               </span>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -496,7 +503,11 @@ export const Category = () => {
             </div>
           </div>
 
-          {filteredProducts.length === 0 ? (
+          {catalogueStatus === 'loading' && filteredProducts.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200 shadow-2xs p-8" role="status">
+              <p className="text-navy-900 font-bold mb-2 text-base">Produkte werden geladen…</p>
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200 shadow-2xs p-8">
               <p className="text-navy-900 font-bold mb-2 text-base">{t('noProductsFound')}</p>
               <p className="text-xs text-neutral-500 mb-6 max-w-sm mx-auto">

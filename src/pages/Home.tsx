@@ -73,6 +73,11 @@ export const Home = () => {
 
   return (
     <div className="flex-1 bg-white">
+      {catalogueStatus === 'loading' && products.length === 0 && (
+        <div className="container-custom py-10 text-center" role="status">
+          <p className="text-neutral-600 font-medium">Produkte werden geladen…</p>
+        </div>
+      )}
       {catalogueStatus !== 'loading' && products.length === 0 && (
         <div className="container-custom py-10 text-center">
           <p className="text-neutral-600 font-medium">

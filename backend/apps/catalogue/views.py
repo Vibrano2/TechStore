@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from rest_framework import viewsets, filters, status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -27,19 +28,44 @@ from .serializers import (
 )
 
 
-class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+class CataloguePagination(PageNumberPagination):
+    # Storefront loads the whole (small) catalogue in one request;
+    # page_size is honoured up to a sane cap instead of the fixed
+    # 24/page waterfall (2026-12-25 empty-catalogue report).
+    page_size = 24
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
+class NoStoreCatalogueMixin:
+    """Catalogue API responses must never be HTTP-cached.
+
+    LiteSpeed was serving /api/v1/products/ with
+    'Cache-Control: public, max-age=2592000' (30 days), so a browser
+    that visited before products were activated kept the empty
+    response. Explicit no-store from Django wins over host defaults.
+    """
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response['Cache-Control'] = 'no-store'
+        return response
+
+
+class CategoryViewSet(NoStoreCatalogueMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Category.objects.all().prefetch_related('products')
     serializer_class = CategorySerializer
     lookup_field = 'slug'
 
 
-class BrandViewSet(viewsets.ReadOnlyModelViewSet):
+class BrandViewSet(NoStoreCatalogueMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Brand.objects.all()
     serializer_class = BrandSerializer
     lookup_field = 'slug'
 
 
-class ProductViewSet(viewsets.ReadOnlyModelViewSet):
+class ProductViewSet(NoStoreCatalogueMixin, viewsets.ReadOnlyModelViewSet):
+    pagination_class = CataloguePagination
     queryset = Product.objects.filter(status='active').select_related(
         'category', 'brand', 'emobility_compliance'
     ).prefetch_related('images', 'specifications', 'variants')

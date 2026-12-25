@@ -74,21 +74,62 @@ function mapProduct(raw: Record<string, unknown>): Product {
   };
 }
 
+const RETRY_DELAYS_MS = [400, 1200];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Catalogue reads bypass HTTP cache entirely: the host was serving
+// /api/v1/products/ as 'public, max-age=2592000', so a pre-activation
+// empty response could stick in a browser for 30 days
+// (2026-12-25 empty-catalogue report). Transient failures retry
+// twice with backoff before surfacing an error state.
+async function fetchCataloguePage(url: string): Promise<{ results: unknown[]; next: string | null }> {
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    try {
+      const res = await apiFetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const results = Array.isArray(data) ? data : data.results;
+      if (!Array.isArray(results)) throw new Error('Unexpected catalogue payload');
+      return {
+        results,
+        next: !Array.isArray(data) && typeof data.next === 'string' ? data.next : null,
+      };
+    } catch (err) {
+      lastError = err;
+      if (attempt < RETRY_DELAYS_MS.length) await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Catalogue request failed');
+}
+
+async function fetchAllProducts(firstUrl: string): Promise<Product[]> {
+  const products: Product[] = [];
+  let url: string | null = firstUrl;
+  while (url) {
+    const page = await fetchCataloguePage(url);
+    page.results.forEach((raw) => products.push(mapProduct(raw as Record<string, unknown>)));
+    url = page.next;
+  }
+  return products;
+}
+
 async function loadCatalogue(): Promise<void> {
   if (inflight) return inflight;
+  // Refetching an empty/error cache: show loading, never a stale
+  // "0 Produkte" while the retry is in flight.
+  if (cache.products.length === 0 && cache.status !== 'loading') {
+    cache = { products: [], status: 'loading' };
+    emit();
+  }
   inflight = (async () => {
     try {
-      const products: Product[] = [];
-      let url: string | null = `${API_BASE}/products/`;
-      while (url) {
-        const res = await apiFetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const results = Array.isArray(data) ? data : data.results;
-        if (!Array.isArray(results)) throw new Error('Unexpected catalogue payload');
-        results.forEach((raw) => products.push(mapProduct(raw)));
-        url = !Array.isArray(data) && typeof data.next === 'string' ? data.next : null;
-      }
+      // page_size=100: whole catalogue in one request (backend cap),
+      // following `next` only if it ever grows past that.
+      const products = await fetchAllProducts(`${API_BASE}/products/?page_size=100`);
       cache = { products, status: 'ready' };
     } catch {
       cache = { products: [], status: 'error' };
@@ -104,8 +145,13 @@ export function useProducts(): CatalogueState {
   const [state, setState] = useState<CatalogueState>(cache);
   useEffect(() => {
     listeners.add(setState);
-    if (cache.status === 'loading') void loadCatalogue();
-    else setState(cache);
+    // Never cache empty/error for the session: a fresh mount (route
+    // change, navigation back) refetches if we have no products.
+    if (cache.status !== 'ready' || cache.products.length === 0) {
+      void loadCatalogue();
+    } else {
+      setState(cache);
+    }
     return () => {
       listeners.delete(setState);
     };
@@ -115,7 +161,7 @@ export function useProducts(): CatalogueState {
 
 export async function fetchProductDetail(slugOrId: string): Promise<Product | null> {
   try {
-    const res = await apiFetch(`${API_BASE}/products/${encodeURIComponent(slugOrId)}/`);
+    const res = await apiFetch(`${API_BASE}/products/${encodeURIComponent(slugOrId)}/`, { cache: 'no-store' });
     if (!res.ok) return null;
     return mapProduct(await res.json());
   } catch {
@@ -138,18 +184,8 @@ export async function searchProducts(query: CatalogueQuery): Promise<Product[] |
   if (query.inStock) params.set('in_stock', 'true');
   if (query.onSale) params.set('on_sale', 'true');
   if (query.sort) params.set('sort', query.sort);
+  params.set('page_size', '100');
   try {
-    const products: Product[] = [];
-    let url: string | null = `${API_BASE}/products/?${params}`;
-    while (url) {
-      const res = await apiFetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const results = Array.isArray(data) ? data : data.results;
-      if (!Array.isArray(results)) return null;
-      results.forEach((raw: Record<string, unknown>) => products.push(mapProduct(raw)));
-      url = !Array.isArray(data) && typeof data.next === 'string' ? data.next : null;
-    }
-    return products;
+    return await fetchAllProducts(`${API_BASE}/products/?${params}`);
   } catch { return null; }
 }
