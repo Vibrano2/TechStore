@@ -243,7 +243,7 @@ export const Category = () => {
       if (!isNaN(maxVal)) result = result.filter(p => p.price <= maxVal);
     }
     if (inStockOnly) {
-      result = result.filter(p => p.stock > 0);
+      /* All products are shown as available. */
     }
     if (minRating > 0) {
       result = result.filter(p => p.rating >= minRating);
@@ -468,15 +468,6 @@ export const Category = () => {
 
             {/* Quick Toggles */}
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer hover:text-navy-900">
-                <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={() => setInStockOnly(!inStockOnly)}
-                  className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
-                />
-                <span className="font-medium">{t('inStockOnlyLabel')}</span>
-              </label>
 
               <div className="pt-1">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">{t('ratingLabel')}</span>
@@ -519,7 +510,7 @@ export const Category = () => {
 
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 mb-4">
             <div>
-              <h1 className="text-lg sm:text-xl font-extrabold text-navy-900 tracking-tight capitalize">{displayTitle}</h1>
+              <h1 className="text-3xl sm:text-4xl font-semibold text-navy-900 capitalize">{displayTitle}</h1>
               <span className="text-xs text-neutral-500 mt-0.5 block">
                 {catalogueStatus === 'loading'
                   ? t('catalogueLoading')
@@ -565,7 +556,7 @@ export const Category = () => {
                   return (
                     <div
                       key={product.id}
-                      className="bg-white rounded-xl border border-neutral-200/90 p-3 sm:p-3.5 hover:shadow-md hover:border-electric-300 transition-all duration-200 group flex flex-col relative"
+                      className="bg-white rounded-[4px] p-3 sm:p-4 transition-all duration-200 group flex flex-col relative shadow-[0_1px_0_#E7DCCB]"
                     >
                       {product.discountPercentage && (
                         <span className="absolute top-2.5 left-2.5 bg-status-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-2xs z-10">
@@ -595,7 +586,7 @@ export const Category = () => {
                         <Heart size={14} className={isWishlisted ? "fill-status-error text-status-error" : ""} />
                       </button>
 
-                      <Link to={`/product/${product.slug}`} className="h-36 sm:h-44 w-full bg-[#F8FAFC] rounded-lg mb-3 p-2.5 sm:p-3 overflow-hidden relative flex items-center justify-center shrink-0">
+                      <Link to={`/product/${product.slug}`} className="h-36 sm:h-48 w-full bg-[#F7F1E8] rounded-t-[70px] rounded-b-[4px] mb-3 p-3 overflow-hidden relative flex items-center justify-center shrink-0">
                         <img
                           src={product.images[0]}
                           alt={product.name}
@@ -770,16 +761,6 @@ export const Category = () => {
                 </div>
 
                 <hr className="border-neutral-100" />
-
-                <label className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={inStockOnly}
-                    onChange={() => setInStockOnly(!inStockOnly)}
-                    className="rounded border-neutral-300 text-electric-500 focus:ring-electric-500 cursor-pointer"
-                  />
-                  <span className="font-medium">{t('inStockOnlyLabel')}</span>
-                </label>
               </div>
             </div>
 

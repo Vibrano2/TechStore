@@ -1,52 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --color-navy-900: #0B1F33;
-  --color-electric-500: #D97706;
-  --color-electric-600: #B45309;
-  --color-gold-400: #FBBF24;
-  --color-gold-500: #F59E0B;
-  --color-gold-600: #D97706;
-  --color-gold-700: #B45309;
-  --color-germany-black: #111827;
-  --color-germany-red: #DC2626;
-  --color-germany-gold: #F59E0B;
-  --color-neutral-50: #F6F8FB;
-  --color-neutral-200: #E3E8EF;
-  --color-neutral-500: #667085;
-  --color-neutral-900: #111827;
-  --color-status-success: #15803D;
-  --color-status-warning: #D97706;
-  --color-status-error: #DC2626;
-  --font-sans: "Inter", sans-serif;
+  --color-navy-800: #2E2823;
+  --color-navy-900: #211D1A;
+  --color-electric-50: #F7ECEC;
+  --color-electric-100: #F0DCDC;
+  --color-electric-300: #C48B94;
+  --color-electric-500: #6D1F2C;
+  --color-electric-600: #571824;
+  --color-gold-400: #C48B94;
+  --color-gold-500: #6D1F2C;
+  --color-gold-600: #571824;
+  --color-gold-700: #571824;
+  --color-germany-black: #211D1A;
+  --color-germany-red: #6D1F2C;
+  --color-germany-gold: #C48B94;
+  --color-neutral-50: #FAF6F0;
+  --color-neutral-100: #F3ECE2;
+  --color-neutral-200: #E7DCCB;
+  --color-neutral-300: #D8C9B4;
+  --color-neutral-400: #A89A87;
+  --color-neutral-500: #776B5E;
+  --color-neutral-600: #574E45;
+  --color-neutral-700: #3E372F;
+  --color-neutral-900: #211D1A;
+  --color-status-success: #3F6B4F;
+  --color-status-warning: #6D1F2C;
+  --color-status-error: #8C2434;
+  --font-sans: "Jost", "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
 }
 
 @layer base {
-  body {
-    @apply bg-neutral-50 text-neutral-900 font-sans antialiased;
-  }
+  body { @apply bg-[#FAF6F0] text-neutral-900 font-sans antialiased; }
+  h1, h2 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+  ::selection { background: #6D1F2C; color: #fff; }
 }
 
 @layer components {
-  .container-custom {
-    @apply max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8;
-  }
-  
-  .btn-primary {
-    @apply bg-electric-500 text-white font-semibold rounded-[10px] hover:bg-electric-600 transition-colors px-6 py-2.5 flex items-center justify-center shadow-xs;
-  }
-  
-  .btn-secondary {
-    @apply bg-white text-navy-900 font-medium rounded-[10px] border border-navy-900 hover:bg-neutral-50 transition-colors px-6 py-2.5 flex items-center justify-center;
-  }
+  .container-custom { @apply max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8; }
+  .btn-primary { @apply bg-electric-500 text-white font-medium tracking-wide rounded-full hover:bg-electric-600 transition-colors px-7 py-3 flex items-center justify-center; }
+  .btn-secondary { @apply bg-white text-navy-900 font-medium tracking-wide rounded-full border border-neutral-300 hover:border-electric-500 hover:text-electric-500 transition-colors px-7 py-3 flex items-center justify-center; }
 }
 
 @layer utilities {
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 }

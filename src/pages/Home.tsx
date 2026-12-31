@@ -48,7 +48,7 @@ export const Home = () => {
     return (
       <div
         key={product.id}
-        className="border border-[#E3E8EF] rounded-2xl p-3.5 sm:p-5 flex flex-col hover:border-electric-500 hover:shadow-[0_10px_30px_rgba(15,91,216,0.08)] transition-all duration-300 bg-white relative group h-full"
+        className="rounded-[4px] p-3.5 sm:p-5 flex flex-col transition-all duration-300 bg-white relative group h-full shadow-[0_1px_0_#E7DCCB]"
       >
         {isPromoEligible(product) && (
           <span className="absolute top-4 left-4 z-10 bg-status-error text-white text-[11px] font-bold px-2.5 py-0.5 rounded shadow-xs">
@@ -66,7 +66,7 @@ export const Home = () => {
         >
           <Heart size={20} className={wishlisted ? 'fill-status-error text-status-error' : ''} />
         </button>
-        <Link to={`/product/${product.slug}`} className="mb-4 h-[160px] sm:h-[200px] w-full flex items-center justify-center overflow-hidden bg-neutral-50/50 rounded-xl p-3">
+        <Link to={`/product/${product.slug}`} className="mb-4 h-[160px] sm:h-[210px] w-full flex items-center justify-center overflow-hidden bg-[#F7F1E8] rounded-t-[90px] rounded-b-[4px] p-4">
           <img
             src={product.images[0]}
             alt={product.name}
@@ -94,28 +94,23 @@ export const Home = () => {
           )}
           <div className="mt-auto flex flex-col items-start gap-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold text-navy-900">{formatPrice(product.price)}</span>
+              <span className="text-xl font-semibold text-electric-500">{formatPrice(product.price)}</span>
               {isPromoEligible(product) && product.originalPrice && (
                 <span className="text-xs text-neutral-400 line-through">{formatPrice(product.originalPrice)}</span>
               )}
             </div>
-            <span className={`text-xs font-medium flex items-center gap-1.5 mt-0.5 ${product.stock > 0 ? 'text-status-success' : 'text-neutral-500'}`}>
-              <span className={`w-2 h-2 rounded-full inline-block ${product.stock > 0 ? 'bg-status-success' : 'bg-neutral-300'}`}></span>
-              {product.stock > 0 ? t('inStock') : t('outOfStock')}
-            </span>
           </div>
         </Link>
-        <div className="mt-4 pt-3 border-t border-neutral-100">
+        <div className="mt-4">
           <button
             onClick={(e) => {
               e.preventDefault();
               addToCart(product, 1);
             }}
-            disabled={product.stock <= 0}
-            className="w-full bg-electric-500 hover:bg-electric-600 disabled:bg-neutral-200 disabled:text-neutral-500 disabled:cursor-not-allowed text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+            className="w-full border border-navy-900 text-navy-900 hover:bg-electric-500 hover:border-electric-500 hover:text-white py-2.5 rounded-full font-medium tracking-wide text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ShoppingCart size={16} />
-            <span>{product.stock > 0 ? t('addToCart') : t('outOfStock')}</span>
+            <span>{t('addToCart')}</span>
           </button>
         </div>
       </div>
@@ -129,11 +124,11 @@ export const Home = () => {
     items: Product[],
     tinted = false,
   ) => items.length === 0 ? null : (
-    <section key={slug} className={`py-10 sm:py-12 border-t border-neutral-100 ${tinted ? 'bg-[#F8FAFC]' : 'bg-white'}`}>
+    <section key={slug} className={`py-12 sm:py-16 ${tinted ? 'bg-[#F3ECE2]' : 'bg-[#FAF6F0]'}`}>
       <div className="container-custom">
         <div className="flex justify-between items-end gap-4 mb-6 sm:mb-8">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-navy-900">{title}</h2>
+            <h2 className="text-[26px] md:text-4xl font-semibold text-navy-900">{title}</h2>
             <p className="text-sm text-neutral-500 mt-1">{subtitle}</p>
           </div>
           <Link to={`/category/${slug}`} className="text-electric-500 font-medium hover:underline flex items-center gap-1 text-sm shrink-0">
@@ -148,7 +143,7 @@ export const Home = () => {
   );
 
   return (
-    <div className="flex-1 bg-white">
+    <div className="flex-1 bg-[#FAF6F0]">
       {catalogueStatus === 'loading' && products.length === 0 && (
         <div className="container-custom py-10 text-center" role="status">
           <p className="text-neutral-600 font-medium">{t('catalogueLoading')}</p>
@@ -163,32 +158,25 @@ export const Home = () => {
       )}
 
       {/* Hero: wellness and gifts lead, not only electric products */}
-      <section className="bg-[#F6F8FB] relative overflow-hidden">
-        <div className="container-custom py-8 md:py-14 grid md:grid-cols-2 gap-6 md:gap-8 items-center relative z-10">
+      <section className="bg-[#FAF6F0] relative overflow-hidden border-b border-neutral-200">
+        <div className="container-custom py-6 md:py-14 grid md:grid-cols-2 gap-6 md:gap-8 items-center relative z-10">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 bg-amber-500/15 text-amber-900 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-4 border border-amber-500/30">
-              <span className="flex h-2.5 w-3.5 rounded-xs overflow-hidden border border-neutral-300">
-                <span className="h-full w-1/3 bg-[#111827]"></span>
-                <span className="h-full w-1/3 bg-[#DC2626]"></span>
-                <span className="h-full w-1/3 bg-[#F59E0B]"></span>
-              </span>
-              <span>{t('heroMixedBadge')}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-bold text-navy-900 leading-[1.15] mb-4 md:mb-6 tracking-tight">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-electric-500 mb-4">{t('heroMixedBadge')}</p>
+            <h1 className="text-[34px] sm:text-5xl lg:text-[64px] font-semibold text-navy-900 leading-[1.08] mb-4 md:mb-6">
               {t('heroMixedTitle')}
             </h1>
-            <p className="text-base md:text-lg text-neutral-600 mb-6 md:mb-8 max-w-md leading-relaxed">
+            <p className="text-[15px] md:text-lg text-neutral-600 mb-5 md:mb-8 max-w-md leading-relaxed">
               {t('heroMixedSubtitle')}
             </p>
             <div className="flex flex-wrap gap-3 md:gap-4 items-center">
-              <Link to="/category/wellness" className="bg-electric-500 text-white px-6 md:px-8 py-3.5 rounded-xl font-semibold hover:bg-electric-600 transition-colors shadow-sm">
+              <Link to="/category/wellness" className="bg-electric-500 text-white px-7 md:px-9 py-3.5 rounded-full font-medium tracking-wide hover:bg-electric-600 transition-colors">
                 {t('shopWellness')}
               </Link>
-              <Link to="/category/geschenke-fuer-paare" className="bg-white text-navy-900 border border-neutral-300 px-6 md:px-8 py-3.5 rounded-xl font-semibold hover:bg-neutral-50 transition-colors shadow-sm">
+              <Link to="/category/geschenke-fuer-paare" className="bg-transparent text-navy-900 border border-navy-900 px-7 md:px-9 py-3.5 rounded-full font-medium tracking-wide hover:bg-navy-900 hover:text-white transition-colors">
                 {t('shopCouples')}
               </Link>
             </div>
-            <div className="mt-6 md:mt-8 pt-5 md:pt-6 border-t border-neutral-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-neutral-600 font-medium">
+            <div className="mt-5 md:mt-8 pt-4 md:pt-6 border-t border-neutral-200/80 hidden sm:grid sm:grid-cols-4 gap-3 text-xs text-neutral-600 font-medium">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-status-success flex-shrink-0" />
                 <span>{t('trustWarranty24')}</span>
@@ -215,9 +203,9 @@ export const Home = () => {
                   <Link
                     key={product.id}
                     to={`/product/${product.slug}`}
-                    className={`group overflow-hidden rounded-2xl border border-[#E3E8EF] bg-white shadow-sm hover:border-electric-500 transition-colors ${index === 0 ? 'row-span-2' : ''}`}
+                    className={`group overflow-hidden rounded-t-[110px] rounded-b-[4px] bg-white transition-colors ${index === 0 ? 'row-span-2' : ''}`}
                   >
-                    <div className={`flex items-center justify-center bg-neutral-50 p-3 ${index === 0 ? 'h-[240px] sm:h-[330px]' : 'h-[112px] sm:h-[156px]'}`}>
+                    <div className={`flex items-center justify-center bg-[#F7F1E8] p-4 ${index === 0 ? 'h-[240px] sm:h-[330px]' : 'h-[112px] sm:h-[156px]'}`}>
                       <img
                         src={product.images[0]}
                         alt={product.name}
@@ -239,9 +227,9 @@ export const Home = () => {
               {heroLead && (
                 <Link
                   to={`/product/${heroLead.slug}`}
-                  className="mt-3 bg-white border border-[#E3E8EF] px-3.5 py-2 rounded-xl shadow-sm hover:border-electric-500 transition-all flex items-center gap-2.5 text-xs text-navy-900 font-semibold group max-w-[520px] mx-auto"
+                  className="mt-3 bg-navy-900 px-4 py-2.5 rounded-full transition-all flex items-center gap-2.5 text-xs text-white font-medium group max-w-[520px] mx-auto"
                 >
-                  <span className="w-2 h-2 rounded-full bg-status-success"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#C48B94]"></span>
                   <span>{t('highlightPill').replace('{product}', heroLead.name).replace('{price}', formatPrice(heroLead.price))}</span>
                   <ArrowRight size={13} className="text-electric-500 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
@@ -253,11 +241,11 @@ export const Home = () => {
 
       {/* Category tiles from the real catalogue, wellness first */}
       {categoryTiles.length > 0 && (
-        <section className="py-10 sm:py-12 border-t border-neutral-100">
+        <section className="py-12 sm:py-16 bg-[#FAF6F0]">
           <div className="container-custom">
             <div className="flex justify-between items-end gap-4 mb-6 sm:mb-8">
               <div>
-                <h2 className="text-2xl font-bold text-navy-900">{t('mixedCategoriesTitle')}</h2>
+                <h2 className="text-[26px] md:text-4xl font-semibold text-navy-900">{t('mixedCategoriesTitle')}</h2>
                 <p className="text-sm text-neutral-500 mt-1">{t('mixedCategoriesSubtitle')}</p>
               </div>
               <Link to="/category/all" className="text-electric-500 font-medium hover:underline flex items-center gap-1 text-sm shrink-0">
@@ -269,9 +257,9 @@ export const Home = () => {
                 <Link
                   key={cat.slug}
                   to={`/category/${cat.slug}`}
-                  className="flex flex-col bg-white border border-[#E3E8EF] rounded-[20px] hover:border-[#B8CEF5] hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-200 group overflow-hidden"
+                  className="flex flex-col bg-white rounded-t-[80px] rounded-b-[4px] hover:-translate-y-[3px] transition-all duration-200 group overflow-hidden"
                 >
-                  <div className="h-[120px] sm:h-[140px] w-full flex items-center justify-center bg-neutral-50 p-4">
+                  <div className="h-[120px] sm:h-[150px] w-full flex items-center justify-center bg-[#F7F1E8] p-4">
                     <img
                       src={cat.image}
                       alt={cat.imageAlt}
@@ -283,7 +271,7 @@ export const Home = () => {
                     />
                   </div>
                   <div className="flex flex-col items-center justify-center px-3 py-3.5 text-center">
-                    <span className="text-[#0B1F33] text-[15px] sm:text-[17px] font-medium leading-[1.25]">{t(cat.labelKey)}</span>
+                    <span className="text-navy-900 text-[15px] sm:text-[17px] font-medium leading-[1.25]">{t(cat.labelKey)}</span>
                     <span className="text-xs text-neutral-500 mt-1">{t('productsCount').replace('{count}', String(cat.count))}</span>
                   </div>
                 </Link>

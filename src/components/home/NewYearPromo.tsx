@@ -42,16 +42,16 @@ function useCountdown(target: Date) {
 const Confetti = () => (
   <svg className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 320">
     {[
-      [60, 40, '#F59E0B'], [150, 90, '#DC2626'], [240, 30, '#38BDF8'], [340, 110, '#FBBF24'],
-      [470, 45, '#F87171'], [590, 95, '#F59E0B'], [700, 35, '#7DD3FC'], [820, 105, '#FBBF24'],
-      [930, 50, '#DC2626'], [1040, 90, '#38BDF8'], [1140, 40, '#F59E0B'], [110, 210, '#7DD3FC'],
-      [300, 250, '#F87171'], [520, 230, '#FBBF24'], [760, 260, '#F59E0B'], [980, 220, '#F87171'],
-      [1120, 250, '#FBBF24'], [430, 160, '#38BDF8'], [880, 170, '#F59E0B'],
+      [60, 40, '#C48B94'], [150, 90, '#E8C9CE'], [240, 30, '#FAF6F0'], [340, 110, '#C48B94'],
+      [470, 45, '#E8C9CE'], [590, 95, '#C48B94'], [700, 35, '#FAF6F0'], [820, 105, '#C48B94'],
+      [930, 50, '#E8C9CE'], [1040, 90, '#FAF6F0'], [1140, 40, '#C48B94'], [110, 210, '#FAF6F0'],
+      [300, 250, '#E8C9CE'], [520, 230, '#C48B94'], [760, 260, '#C48B94'], [980, 220, '#E8C9CE'],
+      [1120, 250, '#C48B94'], [430, 160, '#FAF6F0'], [880, 170, '#C48B94'],
     ].map(([cx, cy, fill], i) => (
       <circle key={i} cx={cx} cy={cy} r={i % 3 === 0 ? 5 : 3.5} fill={fill as string} opacity="0.85" />
     ))}
     {[[180, 60], [640, 55], [1080, 70], [420, 270], [900, 280]].map(([cx, cy], i) => (
-      <g key={`burst-${i}`} stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" opacity="0.9">
+      <g key={`burst-${i}`} stroke="#C48B94" strokeWidth="2.5" strokeLinecap="round" opacity="0.9">
         {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
           const rad = (deg * Math.PI) / 180;
           return (
@@ -64,7 +64,7 @@ const Confetti = () => (
             />
           );
         })}
-        <circle cx={cx} cy={cy} r="3" fill="#FDE68A" stroke="none" />
+        <circle cx={cx} cy={cy} r="3" fill="#FAF6F0" stroke="none" />
       </g>
     ))}
   </svg>
@@ -102,19 +102,19 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
   return (
     <section aria-label={t('nyTitle')} className="bg-white">
       {/* Festive banner */}
-      <div className="relative overflow-hidden bg-[#0B1F33]">
+      <div className="relative overflow-hidden bg-navy-900">
         <Confetti />
         <div className="container-custom relative z-10 py-8 md:py-12 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-400/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[#E8C9CE]">
             <Sparkles size={14} aria-hidden="true" />
             <span>{t('nyBadge')}</span>
           </div>
           <h2 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tight text-white">
-            {t('nyTitle')} <span className="text-amber-400">2027</span>
+            {t('nyTitle')} <span className="text-[#E8C9CE]">2027</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm md:text-base text-neutral-300">{t('nySubtitle')}</p>
 
-          <div className="mt-6 flex items-center justify-center gap-2 text-amber-300">
+          <div className="mt-6 flex items-center justify-center gap-2 text-[#E8C9CE]">
             <Timer size={16} aria-hidden="true" />
             <span className="text-xs font-bold uppercase tracking-wide">{t('nyCountdownLabel')}</span>
           </div>
@@ -129,7 +129,7 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
           <p className="mt-3 text-xs text-neutral-400">{t('nyEnds')}</p>
           <Link
             to="/category/all"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#DC2626] px-7 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-[#B91C1C]"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-electric-500 px-7 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-electric-600"
           >
             {t('nyCta')} <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -139,11 +139,11 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
       {/* Promo rail, AliExpress style, brand colours */}
       {promoProducts.length > 0 && (
         <div className="container-custom py-6 md:py-8">
-          <div className="overflow-hidden rounded-3xl bg-[#DC2626] p-4 md:p-6">
+          <div className="overflow-hidden rounded-[4px] bg-electric-500 p-4 md:p-6">
             <div className="mb-4 flex items-end justify-between gap-4">
               <div>
                 <h3 className="text-xl md:text-2xl font-extrabold text-white">{t('nyRailTitle')}</h3>
-                <p className="text-xs md:text-sm text-red-100">{t('nyRailSubtitle')}</p>
+                <p className="text-xs md:text-sm text-white/80">{t('nyRailSubtitle')}</p>
               </div>
               <Link to="/category/all" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-white hover:underline">
                 {t('viewAll')} <ArrowRight size={16} aria-hidden="true" />
@@ -167,17 +167,14 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
                       className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                     {isPromoEligible(product) && (
-                      <span className="absolute left-2 top-2 rounded bg-[#0B1F33] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+                      <span className="absolute left-2 top-2 rounded bg-navy-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E8C9CE]">
                         {t('nyDealBadge')}
                       </span>
                     )}
                   </div>
                   <div className="p-3">
                     <div className="line-clamp-2 min-h-[36px] text-[13px] font-medium leading-snug text-navy-900">{product.name}</div>
-                    <div className={`mt-1 text-base font-extrabold ${isPromoEligible(product) ? 'text-[#DC2626]' : 'text-navy-900'}`}>{formatPrice(product.price)}</div>
-                    <div className="text-[11px] text-neutral-500">
-                      {product.stock > 0 ? t('inStock') : t('outOfStock')}
-                    </div>
+                    <div className={`mt-1 text-base font-extrabold ${isPromoEligible(product) ? 'text-electric-500' : 'text-navy-900'}`}>{formatPrice(product.price)}</div>
                   </div>
                 </Link>
               ))}
@@ -191,7 +188,7 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
               <Link
                 key={cat.id}
                 to={`/category/${cat.id}`}
-                className="flex w-[96px] shrink-0 flex-col items-center gap-2 rounded-2xl border border-[#E3E8EF] bg-white p-3 transition-all hover:border-[#B8CEF5] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)]"
+                className="flex w-[96px] shrink-0 flex-col items-center gap-2 rounded-2xl bg-white p-3 transition-all rounded-t-[40px] rounded-b-[4px]"
               >
                 <img src={cat.image} alt={cat.name} loading="lazy" decoding="async" width="56" height="56" className="h-14 w-14 object-contain" />
                 <span className="text-center text-xs font-medium leading-tight text-navy-900">{cat.name}</span>

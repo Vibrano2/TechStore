@@ -84,29 +84,18 @@ export const Layout = () => {
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
-      {/* German Flag Tricolor Ribbon */}
-      <div className="h-1.5 w-full flex shrink-0 shadow-xs" aria-hidden="true">
-        <div className="h-full flex-1 bg-[#111827]"></div>
-        <div className="h-full flex-1 bg-[#DC2626]"></div>
-        <div className="h-full flex-1 bg-[#F59E0B]"></div>
-      </div>
 
       {/* Top Announcement Bar */}
-      <div className="bg-white border-b border-neutral-200 text-neutral-600 text-xs py-2">
+      <div className="bg-electric-500 text-white/90 text-xs py-2">
         <div className="container-custom flex justify-between items-center">
           <div className="hidden md:flex items-center gap-6">
-            <span className="flex items-center gap-2 font-medium text-navy-900">
-              <span className="inline-flex items-center justify-center w-4 h-3 rounded-xs overflow-hidden border border-neutral-300">
-                <span className="h-full w-1/3 bg-[#111827]"></span>
-                <span className="h-full w-1/3 bg-[#DC2626]"></span>
-                <span className="h-full w-1/3 bg-[#F59E0B]"></span>
-              </span>
+            <span className="flex items-center gap-2 font-medium text-white tracking-wide">
               {t('germanSpecialistRetailer')}
             </span>
-            <span className="flex items-center gap-2"><Truck size={14} className="text-electric-500" /> {t('shippingNotice')}</span>
-            <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-electric-500" /> {t('warrantyNotice')}</span>
-            <span className="flex items-center gap-2"><CreditCard size={14} className="text-electric-500" /> {t('securePayment')}</span>
-            <span className="flex items-center gap-2"><RefreshCw size={14} className="text-electric-500" /> {t('returnPolicy')}</span>
+            <span className="flex items-center gap-2"><Truck size={14} className="text-[#E8C9CE]" /> {t('shippingNotice')}</span>
+            <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-[#E8C9CE]" /> {t('warrantyNotice')}</span>
+            <span className="flex items-center gap-2"><CreditCard size={14} className="text-[#E8C9CE]" /> {t('securePayment')}</span>
+            <span className="flex items-center gap-2"><RefreshCw size={14} className="text-[#E8C9CE]" /> {t('returnPolicy')}</span>
           </div>
           <div className="flex items-center gap-4 ml-auto">
             <div className="flex items-center gap-1.5 cursor-pointer hover:text-electric-500">
@@ -135,7 +124,7 @@ export const Layout = () => {
       </div>
 
       {/* Main Header */}
-      <header className="bg-white sticky top-0 z-50 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-b border-neutral-100">
+      <header className="bg-[#FAF6F0] sticky top-0 z-50 border-b border-neutral-200">
         <div className="container-custom py-4 flex items-center justify-between gap-6 md:gap-10">
           {/* Mobile Menu & Logo */}
           <div className="flex items-center gap-4">
@@ -146,7 +135,7 @@ export const Layout = () => {
             >
               <Menu size={24} />
             </button>
-            <Link to="/" className="text-2xl md:text-[28px] font-bold text-navy-900 tracking-tight flex items-center gap-2.5 group">
+            <Link to="/" className="text-2xl md:text-[30px] font-serif font-semibold text-navy-900 tracking-tight flex items-center gap-2.5 group">
               <img
                 src={logoSvg}
                 alt={t('technikweltLogoAlt')}
@@ -155,14 +144,6 @@ export const Layout = () => {
                 height="36"
               />
               <span>TechnikWelt<span className="text-electric-500">.</span></span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 bg-[#F6F8FB] text-navy-900 text-[11px] font-bold px-2 py-0.5 rounded-full border border-neutral-200/90 tracking-wide">
-                <span className="inline-flex h-2 w-3 rounded-xs overflow-hidden border border-neutral-300/80">
-                  <span className="h-full w-1/3 bg-[#111827]"></span>
-                  <span className="h-full w-1/3 bg-[#DC2626]"></span>
-                  <span className="h-full w-1/3 bg-[#F59E0B]"></span>
-                </span>
-                DE
-              </span>
             </Link>
           </div>
 
@@ -178,7 +159,7 @@ export const Layout = () => {
                   setIsSearchOpen(true);
                 }}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full pl-5 pr-14 py-3 rounded-full border border-[#E3E8EF] focus:outline-none focus:border-electric-500 focus:ring-4 focus:ring-electric-500/10 bg-[#F6F8FB] focus:bg-white transition-all text-sm font-medium"
+                className="w-full pl-5 pr-14 py-3 rounded-full border border-neutral-300 focus:outline-none focus:border-electric-500 bg-white transition-all text-sm"
               />
               {searchTerm && (
                 <button
@@ -316,42 +297,42 @@ export const Layout = () => {
         </div>
 
         {/* Desktop Categories */}
-        <div className="bg-navy-900 hidden md:block border-t border-navy-800">
+        <div className="bg-[#FAF6F0] hidden md:block border-t border-neutral-200">
           <div className="container-custom">
-            <nav className="flex items-center text-[14px] font-semibold text-white/90 overflow-x-auto scrollbar-hide">
-              <Link to="/category/all" className="flex items-center gap-2 py-3.5 px-4 lg:px-5 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap"><Menu size={18} /> {t('allCategories')}</Link>
-              <Link to="/category/wellness" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('wellness')}</Link>
-              <Link to="/category/geschenke-fuer-paare" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('couplesGifts')}</Link>
-              <Link to="/category/beauty" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('beauty')}</Link>
-              <Link to="/category/schmuck" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('jewellery')}</Link>
-              <Link to="/category/smartphones" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('smartphones')}</Link>
-              <Link to="/category/computer" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('computers')}</Link>
-              <Link to="/category/gaming" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('gaming')}</Link>
-              <Link to="/category/tv-video" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('tvVideo')}</Link>
-              <Link to="/category/audio" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('audio')}</Link>
-              <Link to="/category/e-mobility" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('eMobility')}</Link>
-              <Link to="/category/smart-home" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('smartHome')}</Link>
-              <Link to="/category/haushalt" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('household')}</Link>
-              <Link to="/category/recovery" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('recovery')}</Link>
-              <Link to="/category/zubehor" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('accessories')}</Link>
+            <nav className="flex items-center text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-700 overflow-x-auto scrollbar-hide">
+              <Link to="/category/all" className="flex items-center gap-2 py-3.5 px-4 lg:px-5 hover:text-electric-500 transition-colors whitespace-nowrap"><Menu size={18} /> {t('allCategories')}</Link>
+              <Link to="/category/wellness" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('wellness')}</Link>
+              <Link to="/category/geschenke-fuer-paare" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('couplesGifts')}</Link>
+              <Link to="/category/beauty" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('beauty')}</Link>
+              <Link to="/category/schmuck" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('jewellery')}</Link>
+              <Link to="/category/smartphones" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('smartphones')}</Link>
+              <Link to="/category/computer" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('computers')}</Link>
+              <Link to="/category/gaming" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('gaming')}</Link>
+              <Link to="/category/tv-video" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('tvVideo')}</Link>
+              <Link to="/category/audio" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('audio')}</Link>
+              <Link to="/category/e-mobility" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('eMobility')}</Link>
+              <Link to="/category/smart-home" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('smartHome')}</Link>
+              <Link to="/category/haushalt" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('household')}</Link>
+              <Link to="/category/recovery" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('recovery')}</Link>
+              <Link to="/category/zubehor" className="py-3.5 px-3 lg:px-4 hover:text-electric-500 transition-colors whitespace-nowrap">{t('accessories')}</Link>
               <div className="flex-1 min-w-[1rem]"></div>
-              <Link to="/angebote" className="py-3.5 px-4 lg:px-5 text-status-error hover:text-red-400 hover:bg-white/5 transition-colors whitespace-nowrap flex items-center gap-1 shrink-0">{t('deals')}</Link>
+              <Link to="/angebote" className="py-3.5 px-4 lg:px-5 text-electric-500 hover:text-electric-600 transition-colors whitespace-nowrap flex items-center gap-1 shrink-0">{t('deals')}</Link>
             </nav>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 bg-neutral-50">
+      <main className="flex-1 bg-[#FAF6F0]">
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="bg-navy-900 text-neutral-200 pt-16 pb-24 md:pb-8">
+      <footer className="bg-navy-900 text-neutral-200 pt-16 pb-24 md:pb-8 mt-0">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8 border-b border-navy-800 pb-12 mb-8">
             <div>
-              <Link to="/" className="text-white text-2xl font-bold mb-6 tracking-tight flex items-center gap-2.5 group">
+              <Link to="/" className="text-white text-[28px] font-serif font-semibold mb-6 tracking-tight flex items-center gap-2.5 group">
                 <div className="w-8 h-8 bg-white rounded-lg p-1 flex items-center justify-center shadow-sm shrink-0 transition-transform duration-200 group-hover:scale-105">
                   <img
                     src={logoSvg}
@@ -414,7 +395,7 @@ export const Layout = () => {
               <span className="flex h-3 w-5 rounded-xs overflow-hidden border border-neutral-700">
                 <span className="h-full w-1/3 bg-[#111827]"></span>
                 <span className="h-full w-1/3 bg-[#DC2626]"></span>
-                <span className="h-full w-1/3 bg-[#F59E0B]"></span>
+                <span className="h-full w-1/3 bg-[#C48B94]"></span>
               </span>
               <span className="font-medium text-neutral-300">{t('statutoryWarrantyNotice')}</span>
             </div>
@@ -434,7 +415,7 @@ export const Layout = () => {
       </footer>
 
       {/* Mobile Bottom Navigation */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 py-2 px-4 z-50">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#FAF6F0] border-t border-neutral-200 py-2 px-4 z-50">
         <div className="flex justify-between items-center text-xs text-neutral-500">
           <Link to="/" className="flex flex-col items-center hover:text-electric-500">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mb-1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>

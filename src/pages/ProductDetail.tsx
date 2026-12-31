@@ -1,7 +1,7 @@
 import { formatPrice } from '../utils/formatPrice';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Heart, Shield, Truck, AlertCircle } from 'lucide-react';
+import { Heart, Shield, Truck } from 'lucide-react';
 import { useProducts, fetchProductDetail } from '../services/catalogueApi';
 import type { Product } from '../types';
 import { useShop } from '../context/ShopContext';
@@ -179,7 +179,7 @@ export const ProductDetail = () => {
         url: `https://technikwelt.shop/product/${product.slug}`,
         priceCurrency: 'EUR',
         price: product.price,
-        availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition'
       },
       ...(product.reviewCount > 0 ? {
@@ -212,7 +212,7 @@ export const ProductDetail = () => {
 
   const isFavorite = wishlist.some(p => p.id === product.id);
   const categoryLabel = CATEGORY_LABEL_KEYS[product.category] ? t(CATEGORY_LABEL_KEYS[product.category]) : product.category;
-  const isOutOfStock = product.stock <= 0;
+  const isOutOfStock = false; // Owner: all products available in UI. Backend stock unchanged.
   const activeImage = selectedImage && product.images.includes(selectedImage)
     ? selectedImage
     : (product.images[0] || '');
@@ -229,7 +229,7 @@ export const ProductDetail = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
         <div className="flex flex-col gap-4">
-          <div className="aspect-square bg-white rounded-2xl border border-neutral-200 p-8 flex items-center justify-center relative shadow-xs">
+          <div className="aspect-square bg-[#F7F1E8] rounded-t-[160px] rounded-b-[4px] p-8 flex items-center justify-center relative">
              {product.discountPercentage && (
                 <span className="absolute top-4 left-4 bg-status-error text-white text-xs font-bold px-3 py-1 rounded shadow-sm z-10">
                   -{product.discountPercentage}%
@@ -274,7 +274,7 @@ export const ProductDetail = () => {
         <div className="flex flex-col">
           <div className="mb-6">
             <span className="text-sm font-medium text-neutral-500 mb-2 block">{product.brand}</span>
-            <h1 className="text-3xl font-bold text-navy-900 mb-4">{product.name}</h1>
+            <h1 className="text-3xl md:text-[40px] leading-tight font-semibold text-navy-900 mb-4">{product.name}</h1>
             <div className="flex items-center gap-4">
               {product.reviewCount > 0 ? (
               <>
@@ -309,7 +309,7 @@ export const ProductDetail = () => {
 
           <div className="mb-6 pb-6 border-b border-neutral-200">
             <div className="flex items-end gap-4 mb-2">
-              <span className="text-4xl font-bold text-navy-900">{formatPrice(product.price, language)}</span>
+              <span className="text-4xl font-semibold text-electric-500">{formatPrice(product.price, language)}</span>
               {product.originalPrice && (
                 <span className="text-lg text-neutral-500 line-through mb-1">{formatPrice(product.originalPrice, language)}</span>
               )}
@@ -358,15 +358,10 @@ export const ProductDetail = () => {
           })()}
 
           <div className="mb-8 space-y-4">
-            {isOutOfStock ? (
-              <div className="flex items-center gap-2 text-sm text-status-error font-semibold bg-red-50 p-3 rounded-xl border border-red-200">
-                <AlertCircle size={18} className="shrink-0" />
-                <span>{t('pdpUnavailableSoldOut')}</span>
-              </div>
-            ) : (
+            {!isOutOfStock && (
               <div className="flex items-center gap-3 text-sm text-status-success font-medium">
                 <span className="w-2 h-2 rounded-full bg-status-success"></span>
-                {t('inStock')} ({product.stock} {t('piecesAvailable')})
+                {t('inStock')}
               </div>
             )}
             <div className="flex items-center gap-3 text-sm text-neutral-600">
@@ -395,8 +390,8 @@ export const ProductDetail = () => {
                 type="button"
                 className="px-4 py-3 text-neutral-500 hover:text-electric-500 cursor-pointer disabled:opacity-40"
                 aria-label={t('quantityIncrease')}
-                onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                disabled={isOutOfStock || quantity >= product.stock}
+                onClick={() => setQuantity(Math.min(99, quantity + 1))}
+                disabled={quantity >= 99}
               >
                 +
               </button>
@@ -407,7 +402,7 @@ export const ProductDetail = () => {
               className="flex-1 btn-primary text-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               onClick={() => addToCart(product, quantity)}
             >
-              {isOutOfStock ? t('pdpSoldOut') : t('addToCart')}
+              {t('addToCart')}
             </button>
             <button
               type="button"

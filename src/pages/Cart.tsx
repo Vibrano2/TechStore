@@ -35,7 +35,7 @@ export const Cart = () => {
       <div className="flex flex-col lg:flex-row gap-8">
         <div className="flex-1 space-y-4">
           {cart.map((item) => (
-            <div key={`${item.product.id}-${item.variantId || 'default'}`} className="bg-white rounded-xl border border-neutral-200 p-4 flex gap-4 items-start sm:items-center">
+            <div key={`${item.product.id}-${item.variantId || 'default'}`} className="bg-white rounded-[4px] p-4 flex gap-4 items-start sm:items-center shadow-[0_1px_0_#E7DCCB]">
               <Link to={`/product/${item.product.slug}`} className="w-24 h-24 shrink-0 bg-neutral-50 rounded-lg p-2">
                 <img src={item.product.images[0]} alt={item.product.name} className="w-full h-full object-contain" />
               </Link>
@@ -54,7 +54,7 @@ export const Cart = () => {
                 <div className="flex items-center border border-neutral-200 rounded-lg bg-white overflow-hidden">
                   <button aria-label={t('quantityDecrease')} className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.max(1, item.quantity - 1), item.variantId)}>-</button>
                   <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
-                  <button aria-label={t('quantityIncrease')} className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.min(item.product.stock, item.quantity + 1), item.variantId)}>+</button>
+                  <button aria-label={t('quantityIncrease')} className="px-3 py-1 text-neutral-500 hover:text-electric-500 hover:bg-neutral-50" onClick={() => updateQuantity(item.product.id, Math.min(99, item.quantity + 1), item.variantId)}>+</button>
                 </div>
                 <button
                   aria-label={t('cartRemoveItem')}
@@ -70,7 +70,7 @@ export const Cart = () => {
         </div>
 
         <div className="w-full lg:w-80 shrink-0">
-          <div className="bg-white rounded-xl border border-neutral-200 p-6 sticky top-24">
+          <div className="bg-white rounded-[4px] p-6 sticky top-24 shadow-[0_1px_0_#E7DCCB]">
             <h2 className="text-lg font-bold text-navy-900 mb-6">{t('cartSummaryTitle')}</h2>
 
             <div className="space-y-3 text-sm mb-6 pb-6 border-b border-neutral-200">

@@ -171,10 +171,10 @@ export const Compare = () => {
                     </div>
                     <div className="text-neutral-500 font-normal">{p.brand}</div>
                     <div className="text-lg font-bold text-navy-900 mt-1">{formatPrice(Number(p.price), language)}</div>
-                    <div className="font-normal text-xs mt-1">{Number(p.stock) > 0 ? t('inStock') : t('pdpSoldOut')}</div>
-                    <button disabled={Number(p.stock) <= 0}
+                    <div className="font-normal text-xs mt-1 text-status-success">{t('inStock')}</div>
+                    <button
                       onClick={() => addToCart({ ...p, price: Number(p.price), images: p.images || [], specifications: {}, badges: [] } as any, 1)}
-                      className="btn-primary px-4 py-2 mt-3 text-xs disabled:opacity-50">{t('addToCart')}</button>
+                      className="btn-primary px-4 py-2 mt-3 text-xs">{t('addToCart')}</button>
                   </th>
                 ))}
               </tr>
