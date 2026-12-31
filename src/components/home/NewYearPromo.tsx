@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Timer } from 'lucide-react';
 import { formatPrice } from '../../utils/formatPrice';
 import type { Product } from '../../types';
+import { isPromoEligible } from '../../lib/homeCatalogue';
 
 // New Year campaign end: 1 Jan 2027, 23:59 Europe/Berlin (CET, UTC+1).
 // Change this constant to run the promo again. After this moment the
@@ -165,13 +166,15 @@ export const NewYearPromo = ({ products, categories, t }: Props) => {
                       height="130"
                       className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />
-                    <span className="absolute left-2 top-2 rounded bg-[#0B1F33] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-                      {t('nyDealBadge')}
-                    </span>
+                    {isPromoEligible(product) && (
+                      <span className="absolute left-2 top-2 rounded bg-[#0B1F33] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+                        {t('nyDealBadge')}
+                      </span>
+                    )}
                   </div>
                   <div className="p-3">
                     <div className="line-clamp-2 min-h-[36px] text-[13px] font-medium leading-snug text-navy-900">{product.name}</div>
-                    <div className="mt-1 text-base font-extrabold text-[#DC2626]">{formatPrice(product.price)}</div>
+                    <div className={`mt-1 text-base font-extrabold ${isPromoEligible(product) ? 'text-[#DC2626]' : 'text-navy-900'}`}>{formatPrice(product.price)}</div>
                     <div className="text-[11px] text-neutral-500">
                       {product.stock > 0 ? t('inStock') : t('outOfStock')}
                     </div>

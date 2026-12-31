@@ -25,8 +25,18 @@ const categorySlugMap: Record<string, string> = {
   'zubehoer': 'Zubehör',
   'zubehör': 'Zubehör',
   'gaming': 'Gaming & Konsolen',
-  'beauty': 'Beauty & Pflege-Technik',
-  'wellness': 'Wellness & Entspannung',
+  'beauty': 'Beauty',
+  'wellness': 'Wellness',
+  'geschenke-fuer-paare': 'Geschenke für Paare',
+  'couples': 'Geschenke für Paare',
+  'schmuck': 'Schmuck',
+  'jewellery': 'Schmuck',
+  'kueche': 'Küche',
+  'schlaf': 'Schlaf',
+  'reisen': 'Reisen',
+  'technik': 'Technik',
+  'auto': 'Auto',
+  'haustiere': 'Haustiere',
   'recovery': 'Recovery & Sport-Regeneration',
   'pro-equipment': 'Profi-Equipment & 3D-Druck',
 };
@@ -52,6 +62,16 @@ const categorySlugLabelKey: Record<string, string> = {
   'gaming': 'gaming',
   'beauty': 'beauty',
   'wellness': 'wellness',
+  'geschenke-fuer-paare': 'couplesGifts',
+  'couples': 'couplesGifts',
+  'schmuck': 'jewellery',
+  'jewellery': 'jewellery',
+  'kueche': 'kitchen',
+  'schlaf': 'sleep',
+  'reisen': 'travel',
+  'technik': 'techCategory',
+  'auto': 'car',
+  'haustiere': 'pets',
   'recovery': 'recovery',
   'pro-equipment': 'proEquipment',
 };
@@ -163,15 +183,9 @@ export const Category = () => {
         return text.includes('gaming') || text.includes('switch') || text.includes('ps5') || text.includes('xbox') || text.includes('gamepad') || text.includes('controller') || text.includes('stream deck') || text.includes('geforce') || text.includes('rtx');
       });
     } else if (cleanSlug === 'beauty') {
-      prods = catalogueProducts.filter(p => {
-        const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
-        return text.includes('beauty') || text.includes('facial') || text.includes('led mask') || text.includes('lichttherapie') || text.includes('ipl') || text.includes('haartrockner') || text.includes('hair') || text.includes('gesichts') || text.includes('hifu') || text.includes('microneedling') || text.includes('haut');
-      });
+      prods = catalogueProducts.filter(p => ['Beauty', 'Beauty & Pflege-Technik'].includes(p.category));
     } else if (cleanSlug === 'wellness') {
-      prods = catalogueProducts.filter(p => {
-        const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
-        return text.includes('massage') || text.includes('wellness') || text.includes('entspannung') || text.includes('matte') || text.includes('shiatsu') || text.includes('wärme') || text.includes('fußmassage');
-      });
+      prods = catalogueProducts.filter(p => ['Wellness', 'Wellness & Entspannung'].includes(p.category));
     } else if (cleanSlug === 'recovery') {
       prods = catalogueProducts.filter(p => {
         const text = `${p.name} ${p.shortDescription} ${p.description}`.toLowerCase();
@@ -291,11 +305,13 @@ export const Category = () => {
   });
 
   const subcategoryPills = useMemo(() => {
-    if (['haushalt', 'beauty', 'wellness', 'recovery'].includes(cleanSlug || '')) {
+    if (['haushalt', 'beauty', 'wellness', 'recovery', 'geschenke-fuer-paare', 'schmuck'].includes(cleanSlug || '')) {
       return [
-        { label: t('allHousehold'), slug: 'haushalt' },
-        { label: t('beauty'), slug: 'beauty' },
         { label: t('wellness'), slug: 'wellness' },
+        { label: t('couplesGifts'), slug: 'geschenke-fuer-paare' },
+        { label: t('beauty'), slug: 'beauty' },
+        { label: t('jewellery'), slug: 'schmuck' },
+        { label: t('allHousehold'), slug: 'haushalt' },
         { label: t('recovery'), slug: 'recovery' },
       ];
     }
@@ -309,6 +325,10 @@ export const Category = () => {
     if (cleanSlug === 'all') {
       return [
         { label: t('allProductsTitle'), slug: 'all' },
+        { label: t('wellness'), slug: 'wellness' },
+        { label: t('couplesGifts'), slug: 'geschenke-fuer-paare' },
+        { label: t('beauty'), slug: 'beauty' },
+        { label: t('jewellery'), slug: 'schmuck' },
         { label: t('smartphones'), slug: 'smartphones' },
         { label: t('computers'), slug: 'computer' },
         { label: t('gaming'), slug: 'gaming' },

@@ -28,7 +28,17 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
   'Zubehör': 'accessories',
   'Gaming & Konsolen': 'gaming',
   'Beauty & Pflege-Technik': 'beauty',
+  'Beauty': 'beauty',
   'Wellness & Entspannung': 'wellness',
+  'Wellness': 'wellness',
+  'Geschenke für Paare': 'couplesGifts',
+  'Schmuck': 'jewellery',
+  'Küche': 'kitchen',
+  'Schlaf': 'sleep',
+  'Reisen': 'travel',
+  'Technik': 'techCategory',
+  'Auto': 'car',
+  'Haustiere': 'pets',
   'Sport & Recovery': 'recovery',
   'Recovery & Sport-Regeneration': 'recovery',
   'Profi-Equipment & 3D-Druck': 'proEquipment',
@@ -310,6 +320,10 @@ export const Layout = () => {
           <div className="container-custom">
             <nav className="flex items-center text-[14px] font-semibold text-white/90 overflow-x-auto scrollbar-hide">
               <Link to="/category/all" className="flex items-center gap-2 py-3.5 px-4 lg:px-5 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap"><Menu size={18} /> {t('allCategories')}</Link>
+              <Link to="/category/wellness" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('wellness')}</Link>
+              <Link to="/category/geschenke-fuer-paare" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('couplesGifts')}</Link>
+              <Link to="/category/beauty" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('beauty')}</Link>
+              <Link to="/category/schmuck" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('jewellery')}</Link>
               <Link to="/category/smartphones" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('smartphones')}</Link>
               <Link to="/category/computer" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('computers')}</Link>
               <Link to="/category/gaming" className="py-3.5 px-3 lg:px-4 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap">{t('gaming')}</Link>
@@ -356,6 +370,10 @@ export const Layout = () => {
             <div>
               <h4 className="text-white font-semibold mb-5 text-[15px] tracking-wide">{t('categories')}</h4>
               <ul className="space-y-3 text-sm text-neutral-400 font-medium">
+                <li><Link to="/category/wellness" className="hover:text-electric-500 transition-colors">{t('wellness')}</Link></li>
+                <li><Link to="/category/geschenke-fuer-paare" className="hover:text-electric-500 transition-colors">{t('couplesGifts')}</Link></li>
+                <li><Link to="/category/beauty" className="hover:text-electric-500 transition-colors">{t('beauty')}</Link></li>
+                <li><Link to="/category/schmuck" className="hover:text-electric-500 transition-colors">{t('jewellery')}</Link></li>
                 <li><Link to="/category/smartphones" className="hover:text-electric-500 transition-colors">{t('smartphones')}</Link></li>
                 <li><Link to="/category/computer" className="hover:text-electric-500 transition-colors">{t('computers')}</Link></li>
                 <li><Link to="/category/gaming" className="hover:text-electric-500 transition-colors">{t('gaming')}</Link></li>
