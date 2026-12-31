@@ -1,0 +1,4246 @@
+[
+ {
+  "id": "bea-gold-tone-charm-necklace",
+  "slug": "beaumont-gold-tone-charm-necklace",
+  "name": "Goldfarbene Charm Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 69.99,
+  "stock": 0,
+  "short_description": "Drei kleine Anhänger tragen mehr Bedeutung als ein großer.",
+  "description": "Drei kleine Anhänger tragen mehr Bedeutung als ein großer. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-gold-tone-charm-necklace-1.jpg",
+   "/products/beaumont-gold-tone-charm-necklace-2.jpg",
+   "/products/beaumont-gold-tone-charm-necklace-3.jpg",
+   "/products/beaumont-gold-tone-charm-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-GOLD-TONE-CHARM-NECKLACE",
+   "Lieferumfang": "Gold-tone charm necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-gold-tone-charm-necklace-v1",
+    "name": "Gold-tone chain",
+    "sku": "BEA-GOLD-TONE-CHARM-NECKLACE",
+    "price": 69.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-crystal-tennis-necklace",
+  "slug": "beaumont-crystal-tennis-necklace",
+  "name": "Kristall Tenniskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 119.99,
+  "stock": 0,
+  "short_description": "Eine volle Kristalllinie verwandelt ein schlichtes Kleid in einen Anlass.",
+  "description": "Eine volle Kristalllinie verwandelt ein schlichtes Kleid in einen Anlass. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-crystal-tennis-necklace-1.jpg",
+   "/products/beaumont-crystal-tennis-necklace-2.jpg",
+   "/products/beaumont-crystal-tennis-necklace-3.jpg",
+   "/products/beaumont-crystal-tennis-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-CRYSTAL-TENNIS-NECKLACE",
+   "Lieferumfang": "Crystal tennis necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-crystal-tennis-necklace-v1",
+    "name": "Silver-tone",
+    "sku": "BEA-CRYSTAL-TENNIS-NECKLACE",
+    "price": 119.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-layered-gold-tone-chain-necklace",
+  "slug": "beaumont-layered-gold-tone-chain-necklace",
+  "name": "Mehrlagige Goldfarbene Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 59.99,
+  "stock": 0,
+  "short_description": "Drei Ketten von Hand zu schichten braucht Geduld. Diese ist bereit.",
+  "description": "Drei Ketten von Hand zu schichten braucht Geduld. Diese ist bereit. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-layered-gold-tone-chain-necklace-1.jpg",
+   "/products/beaumont-layered-gold-tone-chain-necklace-2.jpg",
+   "/products/beaumont-layered-gold-tone-chain-necklace-3.jpg",
+   "/products/beaumont-layered-gold-tone-chain-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-LAYERED-GOLD-TONE-CHAIN-NECKLACE",
+   "Lieferumfang": "Layered gold-tone chain necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-layered-gold-tone-chain-necklace-v1",
+    "name": "Gold-tone, three layers",
+    "sku": "BEA-LAYERED-GOLD-TONE-CHAIN-NECKLACE",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-cross-crystal-pendant-necklace",
+  "slug": "beaumont-cross-crystal-pendant-necklace",
+  "name": "Kreuz Kristall Anhänger Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 64.99,
+  "stock": 0,
+  "short_description": "Ein kleines Kreuz mit Kristallen, jeden Tag nah getragen.",
+  "description": "Ein kleines Kreuz mit Kristallen, jeden Tag nah getragen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-cross-crystal-pendant-necklace-1.jpg",
+   "/products/beaumont-cross-crystal-pendant-necklace-2.jpg",
+   "/products/beaumont-cross-crystal-pendant-necklace-3.jpg",
+   "/products/beaumont-cross-crystal-pendant-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-CROSS-CRYSTAL-PENDANT-NECKLACE",
+   "Lieferumfang": "Cross crystal pendant necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-cross-crystal-pendant-necklace-v1",
+    "name": "Silver-tone chain",
+    "sku": "BEA-CROSS-CRYSTAL-PENDANT-NECKLACE",
+    "price": 64.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-circle-crystal-pendant-necklace",
+  "slug": "beaumont-circle-crystal-pendant-necklace",
+  "name": "Kreis Kristall Anhänger Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 79.99,
+  "stock": 0,
+  "short_description": "Ein voller Kristallkreis rahmt ein Dekolleté wie nichts anderes.",
+  "description": "Ein voller Kristallkreis rahmt ein Dekolleté wie nichts anderes. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-circle-crystal-pendant-necklace-1.jpg",
+   "/products/beaumont-circle-crystal-pendant-necklace-2.jpg",
+   "/products/beaumont-circle-crystal-pendant-necklace-3.jpg",
+   "/products/beaumont-circle-crystal-pendant-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-CIRCLE-CRYSTAL-PENDANT-NECKLACE",
+   "Lieferumfang": "Circle crystal pendant necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-circle-crystal-pendant-necklace-v1",
+    "name": "Gold-tone chain",
+    "sku": "BEA-CIRCLE-CRYSTAL-PENDANT-NECKLACE",
+    "price": 79.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-heart-crystal-pendant-necklace",
+  "slug": "beaumont-heart-crystal-pendant-necklace",
+  "name": "Herz Kristall Anhänger Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 69.99,
+  "stock": 0,
+  "short_description": "Manche Geschenke sollten es klar sagen, in Kristall.",
+  "description": "Manche Geschenke sollten es klar sagen, in Kristall. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-heart-crystal-pendant-necklace-1.jpg",
+   "/products/beaumont-heart-crystal-pendant-necklace-2.jpg",
+   "/products/beaumont-heart-crystal-pendant-necklace-3.jpg",
+   "/products/beaumont-heart-crystal-pendant-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-HEART-CRYSTAL-PENDANT-NECKLACE",
+   "Lieferumfang": "Heart crystal pendant necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-heart-crystal-pendant-necklace-v1",
+    "name": "Silver-tone chain",
+    "sku": "BEA-HEART-CRYSTAL-PENDANT-NECKLACE",
+    "price": 69.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pearl-look-drop-necklace",
+  "slug": "beaumont-pearl-look-drop-necklace",
+  "name": "Perlenoptik Tropfen Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 74.99,
+  "stock": 0,
+  "short_description": "Eine schlichte Kette vergisst man leicht. Ein Perlenoptik-Tropfen nicht.",
+  "description": "Eine schlichte Kette vergisst man leicht. Ein Perlenoptik-Tropfen nicht. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pearl-look-drop-necklace-1.jpg",
+   "/products/beaumont-pearl-look-drop-necklace-2.jpg",
+   "/products/beaumont-pearl-look-drop-necklace-3.jpg",
+   "/products/beaumont-pearl-look-drop-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-PEARL-LOOK-DROP-NECKLACE",
+   "Lieferumfang": "Pearl-look drop necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-pearl-look-drop-necklace-v1",
+    "name": "Gold-tone, pearl-look",
+    "sku": "BEA-PEARL-LOOK-DROP-NECKLACE",
+    "price": 74.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-aurora-crystal-solitaire-necklace",
+  "slug": "beaumont-aurora-crystal-solitaire-necklace",
+  "name": "Aurora Kristall Solitär Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 89.99,
+  "stock": 0,
+  "short_description": "Ein klarer Kristall, nah getragen, fängt Licht bei jeder Bewegung.",
+  "description": "Ein klarer Kristall, nah getragen, fängt Licht bei jeder Bewegung. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-aurora-crystal-solitaire-necklace-1.jpg",
+   "/products/beaumont-aurora-crystal-solitaire-necklace-2.jpg",
+   "/products/beaumont-aurora-crystal-solitaire-necklace-3.jpg",
+   "/products/beaumont-aurora-crystal-solitaire-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-AURORA-CRYSTAL-SOLITAIRE-NECKLACE",
+   "Lieferumfang": "Aurora crystal solitaire necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-aurora-crystal-solitaire-necklace-v1",
+    "name": "Silver-tone chain",
+    "sku": "BEA-AURORA-CRYSTAL-SOLITAIRE-NECKLACE",
+    "price": 89.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-portable-espresso-maker",
+  "slug": "beaumont-portable-espresso-maker",
+  "name": "Tragbare Espressomaschine",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 89.99,
+  "stock": 0,
+  "short_description": "Guter Espresso bedeutet sonst Café-Schlange oder eine große Maschine.",
+  "description": "Guter Espresso bedeutet sonst Café-Schlange oder eine große Maschine. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-portable-espresso-maker-1.jpg",
+   "/products/beaumont-portable-espresso-maker-2.jpg",
+   "/products/beaumont-portable-espresso-maker-3.jpg",
+   "/products/beaumont-portable-espresso-maker-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-PORTABLE-ESPRESSO-MAKER",
+   "Lieferumfang": "Portable espresso maker, Filter and scoop, Cleaning brush, Carry pouch"
+  },
+  "variants": [
+   {
+    "id": "bea-portable-espresso-maker-v1",
+    "name": "Cream and steel",
+    "sku": "BEA-PORTABLE-ESPRESSO-MAKER",
+    "price": 89.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-levitating-speaker",
+  "slug": "beaumont-levitating-speaker",
+  "name": "Schwebender Lautsprecher",
+  "brand": "BEAUMONT",
+  "category": "Technik",
+  "price": 129.99,
+  "stock": 0,
+  "short_description": "Die meisten Lautsprecher stehen im Regal und werden ignoriert. Dieser schwebt.",
+  "description": "Die meisten Lautsprecher stehen im Regal und werden ignoriert. Dieser schwebt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-levitating-speaker-1.jpg",
+   "/products/beaumont-levitating-speaker-2.jpg",
+   "/products/beaumont-levitating-speaker-3.jpg",
+   "/products/beaumont-levitating-speaker-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Technik",
+   "SKU": "BEA-LEVITATING-SPEAKER",
+   "Lieferumfang": "Floating sphere speaker, Wooden levitation base, Power cable, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-levitating-speaker-v1",
+    "name": "Black sphere, wooden base",
+    "sku": "BEA-LEVITATING-SPEAKER",
+    "price": 129.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-electric-wine-opener",
+  "slug": "beaumont-electric-wine-opener",
+  "name": "Elektrisches Weinöffner-Set",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Ein störrischer Korken kann das Essen aufhalten und in den Wein brechen.",
+  "description": "Ein störrischer Korken kann das Essen aufhalten und in den Wein brechen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-electric-wine-opener-1.jpg",
+   "/products/beaumont-electric-wine-opener-2.jpg",
+   "/products/beaumont-electric-wine-opener-3.jpg",
+   "/products/beaumont-electric-wine-opener-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-ELECTRIC-WINE-OPENER",
+   "Lieferumfang": "Electric wine opener, Foil cutter, Wine pourer, Vacuum stopper, Gift box"
+  },
+  "variants": [
+   {
+    "id": "bea-electric-wine-opener-v1",
+    "name": "Matte black set",
+    "sku": "BEA-ELECTRIC-WINE-OPENER",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sleep-light-orb",
+  "slug": "beaumont-sleep-light-orb",
+  "name": "Smarte Schlaflicht Kugel",
+  "brand": "BEAUMONT",
+  "category": "Technik",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Eine helle Nachttischlampe ist das falsche Licht für die letzte Stunde des Tages.",
+  "description": "Eine helle Nachttischlampe ist das falsche Licht für die letzte Stunde des Tages. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sleep-light-orb-1.jpg",
+   "/products/beaumont-sleep-light-orb-2.jpg",
+   "/products/beaumont-sleep-light-orb-3.jpg",
+   "/products/beaumont-sleep-light-orb-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Technik",
+   "SKU": "BEA-SLEEP-LIGHT-ORB",
+   "Lieferumfang": "Sleep light orb with wooden base, USB charging cable, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-sleep-light-orb-v1",
+    "name": "Warm amber",
+    "sku": "BEA-SLEEP-LIGHT-ORB",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-neck-massager",
+  "slug": "beaumont-neck-massager",
+  "name": "Nackenmassagegerät",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 69.99,
+  "stock": 0,
+  "short_description": "Lange Tage am Schreibtisch lassen den Nacken um eine Pause bitten.",
+  "description": "Lange Tage am Schreibtisch lassen den Nacken um eine Pause bitten. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-neck-massager-1.jpg",
+   "/products/beaumont-neck-massager-2.jpg",
+   "/products/beaumont-neck-massager-3.jpg",
+   "/products/beaumont-neck-massager-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-NECK-MASSAGER",
+   "Lieferumfang": "Neck massager, USB charging cable, Gift box"
+  },
+  "variants": [
+   {
+    "id": "bea-neck-massager-v1",
+    "name": "Cream",
+    "sku": "BEA-NECK-MASSAGER",
+    "price": 69.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-heated-massage-mat",
+  "slug": "beaumont-heated-massage-mat",
+  "name": "Beheizte Massagematte",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 149.99,
+  "stock": 0,
+  "short_description": "Das Sofa ist bequem, hilft aber nie ganz beim Abschalten.",
+  "description": "Das Sofa ist bequem, hilft aber nie ganz beim Abschalten. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-heated-massage-mat-1.jpg",
+   "/products/beaumont-heated-massage-mat-2.jpg",
+   "/products/beaumont-heated-massage-mat-3.jpg",
+   "/products/beaumont-heated-massage-mat-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-HEATED-MASSAGE-MAT",
+   "Lieferumfang": "Heated massage mat with pillow, Handheld remote, Power cable, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-heated-massage-mat-v1",
+    "name": "Charcoal grey",
+    "sku": "BEA-HEATED-MASSAGE-MAT",
+    "price": 149.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-crystal-tennis-bracelet",
+  "slug": "beaumont-crystal-tennis-bracelet",
+  "name": "Kristall Tennisarmband",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 99.99,
+  "stock": 0,
+  "short_description": "Eine klassische Kristalllinie passt zu fast allem.",
+  "description": "Eine klassische Kristalllinie passt zu fast allem. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-crystal-tennis-bracelet-1.jpg",
+   "/products/beaumont-crystal-tennis-bracelet-2.jpg",
+   "/products/beaumont-crystal-tennis-bracelet-3.jpg",
+   "/products/beaumont-crystal-tennis-bracelet-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-CRYSTAL-TENNIS-BRACELET",
+   "Lieferumfang": "Crystal tennis bracelet, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-crystal-tennis-bracelet-v1",
+    "name": "Silver-tone",
+    "sku": "BEA-CRYSTAL-TENNIS-BRACELET",
+    "price": 99.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-midnight-blue-crystal-ring",
+  "slug": "beaumont-midnight-blue-crystal-ring",
+  "name": "Mitternachtsblauer Kristallring",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 99.99,
+  "stock": 0,
+  "short_description": "Manche Abende verlangen einen tiefblauen Stein und sonst nichts.",
+  "description": "Manche Abende verlangen einen tiefblauen Stein und sonst nichts. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-midnight-blue-crystal-ring-1.jpg",
+   "/products/beaumont-midnight-blue-crystal-ring-2.jpg",
+   "/products/beaumont-midnight-blue-crystal-ring-3.jpg",
+   "/products/beaumont-midnight-blue-crystal-ring-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-MIDNIGHT-BLUE-CRYSTAL-RING",
+   "Lieferumfang": "Midnight blue crystal ring, Cream ring box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-midnight-blue-crystal-ring-v1",
+    "name": "Silver-tone, size 52",
+    "sku": "BEA-MIDNIGHT-BLUE-CRYSTAL-RING-1",
+    "price": 99.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-midnight-blue-crystal-ring-v2",
+    "name": "Silver-tone, size 54",
+    "sku": "BEA-MIDNIGHT-BLUE-CRYSTAL-RING-2",
+    "price": 99.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-midnight-blue-crystal-ring-v3",
+    "name": "Silver-tone, size 56",
+    "sku": "BEA-MIDNIGHT-BLUE-CRYSTAL-RING-3",
+    "price": 99.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-midnight-blue-crystal-ring-v4",
+    "name": "Silver-tone, size 58",
+    "sku": "BEA-MIDNIGHT-BLUE-CRYSTAL-RING-4",
+    "price": 99.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-gold-tone-crystal-bangle",
+  "slug": "beaumont-gold-tone-crystal-bangle",
+  "name": "Goldfarbener Kristall Armreif",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 69.99,
+  "stock": 0,
+  "short_description": "Ein nacktes Handgelenk neben einem festlichen Outfit wirkt wie vergessen.",
+  "description": "Ein nacktes Handgelenk neben einem festlichen Outfit wirkt wie vergessen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-gold-tone-crystal-bangle-1.jpg",
+   "/products/beaumont-gold-tone-crystal-bangle-2.jpg",
+   "/products/beaumont-gold-tone-crystal-bangle-3.jpg",
+   "/products/beaumont-gold-tone-crystal-bangle-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-GOLD-TONE-CRYSTAL-BANGLE",
+   "Lieferumfang": "Gold-tone crystal bangle, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-gold-tone-crystal-bangle-v1",
+    "name": "Gold-tone",
+    "sku": "BEA-GOLD-TONE-CRYSTAL-BANGLE",
+    "price": 69.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pearl-drop-earrings",
+  "slug": "beaumont-pearl-drop-earrings",
+  "name": "Perlenoptik Tropfen Ohrringe",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 59.99,
+  "stock": 0,
+  "short_description": "Stecker verschwinden. Ein Perlenoptik-Tropfen bewegt sich mit.",
+  "description": "Stecker verschwinden. Ein Perlenoptik-Tropfen bewegt sich mit. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pearl-drop-earrings-1.jpg",
+   "/products/beaumont-pearl-drop-earrings-2.jpg",
+   "/products/beaumont-pearl-drop-earrings-3.jpg",
+   "/products/beaumont-pearl-drop-earrings-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-PEARL-DROP-EARRINGS",
+   "Lieferumfang": "Pair of pearl-look drop earrings, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-pearl-drop-earrings-v1",
+    "name": "Gold-tone, pearl-look",
+    "sku": "BEA-PEARL-DROP-EARRINGS",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-crystal-pendant-necklace",
+  "slug": "beaumont-crystal-pendant-necklace",
+  "name": "Kristall Anhänger Halskette",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 79.99,
+  "stock": 0,
+  "short_description": "Ein freies Dekolleté kann ein gutes Outfit unfertig wirken lassen.",
+  "description": "Ein freies Dekolleté kann ein gutes Outfit unfertig wirken lassen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-crystal-pendant-necklace-1.jpg",
+   "/products/beaumont-crystal-pendant-necklace-2.jpg",
+   "/products/beaumont-crystal-pendant-necklace-3.jpg",
+   "/products/beaumont-crystal-pendant-necklace-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-CRYSTAL-PENDANT-NECKLACE",
+   "Lieferumfang": "Crystal pendant necklace, Cream gift box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-crystal-pendant-necklace-v1",
+    "name": "Gold-tone chain",
+    "sku": "BEA-CRYSTAL-PENDANT-NECKLACE",
+    "price": 79.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-violet-crystal-twist-ring",
+  "slug": "beaumont-violet-crystal-twist-ring",
+  "name": "Violetter Kristall Twist Ring",
+  "brand": "BEAUMONT",
+  "category": "Schmuck",
+  "price": 89.99,
+  "stock": 0,
+  "short_description": "Ein schlichter Ring ist fein. Ein violetter Stein fällt auf.",
+  "description": "Ein schlichter Ring ist fein. Ein violetter Stein fällt auf. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-violet-crystal-twist-ring-1.jpg",
+   "/products/beaumont-violet-crystal-twist-ring-2.jpg",
+   "/products/beaumont-violet-crystal-twist-ring-3.jpg",
+   "/products/beaumont-violet-crystal-twist-ring-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schmuck",
+   "SKU": "BEA-VIOLET-CRYSTAL-TWIST-RING",
+   "Lieferumfang": "Violet crystal twist ring, Cream ring box, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-violet-crystal-twist-ring-v1",
+    "name": "Silver-tone, size 52",
+    "sku": "BEA-VIOLET-CRYSTAL-TWIST-RING-1",
+    "price": 89.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-violet-crystal-twist-ring-v2",
+    "name": "Silver-tone, size 54",
+    "sku": "BEA-VIOLET-CRYSTAL-TWIST-RING-2",
+    "price": 89.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-violet-crystal-twist-ring-v3",
+    "name": "Silver-tone, size 56",
+    "sku": "BEA-VIOLET-CRYSTAL-TWIST-RING-3",
+    "price": 89.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-violet-crystal-twist-ring-v4",
+    "name": "Silver-tone, size 58",
+    "sku": "BEA-VIOLET-CRYSTAL-TWIST-RING-4",
+    "price": 89.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-facial-steamer",
+  "slug": "beaumont-facial-steamer",
+  "name": "Gesichtsdampfer",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Die Hautpflegeroutine beginnt kalt, gehetzt und beliebig.",
+  "description": "Die Hautpflegeroutine beginnt kalt, gehetzt und beliebig. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-facial-steamer-1.jpg",
+   "/products/beaumont-facial-steamer-2.jpg",
+   "/products/beaumont-facial-steamer-3.jpg",
+   "/products/beaumont-facial-steamer-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-FACIAL-STEAMER",
+   "Lieferumfang": "Facial steamer, Power cable, Safety and care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-facial-steamer-v1",
+    "name": "White and gold",
+    "sku": "BEA-FACIAL-STEAMER",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-makeup-brush-cleaner",
+  "slug": "beaumont-makeup-brush-cleaner",
+  "name": "Elektrischer Make-up Pinselreiniger",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Schmutzige Pinsel sammeln sich, weil Waschen von Hand lästig ist.",
+  "description": "Schmutzige Pinsel sammeln sich, weil Waschen von Hand lästig ist. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-makeup-brush-cleaner-1.jpg",
+   "/products/beaumont-makeup-brush-cleaner-2.jpg",
+   "/products/beaumont-makeup-brush-cleaner-3.jpg",
+   "/products/beaumont-makeup-brush-cleaner-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-MAKEUP-BRUSH-CLEANER",
+   "Lieferumfang": "Electric makeup brush cleaner, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-makeup-brush-cleaner-v1",
+    "name": "Standard",
+    "sku": "BEA-MAKEUP-BRUSH-CLEANER",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-electric-manicure-set",
+  "slug": "beaumont-electric-manicure-set",
+  "name": "Elektrisches Maniküre-Set",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Salon-Maniküren kosten jede Woche Zeit und Geld.",
+  "description": "Salon-Maniküren kosten jede Woche Zeit und Geld. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-electric-manicure-set-1.jpg",
+   "/products/beaumont-electric-manicure-set-2.jpg",
+   "/products/beaumont-electric-manicure-set-3.jpg",
+   "/products/beaumont-electric-manicure-set-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-ELECTRIC-MANICURE-SET",
+   "Lieferumfang": "Electric manicure pen, Interchangeable nail bits, USB charging cable, Storage case and quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-electric-manicure-set-v1",
+    "name": "Pink",
+    "sku": "BEA-ELECTRIC-MANICURE-SET-1",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-electric-manicure-set-v2",
+    "name": "Rose gold",
+    "sku": "BEA-ELECTRIC-MANICURE-SET-2",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-gua-sha-set",
+  "slug": "beaumont-gua-sha-set",
+  "name": "Jade Roller und Gua Sha Set",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Die Abendroutine hat keinen langsamen, entspannten Moment.",
+  "description": "Die Abendroutine hat keinen langsamen, entspannten Moment. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-gua-sha-set-1.jpg",
+   "/products/beaumont-gua-sha-set-2.jpg",
+   "/products/beaumont-gua-sha-set-3.jpg",
+   "/products/beaumont-gua-sha-set-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-GUA-SHA-SET",
+   "Lieferumfang": "Dual-ended facial roller in your chosen stone, Matching gua sha stone, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-gua-sha-set-v1",
+    "name": "Jade",
+    "sku": "BEA-GUA-SHA-SET-1",
+    "price": 19.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-gua-sha-set-v2",
+    "name": "Rose quartz",
+    "sku": "BEA-GUA-SHA-SET-2",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-facial-cleansing-brush",
+  "slug": "beaumont-facial-cleansing-brush",
+  "name": "Silikon Gesichtsreinigungsbürste",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Gesicht waschen von Hand fühlt sich nie wie eine richtige Routine an.",
+  "description": "Gesicht waschen von Hand fühlt sich nie wie eine richtige Routine an. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-facial-cleansing-brush-1.jpg",
+   "/products/beaumont-facial-cleansing-brush-2.jpg",
+   "/products/beaumont-facial-cleansing-brush-3.jpg",
+   "/products/beaumont-facial-cleansing-brush-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-FACIAL-CLEANSING-BRUSH",
+   "Lieferumfang": "Silicone facial cleansing brush, Charging dock and USB cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-facial-cleansing-brush-v1",
+    "name": "Blush",
+    "sku": "BEA-FACIAL-CLEANSING-BRUSH-1",
+    "price": 29.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-facial-cleansing-brush-v2",
+    "name": "Pink",
+    "sku": "BEA-FACIAL-CLEANSING-BRUSH-2",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-makeup-brush-set",
+  "slug": "beaumont-makeup-brush-set",
+  "name": "Atelier Make-up Pinselset",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Ein müder Pinsel kann nicht Foundation, Rouge, Augen und Details.",
+  "description": "Ein müder Pinsel kann nicht Foundation, Rouge, Augen und Details. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-makeup-brush-set-1.jpg",
+   "/products/beaumont-makeup-brush-set-2.jpg",
+   "/products/beaumont-makeup-brush-set-3.jpg",
+   "/products/beaumont-makeup-brush-set-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-MAKEUP-BRUSH-SET",
+   "Lieferumfang": "Makeup brushes for face and eyes, Travel case, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-makeup-brush-set-v1",
+    "name": "Cream",
+    "sku": "BEA-MAKEUP-BRUSH-SET-1",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-makeup-brush-set-v2",
+    "name": "Gold",
+    "sku": "BEA-MAKEUP-BRUSH-SET-2",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-led-makeup-mirror",
+  "slug": "beaumont-led-makeup-mirror",
+  "name": "LED Schminkspiegel",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Schwaches Badlicht macht Make-up zum Ratespiel.",
+  "description": "Schwaches Badlicht macht Make-up zum Ratespiel. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-led-makeup-mirror-1.jpg",
+   "/products/beaumont-led-makeup-mirror-2.jpg",
+   "/products/beaumont-led-makeup-mirror-3.jpg",
+   "/products/beaumont-led-makeup-mirror-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-LED-MAKEUP-MIRROR",
+   "Lieferumfang": "LED vanity makeup mirror, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-led-makeup-mirror-v1",
+    "name": "White",
+    "sku": "BEA-LED-MAKEUP-MIRROR",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-hot-air-styler",
+  "slug": "beaumont-hot-air-styler",
+  "name": "5-in-1 Warmluft Styler",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 64.99,
+  "stock": 0,
+  "short_description": "Trockner, Lockenstab, Glätter und Bürsten übernehmen das ganze Badregal.",
+  "description": "Trockner, Lockenstab, Glätter und Bürsten übernehmen das ganze Badregal. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-hot-air-styler-1.jpg",
+   "/products/beaumont-hot-air-styler-2.jpg",
+   "/products/beaumont-hot-air-styler-3.jpg",
+   "/products/beaumont-hot-air-styler-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-HOT-AIR-STYLER",
+   "Lieferumfang": "Hot air styler handle, Interchangeable styling attachments, EU plug power cord, Quick start and safety guide"
+  },
+  "variants": [
+   {
+    "id": "bea-hot-air-styler-v1",
+    "name": "Silver and magenta",
+    "sku": "BEA-HOT-AIR-STYLER-1",
+    "price": 64.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-hot-air-styler-v2",
+    "name": "Champagne",
+    "sku": "BEA-HOT-AIR-STYLER-2",
+    "price": 64.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-lint-remover",
+  "slug": "beaumont-lint-remover",
+  "name": "Elektrischer Fusselentferner",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Knötchen und Fusseln lassen Lieblingspullover vor der Zeit alt aussehen.",
+  "description": "Knötchen und Fusseln lassen Lieblingspullover vor der Zeit alt aussehen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-lint-remover-1.jpg",
+   "/products/beaumont-lint-remover-2.jpg",
+   "/products/beaumont-lint-remover-3.jpg",
+   "/products/beaumont-lint-remover-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-LINT-REMOVER",
+   "Lieferumfang": "Electric lint remover, Cleaning brush, Charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-lint-remover-v1",
+    "name": "Standard",
+    "sku": "BEA-LINT-REMOVER",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-wireless-charger",
+  "slug": "beaumont-3-in-1-wireless-charging-station",
+  "name": "3-in-1 Kabellose Ladestation",
+  "brand": "BEAUMONT",
+  "category": "Technik",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Handy, Uhr und Ohrhörer brauchen sonst je ein eigenes Kabel am Bett.",
+  "description": "Handy, Uhr und Ohrhörer brauchen sonst je ein eigenes Kabel am Bett. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-wireless-charger-1.jpg",
+   "/products/beaumont-wireless-charger-2.jpg",
+   "/products/beaumont-wireless-charger-3.jpg",
+   "/products/beaumont-wireless-charger-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Technik",
+   "SKU": "BEA-WIRELESS-CHARGER",
+   "Lieferumfang": "3-in-1 wireless charging station, USB charging cable, Quick start guide, Check your devices support wireless charging"
+  },
+  "variants": [
+   {
+    "id": "bea-wireless-charger-v1",
+    "name": "Black",
+    "sku": "BEA-WIRELESS-CHARGER",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-white-noise",
+  "slug": "beaumont-white-noise",
+  "name": "Weißes Rauschen Soundmaschine",
+  "brand": "BEAUMONT",
+  "category": "Schlaf",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Verkehr, Nachbarn und dünne Wände brechen die Ruhe der Nacht.",
+  "description": "Verkehr, Nachbarn und dünne Wände brechen die Ruhe der Nacht. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-white-noise-1.jpg",
+   "/products/beaumont-white-noise-2.jpg",
+   "/products/beaumont-white-noise-3.jpg",
+   "/products/beaumont-white-noise-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schlaf",
+   "SKU": "BEA-WHITE-NOISE",
+   "Lieferumfang": "White noise sound machine, USB power cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-white-noise-v1",
+    "name": "Standard",
+    "sku": "BEA-WHITE-NOISE",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-silk-pillowcase",
+  "slug": "beaumont-silk-pillowcase",
+  "name": "Seiden Kissenbezug",
+  "brand": "BEAUMONT",
+  "category": "Schlaf",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Raue Baumwollbezüge ziehen am Haar und fühlen sich warm an.",
+  "description": "Raue Baumwollbezüge ziehen am Haar und fühlen sich warm an. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-silk-pillowcase-1.jpg",
+   "/products/beaumont-silk-pillowcase-2.jpg",
+   "/products/beaumont-silk-pillowcase-3.jpg",
+   "/products/beaumont-silk-pillowcase-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schlaf",
+   "SKU": "BEA-SILK-PILLOWCASE",
+   "Lieferumfang": "Silk pillowcase in your chosen colour, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-silk-pillowcase-v1",
+    "name": "Blush",
+    "sku": "BEA-SILK-PILLOWCASE-1",
+    "price": 24.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-silk-pillowcase-v2",
+    "name": "Champagne",
+    "sku": "BEA-SILK-PILLOWCASE-2",
+    "price": 24.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-silk-pillowcase-v3",
+    "name": "Ivory",
+    "sku": "BEA-SILK-PILLOWCASE-3",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-seat-organizer",
+  "slug": "beaumont-seat-organizer",
+  "name": "Auto Rücksitz Organizer",
+  "brand": "BEAUMONT",
+  "category": "Auto",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Flaschen, Spielzeug und Tablets rutschen bei jeder Fahrt herum.",
+  "description": "Flaschen, Spielzeug und Tablets rutschen bei jeder Fahrt herum. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-seat-organizer-1.jpg",
+   "/products/beaumont-seat-organizer-2.jpg",
+   "/products/beaumont-seat-organizer-3.jpg",
+   "/products/beaumont-seat-organizer-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Auto",
+   "SKU": "BEA-SEAT-ORGANIZER",
+   "Lieferumfang": "Back seat organizer in your chosen pack size, Fitting straps, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-seat-organizer-v1",
+    "name": "1-pack",
+    "sku": "BEA-SEAT-ORGANIZER-1",
+    "price": 29.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-seat-organizer-v2",
+    "name": "2-pack",
+    "sku": "BEA-SEAT-ORGANIZER-2",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-tire-inflator",
+  "slug": "beaumont-tire-inflator",
+  "name": "Tragbarer Reifenfüller",
+  "brand": "BEAUMONT",
+  "category": "Auto",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Ein weicher Reifen am Sonntagmorgen bedeutet Suche nach einer Tankstelle.",
+  "description": "Ein weicher Reifen am Sonntagmorgen bedeutet Suche nach einer Tankstelle. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-tire-inflator-1.jpg",
+   "/products/beaumont-tire-inflator-2.jpg",
+   "/products/beaumont-tire-inflator-3.jpg",
+   "/products/beaumont-tire-inflator-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Auto",
+   "SKU": "BEA-TIRE-INFLATOR",
+   "Lieferumfang": "Portable tyre inflator, Air hose and nozzle attachments, Power cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-tire-inflator-v1",
+    "name": "Standard kit",
+    "sku": "BEA-TIRE-INFLATOR",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-travel-adapter",
+  "slug": "beaumont-travel-adapter",
+  "name": "Universal Reiseadapter",
+  "brand": "BEAUMONT",
+  "category": "Reisen",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Jedes Land hat eine andere Steckdose und die Ladegeräte passen nie.",
+  "description": "Jedes Land hat eine andere Steckdose und die Ladegeräte passen nie. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-travel-adapter-1.jpg",
+   "/products/beaumont-travel-adapter-2.jpg",
+   "/products/beaumont-travel-adapter-3.jpg",
+   "/products/beaumont-travel-adapter-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Reisen",
+   "SKU": "BEA-TRAVEL-ADAPTER",
+   "Lieferumfang": "Universal travel adapter, Quick start guide, Note: changes plug shape only, not voltage. Check your device before travel"
+  },
+  "variants": [
+   {
+    "id": "bea-travel-adapter-v1",
+    "name": "Standard",
+    "sku": "BEA-TRAVEL-ADAPTER",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-neck-pillow",
+  "slug": "beaumont-neck-pillow",
+  "name": "Memory Foam Reise Nackenkissen",
+  "brand": "BEAUMONT",
+  "category": "Reisen",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Flüge und lange Zugfahrten lassen den Nacken steif werden.",
+  "description": "Flüge und lange Zugfahrten lassen den Nacken steif werden. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-neck-pillow-1.jpg",
+   "/products/beaumont-neck-pillow-2.jpg",
+   "/products/beaumont-neck-pillow-3.jpg",
+   "/products/beaumont-neck-pillow-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Reisen",
+   "SKU": "BEA-NECK-PILLOW",
+   "Lieferumfang": "Memory foam neck pillow, Travel pouch, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-neck-pillow-v1",
+    "name": "Grey",
+    "sku": "BEA-NECK-PILLOW-1",
+    "price": 29.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-neck-pillow-v2",
+    "name": "Teal",
+    "sku": "BEA-NECK-PILLOW-2",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-toiletry-bag",
+  "slug": "beaumont-toiletry-bag",
+  "name": "Hängende Reise Kulturtasche",
+  "brand": "BEAUMONT",
+  "category": "Reisen",
+  "price": 27.99,
+  "stock": 0,
+  "short_description": "Hotelbäder haben keinen Platz und die Pflegeprodukte landen überall.",
+  "description": "Hotelbäder haben keinen Platz und die Pflegeprodukte landen überall. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-toiletry-bag-1.jpg",
+   "/products/beaumont-toiletry-bag-2.jpg",
+   "/products/beaumont-toiletry-bag-3.jpg",
+   "/products/beaumont-toiletry-bag-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Reisen",
+   "SKU": "BEA-TOILETRY-BAG",
+   "Lieferumfang": "Hanging toiletry bag, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-toiletry-bag-v1",
+    "name": "Grey",
+    "sku": "BEA-TOILETRY-BAG-1",
+    "price": 27.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-toiletry-bag-v2",
+    "name": "Teal",
+    "sku": "BEA-TOILETRY-BAG-2",
+    "price": 27.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-storage-jars",
+  "slug": "beaumont-storage-jars",
+  "name": "Luftdichtes Vorratsdosen-Set",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Halboffene Packungen verschütten, werden alt und verstecken sich im Schrank.",
+  "description": "Halboffene Packungen verschütten, werden alt und verstecken sich im Schrank. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-storage-jars-1.jpg",
+   "/products/beaumont-storage-jars-2.jpg",
+   "/products/beaumont-storage-jars-3.jpg",
+   "/products/beaumont-storage-jars-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-STORAGE-JARS",
+   "Lieferumfang": "Airtight storage containers in your chosen set size, Labels, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-storage-jars-v1",
+    "name": "12-piece set",
+    "sku": "BEA-STORAGE-JARS-1",
+    "price": 39.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-storage-jars-v2",
+    "name": "24-piece set",
+    "sku": "BEA-STORAGE-JARS-2",
+    "price": 54.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-milk-frother",
+  "slug": "beaumont-milk-frother",
+  "name": "Wiederaufladbarer Milchaufschäumer",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Café-Schaum zu Hause bedeutet sonst eine große Maschine auf der Fläche.",
+  "description": "Café-Schaum zu Hause bedeutet sonst eine große Maschine auf der Fläche. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-milk-frother-1.jpg",
+   "/products/beaumont-milk-frother-2.jpg",
+   "/products/beaumont-milk-frother-3.jpg",
+   "/products/beaumont-milk-frother-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-MILK-FROTHER",
+   "Lieferumfang": "Rechargeable milk frother, Frothing and whisk heads, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-milk-frother-v1",
+    "name": "White",
+    "sku": "BEA-MILK-FROTHER-1",
+    "price": 24.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-milk-frother-v2",
+    "name": "Black",
+    "sku": "BEA-MILK-FROTHER-2",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-vegetable-chopper",
+  "slug": "beaumont-vegetable-chopper",
+  "name": "Kompakte Elektrische Küchenmaschine",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 64.99,
+  "stock": 0,
+  "short_description": "Schneiden, Hobeln und Raspeln von Hand macht die Vorbereitung endlos.",
+  "description": "Schneiden, Hobeln und Raspeln von Hand macht die Vorbereitung endlos. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-vegetable-chopper-1.jpg",
+   "/products/beaumont-vegetable-chopper-2.jpg",
+   "/products/beaumont-vegetable-chopper-3.jpg",
+   "/products/beaumont-vegetable-chopper-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-VEGETABLE-CHOPPER",
+   "Lieferumfang": "Electric food processor, Chopping and slicing blades, Bowl with lid, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-vegetable-chopper-v1",
+    "name": "Standard kit",
+    "sku": "BEA-VEGETABLE-CHOPPER-1",
+    "price": 64.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-vegetable-chopper-v2",
+    "name": "Kit with extra blades",
+    "sku": "BEA-VEGETABLE-CHOPPER-2",
+    "price": 69.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-ice-roller",
+  "slug": "beaumont-ice-roller",
+  "name": "Kühlender Eisroller",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 14.99,
+  "stock": 0,
+  "short_description": "Die morgendliche Hautpflegeroutine braucht einen kühlen, ruhigen Abschluss.",
+  "description": "Die morgendliche Hautpflegeroutine braucht einen kühlen, ruhigen Abschluss. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-ice-roller-1.jpg",
+   "/products/beaumont-ice-roller-2.jpg",
+   "/products/beaumont-ice-roller-3.jpg",
+   "/products/beaumont-ice-roller-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-ICE-ROLLER",
+   "Lieferumfang": "Cooling Ice Roller, Storage pouch, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-ice-roller-v1",
+    "name": "Blush",
+    "sku": "BEA-ICE-ROLLER",
+    "price": 14.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-solar-garden-lights",
+  "slug": "beaumont-solar-garden-lights",
+  "name": "Solar Gartenleuchten",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Der Gartenweg wird stockdunkel, sobald die Sonne sinkt.",
+  "description": "Der Gartenweg wird stockdunkel, sobald die Sonne sinkt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-solar-garden-lights-1.jpg",
+   "/products/beaumont-solar-garden-lights-2.jpg",
+   "/products/beaumont-solar-garden-lights-3.jpg",
+   "/products/beaumont-solar-garden-lights-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-SOLAR-GARDEN-LIGHTS",
+   "Lieferumfang": "Solar garden lights, 4 or 8 depending on pack, Ground stakes, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-solar-garden-lights-v1",
+    "name": "4-pack",
+    "sku": "BEA-SOLAR-GARDEN-LIGHTS-1",
+    "price": 39.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-solar-garden-lights-v2",
+    "name": "8-pack",
+    "sku": "BEA-SOLAR-GARDEN-LIGHTS-2",
+    "price": 64.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pet-hair-roller",
+  "slug": "beaumont-pet-hair-roller",
+  "name": "Tierhaar Entferner Rolle",
+  "brand": "BEAUMONT",
+  "category": "Haustiere",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Tierhaare bedecken Sofa, Bett und jeden dunklen Pullover.",
+  "description": "Tierhaare bedecken Sofa, Bett und jeden dunklen Pullover. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pet-hair-roller-1.jpg",
+   "/products/beaumont-pet-hair-roller-2.jpg",
+   "/products/beaumont-pet-hair-roller-3.jpg",
+   "/products/beaumont-pet-hair-roller-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haustiere",
+   "SKU": "BEA-PET-HAIR-ROLLER",
+   "Lieferumfang": "Pet Hair Remover Roller, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-pet-hair-roller-v1",
+    "name": "Standard",
+    "sku": "BEA-PET-HAIR-ROLLER",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pet-rolling-toy",
+  "slug": "beaumont-pet-rolling-toy",
+  "name": "Interaktives Rollendes Haustierspielzeug",
+  "brand": "BEAUMONT",
+  "category": "Haustiere",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Die Katze ist gelangweilt und Ihre Knöchel sind die Unterhaltung.",
+  "description": "Die Katze ist gelangweilt und Ihre Knöchel sind die Unterhaltung. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pet-rolling-toy-1.jpg",
+   "/products/beaumont-pet-rolling-toy-2.jpg",
+   "/products/beaumont-pet-rolling-toy-3.jpg",
+   "/products/beaumont-pet-rolling-toy-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haustiere",
+   "SKU": "BEA-PET-ROLLING-TOY",
+   "Lieferumfang": "Interactive Rolling Pet Toy, Feather attachment, USB charging cable"
+  },
+  "variants": [
+   {
+    "id": "bea-pet-rolling-toy-v1",
+    "name": "Standard",
+    "sku": "BEA-PET-ROLLING-TOY",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-shower-filter",
+  "slug": "beaumont-shower-filter",
+  "name": "Duschfilter für Hartes Wasser",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Hartes Wasser lässt die Dusche rau wirken und das Glas fleckig.",
+  "description": "Hartes Wasser lässt die Dusche rau wirken und das Glas fleckig. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-shower-filter-1.jpg",
+   "/products/beaumont-shower-filter-2.jpg",
+   "/products/beaumont-shower-filter-3.jpg",
+   "/products/beaumont-shower-filter-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-SHOWER-FILTER",
+   "Lieferumfang": "Hard Water Shower Filter, Fitting guide, Final filter specification confirmed before payment opens"
+  },
+  "variants": [
+   {
+    "id": "bea-shower-filter-v1",
+    "name": "Standard kit",
+    "sku": "BEA-SHOWER-FILTER",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pepper-grinder",
+  "slug": "beaumont-pepper-grinder",
+  "name": "Elektrische Pfeffermühle für Eine Hand",
+  "brand": "BEAUMONT",
+  "category": "Küche",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Eine steife Mühle mit nassen oder vollen Händen zu drehen ist ein Kampf.",
+  "description": "Eine steife Mühle mit nassen oder vollen Händen zu drehen ist ein Kampf. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pepper-grinder-1.jpg",
+   "/products/beaumont-pepper-grinder-2.jpg",
+   "/products/beaumont-pepper-grinder-3.jpg",
+   "/products/beaumont-pepper-grinder-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Küche",
+   "SKU": "BEA-PEPPER-GRINDER",
+   "Lieferumfang": "One-Hand Electric Pepper Grinder, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-pepper-grinder-v1",
+    "name": "Matte black",
+    "sku": "BEA-PEPPER-GRINDER",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-galaxy-projector",
+  "slug": "beaumont-galaxy-projector",
+  "name": "Galaxie Sternenprojektor",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Schlichte Decken und harte Nachttischlampen töten die Abendstimmung.",
+  "description": "Schlichte Decken und harte Nachttischlampen töten die Abendstimmung. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-galaxy-projector-1.jpg",
+   "/products/beaumont-galaxy-projector-2.jpg",
+   "/products/beaumont-galaxy-projector-3.jpg",
+   "/products/beaumont-galaxy-projector-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-GALAXY-PROJECTOR",
+   "Lieferumfang": "Galaxy Star Projector, USB power cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-galaxy-projector-v1",
+    "name": "Standard",
+    "sku": "BEA-GALAXY-PROJECTOR",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-mini-projector",
+  "slug": "beaumont-mini-projector",
+  "name": "Pocket Cinema Mini Beamer",
+  "brand": "BEAUMONT",
+  "category": "Technik",
+  "price": 89.99,
+  "stock": 0,
+  "short_description": "Filmabend wird sonst auf einen kleinen Laptop-Bildschirm gequetscht.",
+  "description": "Filmabend wird sonst auf einen kleinen Laptop-Bildschirm gequetscht. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-mini-projector-1.jpg",
+   "/products/beaumont-mini-projector-2.jpg",
+   "/products/beaumont-mini-projector-3.jpg",
+   "/products/beaumont-mini-projector-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Technik",
+   "SKU": "BEA-MINI-PROJECTOR",
+   "Lieferumfang": "Pocket Cinema Mini Projector, Power cable, Remote control, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-mini-projector-v1",
+    "name": "Standard kit",
+    "sku": "BEA-MINI-PROJECTOR",
+    "price": 89.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-packing-cubes",
+  "slug": "beaumont-packing-cubes",
+  "name": "Kompressions Packwürfel-Set",
+  "brand": "BEAUMONT",
+  "category": "Reisen",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Der Koffer schließt nicht und alles kommt zerknittert an.",
+  "description": "Der Koffer schließt nicht und alles kommt zerknittert an. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-packing-cubes-1.jpg",
+   "/products/beaumont-packing-cubes-2.jpg",
+   "/products/beaumont-packing-cubes-3.jpg",
+   "/products/beaumont-packing-cubes-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Reisen",
+   "SKU": "BEA-PACKING-CUBES",
+   "Lieferumfang": "Compression packing cubes, Shoe pouch, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-packing-cubes-v1",
+    "name": "Standard set",
+    "sku": "BEA-PACKING-CUBES",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-scalp-massager",
+  "slug": "beaumont-scalp-massager",
+  "name": "Cloud Kopfhaut Massagegerät",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Der Kopf fühlt sich nach einem langen Tag am Bildschirm angespannt an.",
+  "description": "Der Kopf fühlt sich nach einem langen Tag am Bildschirm angespannt an. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-scalp-massager-1.jpg",
+   "/products/beaumont-scalp-massager-2.jpg",
+   "/products/beaumont-scalp-massager-3.jpg",
+   "/products/beaumont-scalp-massager-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-SCALP-MASSAGER",
+   "Lieferumfang": "Cloud scalp massager, Interchangeable massage heads, USB charging cable"
+  },
+  "variants": [
+   {
+    "id": "bea-scalp-massager-v1",
+    "name": "Standard",
+    "sku": "BEA-SCALP-MASSAGER",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-pet-groom-kit",
+  "slug": "beaumont-pet-groom-kit",
+  "name": "Haustier Pflege Staubsauger-Set",
+  "brand": "BEAUMONT",
+  "category": "Haustiere",
+  "price": 89.99,
+  "stock": 0,
+  "short_description": "Lose Tierhaare landen auf Kleidung, Sofas und Böden.",
+  "description": "Lose Tierhaare landen auf Kleidung, Sofas und Böden. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-pet-groom-kit-1.jpg",
+   "/products/beaumont-pet-groom-kit-2.jpg",
+   "/products/beaumont-pet-groom-kit-3.jpg",
+   "/products/beaumont-pet-groom-kit-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haustiere",
+   "SKU": "BEA-PET-GROOM-KIT",
+   "Lieferumfang": "Pet groom vacuum kit, Grooming heads and hose, Quick start guide, Spare filters included in the spare filters option"
+  },
+  "variants": [
+   {
+    "id": "bea-pet-groom-kit-v1",
+    "name": "Standard kit",
+    "sku": "BEA-PET-GROOM-KIT-1",
+    "price": 89.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-pet-groom-kit-v2",
+    "name": "Kit with spare filters",
+    "sku": "BEA-PET-GROOM-KIT-2",
+    "price": 99.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-car-vacuum",
+  "slug": "beaumont-car-vacuum",
+  "name": "Pocket Auto Staubsauger",
+  "brand": "BEAUMONT",
+  "category": "Auto",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Krümel und Sand verstecken sich in jeder Sitzritze.",
+  "description": "Krümel und Sand verstecken sich in jeder Sitzritze. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-car-vacuum-1.jpg",
+   "/products/beaumont-car-vacuum-2.jpg",
+   "/products/beaumont-car-vacuum-3.jpg",
+   "/products/beaumont-car-vacuum-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Auto",
+   "SKU": "BEA-CAR-VACUUM",
+   "Lieferumfang": "Pocket car vacuum, Crevice tool, Brush tool, USB charging cable"
+  },
+  "variants": [
+   {
+    "id": "bea-car-vacuum-v1",
+    "name": "Standard kit",
+    "sku": "BEA-CAR-VACUUM",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-power-bank",
+  "slug": "beaumont-power-bank",
+  "name": "Snap Charge Magnetische Powerbank",
+  "brand": "BEAUMONT",
+  "category": "Technik",
+  "price": 29.95,
+  "stock": 0,
+  "short_description": "Der Handy-Akku gibt sonst mitten am Tag auf.",
+  "description": "Der Handy-Akku gibt sonst mitten am Tag auf. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-power-bank-1.jpg",
+   "/products/beaumont-power-bank-2.jpg",
+   "/products/beaumont-power-bank-3.jpg",
+   "/products/beaumont-power-bank-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Technik",
+   "SKU": "BEA-POWER-BANK",
+   "Lieferumfang": "Magnetic power bank in your chosen capacity, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-power-bank-v1",
+    "name": "5000mAh",
+    "sku": "BEA-POWER-BANK-1",
+    "price": 29.95,
+    "stock": 0
+   },
+   {
+    "id": "bea-power-bank-v2",
+    "name": "10000mAh",
+    "sku": "BEA-POWER-BANK-2",
+    "price": 34.95,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sunrise-clock",
+  "slug": "beaumont-sunrise-clock",
+  "name": "Sonnenaufgang Wecker",
+  "brand": "BEAUMONT",
+  "category": "Schlaf",
+  "price": 39.95,
+  "stock": 0,
+  "short_description": "Ein harter Alarm im dunklen Zimmer ist ein rauer Start.",
+  "description": "Ein harter Alarm im dunklen Zimmer ist ein rauer Start. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sunrise-clock-1.jpg",
+   "/products/beaumont-sunrise-clock-2.jpg",
+   "/products/beaumont-sunrise-clock-3.jpg",
+   "/products/beaumont-sunrise-clock-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schlaf",
+   "SKU": "BEA-SUNRISE-CLOCK",
+   "Lieferumfang": "Sunrise wake clock, EU plug power adapter, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-sunrise-clock-v1",
+    "name": "Standard",
+    "sku": "BEA-SUNRISE-CLOCK",
+    "price": 39.95,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-led-mask",
+  "slug": "beaumont-led-mask",
+  "name": "Glow Ritual LED Gesichtsmaske",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 74.95,
+  "stock": 0,
+  "short_description": "Die abendliche Hautpflegeroutine fühlt sich gehetzt und beliebig an.",
+  "description": "Die abendliche Hautpflegeroutine fühlt sich gehetzt und beliebig an. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-led-mask-1.jpg",
+   "/products/beaumont-led-mask-2.jpg",
+   "/products/beaumont-led-mask-3.jpg",
+   "/products/beaumont-led-mask-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-LED-MASK",
+   "Lieferumfang": "LED face mask, USB charging cable, Storage pouch, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-led-mask-v1",
+    "name": "Standard kit",
+    "sku": "BEA-LED-MASK",
+    "price": 74.95,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sensor-lights",
+  "slug": "beaumont-sensor-lights",
+  "name": "Bewegungsmelder Lichtleisten",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Schränke, Treppen und Flure werden nachts stockdunkel.",
+  "description": "Schränke, Treppen und Flure werden nachts stockdunkel. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sensor-lights-1.jpg",
+   "/products/beaumont-sensor-lights-2.jpg",
+   "/products/beaumont-sensor-lights-3.jpg",
+   "/products/beaumont-sensor-lights-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-SENSOR-LIGHTS",
+   "Lieferumfang": "Motion sensor light bars, 2 or 4 depending on pack, Magnetic mounting plates, USB charging cable"
+  },
+  "variants": [
+   {
+    "id": "bea-sensor-lights-v1",
+    "name": "2-pack",
+    "sku": "BEA-SENSOR-LIGHTS-1",
+    "price": 29.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-sensor-lights-v2",
+    "name": "4-pack",
+    "sku": "BEA-SENSOR-LIGHTS-2",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-portable-blender",
+  "slug": "beaumont-portable-blender",
+  "name": "Go Blend Tragbarer Mixer",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Smoothies brauchen sonst Küche, Arbeitsfläche und ein Spülbecken voller Teile.",
+  "description": "Smoothies brauchen sonst Küche, Arbeitsfläche und ein Spülbecken voller Teile. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-portable-blender-1.jpg",
+   "/products/beaumont-portable-blender-2.jpg",
+   "/products/beaumont-portable-blender-3.jpg",
+   "/products/beaumont-portable-blender-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-PORTABLE-BLENDER",
+   "Lieferumfang": "Portable blender bottle, USB charging cable, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-portable-blender-v1",
+    "name": "Slate",
+    "sku": "BEA-PORTABLE-BLENDER-1",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-portable-blender-v2",
+    "name": "Sage",
+    "sku": "BEA-PORTABLE-BLENDER-2",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-portable-blender-v3",
+    "name": "Cream",
+    "sku": "BEA-PORTABLE-BLENDER-3",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sleep-mask",
+  "slug": "beaumont-sleep-mask",
+  "name": "Verdunkelnde Gewichtete Schlafmaske",
+  "brand": "BEAUMONT",
+  "category": "Schlaf",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Straßenlicht und frühe Sonne verkürzen die Ruhe.",
+  "description": "Straßenlicht und frühe Sonne verkürzen die Ruhe. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sleep-mask-1.jpg",
+   "/products/beaumont-sleep-mask-2.jpg",
+   "/products/beaumont-sleep-mask-3.jpg",
+   "/products/beaumont-sleep-mask-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Schlaf",
+   "SKU": "BEA-SLEEP-MASK",
+   "Lieferumfang": "Weighted sleep mask, Travel pouch, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-sleep-mask-v1",
+    "name": "Midnight",
+    "sku": "BEA-SLEEP-MASK-1",
+    "price": 24.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-sleep-mask-v2",
+    "name": "Charcoal",
+    "sku": "BEA-SLEEP-MASK-2",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-heatless-curls",
+  "slug": "beaumont-heatless-curls",
+  "name": "Lockenwickler-Set ohne Hitze",
+  "brand": "BEAUMONT",
+  "category": "Beauty",
+  "price": 16.99,
+  "stock": 0,
+  "short_description": "Locken bedeuten sonst Hitze, Zeit und ein heißes Gerät nah am Gesicht.",
+  "description": "Locken bedeuten sonst Hitze, Zeit und ein heißes Gerät nah am Gesicht. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-heatless-curls-1.jpg",
+   "/products/beaumont-heatless-curls-2.jpg",
+   "/products/beaumont-heatless-curls-3.jpg",
+   "/products/beaumont-heatless-curls-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Beauty",
+   "SKU": "BEA-HEATLESS-CURLS",
+   "Lieferumfang": "Satin curling rod, Matching scrunchies, Storage pouch"
+  },
+  "variants": [
+   {
+    "id": "bea-heatless-curls-v1",
+    "name": "Blush",
+    "sku": "BEA-HEATLESS-CURLS-1",
+    "price": 16.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-heatless-curls-v2",
+    "name": "Champagne",
+    "sku": "BEA-HEATLESS-CURLS-2",
+    "price": 16.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-heatless-curls-v3",
+    "name": "Lavender",
+    "sku": "BEA-HEATLESS-CURLS-3",
+    "price": 16.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-spin-scrubber",
+  "slug": "beaumont-spin-scrubber",
+  "name": "Spin Scrubber Pro Elektrische Reinigungsbürste",
+  "brand": "BEAUMONT",
+  "category": "Haushalt",
+  "price": 44.95,
+  "stock": 0,
+  "short_description": "Fugen, Wannen und Fliesen fressen den ganzen Samstag.",
+  "description": "Fugen, Wannen und Fliesen fressen den ganzen Samstag. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-spin-scrubber-1.jpg",
+   "/products/beaumont-spin-scrubber-2.jpg",
+   "/products/beaumont-spin-scrubber-3.jpg",
+   "/products/beaumont-spin-scrubber-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Haushalt",
+   "SKU": "BEA-SPIN-SCRUBBER",
+   "Lieferumfang": "Electric scrubber handle, Interchangeable brush heads, Extension pole, USB charging cable, Spare heads included in the bundle option"
+  },
+  "variants": [
+   {
+    "id": "bea-spin-scrubber-v1",
+    "name": "Standard kit",
+    "sku": "BEA-SPIN-SCRUBBER-1",
+    "price": 44.95,
+    "stock": 0
+   },
+   {
+    "id": "bea-spin-scrubber-v2",
+    "name": "Bundle with spare heads",
+    "sku": "BEA-SPIN-SCRUBBER-2",
+    "price": 49.95,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-anniversary-gift-box",
+  "slug": "beaumont-anniversary-gift-box",
+  "name": "Jahrestag Geschenkbox für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 64.99,
+  "stock": 0,
+  "short_description": "Kerzen, Schokolade und ein Rahmen für das Foto, das zählt.",
+  "description": "Kerzen, Schokolade und ein Rahmen für das Foto, das zählt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-anniversary-gift-box-1.jpg",
+   "/products/beaumont-anniversary-gift-box-2.jpg",
+   "/products/beaumont-anniversary-gift-box-3.jpg",
+   "/products/beaumont-anniversary-gift-box-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-ANNIVERSARY-GIFT-BOX",
+   "Lieferumfang": "Example contents: deep green gift box with ribbon, Two candles in glass jars, Box of chocolates, Small photo frame, Dried roses, Blank greeting card with envelope"
+  },
+  "variants": [
+   {
+    "id": "bea-anniversary-gift-box-v1",
+    "name": "Gift box for two",
+    "sku": "BEA-ANNIVERSARY-GIFT-BOX",
+    "price": 64.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-picnic-hamper-two",
+  "slug": "beaumont-picnic-hamper-two",
+  "name": "Picknickkorb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 74.99,
+  "stock": 0,
+  "short_description": "Ein richtiges Picknick für Zwei, gepackt und bereit zum Tragen.",
+  "description": "Ein richtiges Picknick für Zwei, gepackt und bereit zum Tragen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-picnic-hamper-two-1.jpg",
+   "/products/beaumont-picnic-hamper-two-2.jpg",
+   "/products/beaumont-picnic-hamper-two-3.jpg",
+   "/products/beaumont-picnic-hamper-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-PICNIC-HAMPER-TWO",
+   "Lieferumfang": "Example contents: lidded wicker hamper, Two ceramic plates, Two stemmed glasses, Cutlery set for two in a fabric roll, Two linen napkins, Checked picnic blanket"
+  },
+  "variants": [
+   {
+    "id": "bea-picnic-hamper-two-v1",
+    "name": "Hamper for two",
+    "sku": "BEA-PICNIC-HAMPER-TWO",
+    "price": 74.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sweet-treats-hamper",
+  "slug": "beaumont-sweet-treats-hamper",
+  "name": "Süße Leckereien Korb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Heiße Schokolade, Marshmallows und etwas Süßes zum Teilen.",
+  "description": "Heiße Schokolade, Marshmallows und etwas Süßes zum Teilen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sweet-treats-hamper-1.jpg",
+   "/products/beaumont-sweet-treats-hamper-2.jpg",
+   "/products/beaumont-sweet-treats-hamper-3.jpg",
+   "/products/beaumont-sweet-treats-hamper-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-SWEET-TREATS-HAMPER",
+   "Lieferumfang": "Example contents: cream gift box with ribbon, Box of chocolates, Jar of biscuits, Jar of marshmallows, Tin of hot chocolate, Two small mugs"
+  },
+  "variants": [
+   {
+    "id": "bea-sweet-treats-hamper-v1",
+    "name": "Gift hamper for two",
+    "sku": "BEA-SWEET-TREATS-HAMPER",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-coffee-lovers-basket",
+  "slug": "beaumont-coffee-lovers-basket",
+  "name": "Kaffee Geschenkkorb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Für das Paar, dessen Tag gemeinsam mit Kaffee beginnt.",
+  "description": "Für das Paar, dessen Tag gemeinsam mit Kaffee beginnt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-coffee-lovers-basket-1.jpg",
+   "/products/beaumont-coffee-lovers-basket-2.jpg",
+   "/products/beaumont-coffee-lovers-basket-3.jpg",
+   "/products/beaumont-coffee-lovers-basket-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-COFFEE-LOVERS-BASKET",
+   "Lieferumfang": "Example contents: woven gift basket, Bag of coffee beans, Glass french press, Two stoneware mugs, Jar of biscuits, Small honey jar"
+  },
+  "variants": [
+   {
+    "id": "bea-coffee-lovers-basket-v1",
+    "name": "Gift basket for two",
+    "sku": "BEA-COFFEE-LOVERS-BASKET",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-movie-night-basket",
+  "slug": "beaumont-movie-night-basket",
+  "name": "Filmabend Korb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Filmabend für Zwei, mit Snacks bereits sortiert.",
+  "description": "Filmabend für Zwei, mit Snacks bereits sortiert. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-movie-night-basket-1.jpg",
+   "/products/beaumont-movie-night-basket-2.jpg",
+   "/products/beaumont-movie-night-basket-3.jpg",
+   "/products/beaumont-movie-night-basket-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MOVIE-NIGHT-BASKET",
+   "Lieferumfang": "Example contents: woven gift basket, Glass jar of popcorn kernels, Two ceramic bowls, Two chocolate bars, Soft grey throw blanket"
+  },
+  "variants": [
+   {
+    "id": "bea-movie-night-basket-v1",
+    "name": "Gift basket for two",
+    "sku": "BEA-MOVIE-NIGHT-BASKET",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-spa-pamper-basket",
+  "slug": "beaumont-spa-pamper-basket",
+  "name": "Spa Verwöhnkorb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 59.99,
+  "stock": 0,
+  "short_description": "Ein Abend zu Hause, eingerichtet wie ein kleines Spa für Zwei.",
+  "description": "Ein Abend zu Hause, eingerichtet wie ein kleines Spa für Zwei. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-spa-pamper-basket-1.jpg",
+   "/products/beaumont-spa-pamper-basket-2.jpg",
+   "/products/beaumont-spa-pamper-basket-3.jpg",
+   "/products/beaumont-spa-pamper-basket-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-SPA-PAMPER-BASKET",
+   "Lieferumfang": "Example contents: seagrass gift basket, Two amber glass candles, Two jars of bath salts, Two rolled cream towels, Amber pump bottle, Eucalyptus sprigs"
+  },
+  "variants": [
+   {
+    "id": "bea-spa-pamper-basket-v1",
+    "name": "Gift basket for two",
+    "sku": "BEA-SPA-PAMPER-BASKET",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-sparkling-grape-chocolate-box",
+  "slug": "beaumont-sparkling-grape-chocolate-box",
+  "name": "Prickelnde Trauben und Schokolade Geschenkbox",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Ein festlicher Toast für Zwei, ganz ohne Alkohol.",
+  "description": "Ein festlicher Toast für Zwei, ganz ohne Alkohol. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-sparkling-grape-chocolate-box-1.jpg",
+   "/products/beaumont-sparkling-grape-chocolate-box-2.jpg",
+   "/products/beaumont-sparkling-grape-chocolate-box-3.jpg",
+   "/products/beaumont-sparkling-grape-chocolate-box-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-SPARKLING-GRAPE-CHOCOLATE-BOX",
+   "Lieferumfang": "Example contents: cream gift box with ribbon, Bottle of alcohol-free sparkling grape juice, Box of chocolates, Two stemmed glasses"
+  },
+  "variants": [
+   {
+    "id": "bea-sparkling-grape-chocolate-box-v1",
+    "name": "Gift box for two",
+    "sku": "BEA-SPARKLING-GRAPE-CHOCOLATE-BOX",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-romantic-breakfast-basket",
+  "slug": "beaumont-romantic-breakfast-basket",
+  "name": "Romantischer Frühstückskorb für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 54.99,
+  "stock": 0,
+  "short_description": "Langsame Morgen für Zwei, in einem geflochtenen Korb gesammelt.",
+  "description": "Langsame Morgen für Zwei, in einem geflochtenen Korb gesammelt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-romantic-breakfast-basket-1.jpg",
+   "/products/beaumont-romantic-breakfast-basket-2.jpg",
+   "/products/beaumont-romantic-breakfast-basket-3.jpg",
+   "/products/beaumont-romantic-breakfast-basket-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-ROMANTIC-BREAKFAST-BASKET",
+   "Lieferumfang": "Example contents: woven gift basket, Two stoneware mugs, Two small jam jars, Honey jar with wooden dipper, Tea tin, Two linen napkins, Dried flower posy"
+  },
+  "variants": [
+   {
+    "id": "bea-romantic-breakfast-basket-v1",
+    "name": "Gift basket for two",
+    "sku": "BEA-ROMANTIC-BREAKFAST-BASKET",
+    "price": 54.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-apron-set-two",
+  "slug": "beaumont-apron-set-two",
+  "name": "Schürzen-Set für Zwei Köche",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Zusammen kochen ist romantisch, bis eine Schürze für zwei reichen muss.",
+  "description": "Zusammen kochen ist romantisch, bis eine Schürze für zwei reichen muss. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-apron-set-two-1.jpg",
+   "/products/beaumont-apron-set-two-2.jpg",
+   "/products/beaumont-apron-set-two-3.jpg",
+   "/products/beaumont-apron-set-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-APRON-SET-TWO",
+   "Lieferumfang": "Deep teal apron, Cream apron, Gift ribbon"
+  },
+  "variants": [
+   {
+    "id": "bea-apron-set-two-v1",
+    "name": "Teal and cream",
+    "sku": "BEA-APRON-SET-TWO",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-love-letter-blanket",
+  "slug": "beaumont-love-letter-blanket",
+  "name": "Liebesbrief Kuscheldecke",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 42.99,
+  "stock": 0,
+  "short_description": "Eine Karte wird einmal gelesen. Eine Decke wird jeden Abend genutzt.",
+  "description": "Eine Karte wird einmal gelesen. Eine Decke wird jeden Abend genutzt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-love-letter-blanket-1.jpg",
+   "/products/beaumont-love-letter-blanket-2.jpg",
+   "/products/beaumont-love-letter-blanket-3.jpg",
+   "/products/beaumont-love-letter-blanket-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-LOVE-LETTER-BLANKET",
+   "Lieferumfang": "Love letter throw blanket, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-love-letter-blanket-v1",
+    "name": "Cream with red print",
+    "sku": "BEA-LOVE-LETTER-BLANKET",
+    "price": 42.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-puzzle-heart-keychains",
+  "slug": "beaumont-puzzle-heart-keychains",
+  "name": "Puzzle Herz Schlüsselanhänger-Set",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Ihr tragt beide einen Hausschlüssel. Die Anhänger dürfen passen.",
+  "description": "Ihr tragt beide einen Hausschlüssel. Die Anhänger dürfen passen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-puzzle-heart-keychains-1.jpg",
+   "/products/beaumont-puzzle-heart-keychains-2.jpg",
+   "/products/beaumont-puzzle-heart-keychains-3.jpg",
+   "/products/beaumont-puzzle-heart-keychains-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-PUZZLE-HEART-KEYCHAINS",
+   "Lieferumfang": "Two puzzle heart keychains, Gift box with tissue"
+  },
+  "variants": [
+   {
+    "id": "bea-puzzle-heart-keychains-v1",
+    "name": "Pair of two",
+    "sku": "BEA-PUZZLE-HEART-KEYCHAINS",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-towel-pair-two",
+  "slug": "beaumont-towel-pair-two",
+  "name": "Badetuch-Set für Ihn und Sie",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Zwei gleiche Handtücher, und niemand weiß, wem welches gehört.",
+  "description": "Zwei gleiche Handtücher, und niemand weiß, wem welches gehört. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-towel-pair-two-1.jpg",
+   "/products/beaumont-towel-pair-two-2.jpg",
+   "/products/beaumont-towel-pair-two-3.jpg",
+   "/products/beaumont-towel-pair-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-TOWEL-PAIR-TWO",
+   "Lieferumfang": "Deep teal bath towel, Cream bath towel, Gift ribbon"
+  },
+  "variants": [
+   {
+    "id": "bea-towel-pair-two-v1",
+    "name": "Teal and cream",
+    "sku": "BEA-TOWEL-PAIR-TWO",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-blanket-for-two",
+  "slug": "beaumont-blanket-for-two",
+  "name": "Übergroße Decke für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Eine normale Decke deckt eine Person gut und die zweite schlecht.",
+  "description": "Eine normale Decke deckt eine Person gut und die zweite schlecht. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-blanket-for-two-1.jpg",
+   "/products/beaumont-blanket-for-two-2.jpg",
+   "/products/beaumont-blanket-for-two-3.jpg",
+   "/products/beaumont-blanket-for-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-BLANKET-FOR-TWO",
+   "Lieferumfang": "Oversized fleece blanket, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-blanket-for-two-v1",
+    "name": "Cream with teal border",
+    "sku": "BEA-BLANKET-FOR-TWO",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-matching-sweatshirts",
+  "slug": "beaumont-matching-sweatshirts",
+  "name": "Passendes Sweatshirt-Set für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Passende Outfits schreien sonst. Diese flüstern.",
+  "description": "Passende Outfits schreien sonst. Diese flüstern. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-matching-sweatshirts-1.jpg",
+   "/products/beaumont-matching-sweatshirts-2.jpg",
+   "/products/beaumont-matching-sweatshirts-3.jpg",
+   "/products/beaumont-matching-sweatshirts-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MATCHING-SWEATSHIRTS",
+   "Lieferumfang": "Forest green sweatshirt, Cream sweatshirt, Gift ribbon"
+  },
+  "variants": [
+   {
+    "id": "bea-matching-sweatshirts-v1",
+    "name": "Forest green and cream, size S",
+    "sku": "BEA-MATCHING-SWEATSHIRTS-1",
+    "price": 49.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-sweatshirts-v2",
+    "name": "Forest green and cream, size M",
+    "sku": "BEA-MATCHING-SWEATSHIRTS-2",
+    "price": 49.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-sweatshirts-v3",
+    "name": "Forest green and cream, size L",
+    "sku": "BEA-MATCHING-SWEATSHIRTS-3",
+    "price": 49.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-sweatshirts-v4",
+    "name": "Forest green and cream, size XL",
+    "sku": "BEA-MATCHING-SWEATSHIRTS-4",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-heart-pillowcase-pair",
+  "slug": "beaumont-heart-pillowcase-pair",
+  "name": "Herz Kissenbezüge Paar",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Schlichte weiße Kissenbezüge sagen nichts über den Schlafplatz.",
+  "description": "Schlichte weiße Kissenbezüge sagen nichts über den Schlafplatz. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-heart-pillowcase-pair-1.jpg",
+   "/products/beaumont-heart-pillowcase-pair-2.jpg",
+   "/products/beaumont-heart-pillowcase-pair-3.jpg",
+   "/products/beaumont-heart-pillowcase-pair-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-HEART-PILLOWCASE-PAIR",
+   "Lieferumfang": "Two heart pillowcases, Ribbon-tied gift fold"
+  },
+  "variants": [
+   {
+    "id": "bea-heart-pillowcase-pair-v1",
+    "name": "Standard pair",
+    "sku": "BEA-HEART-PILLOWCASE-PAIR-1",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-heart-pillowcase-pair-v2",
+    "name": "King pair",
+    "sku": "BEA-HEART-PILLOWCASE-PAIR-2",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-heart-mug-pair",
+  "slug": "beaumont-heart-mug-pair",
+  "name": "Herz Tassenpaar für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Morgenkaffee schmeckt besser, wenn die Tassen zusammengehören.",
+  "description": "Morgenkaffee schmeckt besser, wenn die Tassen zusammengehören. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-heart-mug-pair-1.jpg",
+   "/products/beaumont-heart-mug-pair-2.jpg",
+   "/products/beaumont-heart-mug-pair-3.jpg",
+   "/products/beaumont-heart-mug-pair-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-HEART-MUG-PAIR",
+   "Lieferumfang": "Two white ceramic heart mugs, Gift box with tissue"
+  },
+  "variants": [
+   {
+    "id": "bea-heart-mug-pair-v1",
+    "name": "Pair of two",
+    "sku": "BEA-HEART-MUG-PAIR",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-matching-pyjamas",
+  "slug": "beaumont-matching-pyjamas",
+  "name": "Passendes Pyjama-Set für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 59.99,
+  "stock": 0,
+  "short_description": "Passende Pyjamas klingen wie ein Witz, bis zum ersten gemütlichen Abend.",
+  "description": "Passende Pyjamas klingen wie ein Witz, bis zum ersten gemütlichen Abend. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-matching-pyjamas-1.jpg",
+   "/products/beaumont-matching-pyjamas-2.jpg",
+   "/products/beaumont-matching-pyjamas-3.jpg",
+   "/products/beaumont-matching-pyjamas-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MATCHING-PYJAMAS",
+   "Lieferumfang": "Sage green pyjama set, Cream pyjama set, Gift box with ribbon"
+  },
+  "variants": [
+   {
+    "id": "bea-matching-pyjamas-v1",
+    "name": "Sage and cream, size S",
+    "sku": "BEA-MATCHING-PYJAMAS-1",
+    "price": 59.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-pyjamas-v2",
+    "name": "Sage and cream, size M",
+    "sku": "BEA-MATCHING-PYJAMAS-2",
+    "price": 59.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-pyjamas-v3",
+    "name": "Sage and cream, size L",
+    "sku": "BEA-MATCHING-PYJAMAS-3",
+    "price": 59.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-matching-pyjamas-v4",
+    "name": "Sage and cream, size XL",
+    "sku": "BEA-MATCHING-PYJAMAS-4",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-couples-journal",
+  "slug": "beaumont-couples-journal",
+  "name": "Paar Journal",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Die guten Tage verschwimmen, wenn sie niemand aufschreibt.",
+  "description": "Die guten Tage verschwimmen, wenn sie niemand aufschreibt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-couples-journal-1.jpg",
+   "/products/beaumont-couples-journal-2.jpg",
+   "/products/beaumont-couples-journal-3.jpg",
+   "/products/beaumont-couples-journal-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-COUPLES-JOURNAL",
+   "Lieferumfang": "Couples journal with ribbon bookmark, Gift box with ribbon"
+  },
+  "variants": [
+   {
+    "id": "bea-couples-journal-v1",
+    "name": "Deep teal",
+    "sku": "BEA-COUPLES-JOURNAL",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-fondue-set-two",
+  "slug": "beaumont-fondue-set-two",
+  "name": "Schokoladen-Fondue-Set für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 42.99,
+  "stock": 0,
+  "short_description": "Dessert für Zwei verdient mehr als eine geteilte Tafel Schokolade.",
+  "description": "Dessert für Zwei verdient mehr als eine geteilte Tafel Schokolade. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-fondue-set-two-1.jpg",
+   "/products/beaumont-fondue-set-two-2.jpg",
+   "/products/beaumont-fondue-set-two-3.jpg",
+   "/products/beaumont-fondue-set-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-FONDUE-SET-TWO",
+   "Lieferumfang": "Ceramic fondue pot and stand, Two fondue forks, Tea light, Gift box"
+  },
+  "variants": [
+   {
+    "id": "bea-fondue-set-two-v1",
+    "name": "White ceramic",
+    "sku": "BEA-FONDUE-SET-TWO",
+    "price": 42.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-breakfast-tray-two",
+  "slug": "beaumont-breakfast-tray-two",
+  "name": "Bambus Frühstückstablett für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Frühstück im Bett bedeutet sonst Krümel, Flecken und wackelnde Teller.",
+  "description": "Frühstück im Bett bedeutet sonst Krümel, Flecken und wackelnde Teller. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-breakfast-tray-two-1.jpg",
+   "/products/beaumont-breakfast-tray-two-2.jpg",
+   "/products/beaumont-breakfast-tray-two-3.jpg",
+   "/products/beaumont-breakfast-tray-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-BREAKFAST-TRAY-TWO",
+   "Lieferumfang": "Bamboo breakfast tray with folding legs, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-breakfast-tray-two-v1",
+    "name": "Natural bamboo",
+    "sku": "BEA-BREAKFAST-TRAY-TWO",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-wine-glass-pair",
+  "slug": "beaumont-wine-glass-pair",
+  "name": "Kristall Weingläser Paar",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Zwei verschiedene Gläser aus zwei Sets, bei jedem Anstoßen.",
+  "description": "Zwei verschiedene Gläser aus zwei Sets, bei jedem Anstoßen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-wine-glass-pair-1.jpg",
+   "/products/beaumont-wine-glass-pair-2.jpg",
+   "/products/beaumont-wine-glass-pair-3.jpg",
+   "/products/beaumont-wine-glass-pair-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-WINE-GLASS-PAIR",
+   "Lieferumfang": "Two clear wine glasses, Gift box with tissue"
+  },
+  "variants": [
+   {
+    "id": "bea-wine-glass-pair-v1",
+    "name": "Pair of two",
+    "sku": "BEA-WINE-GLASS-PAIR",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-star-map-frame",
+  "slug": "beaumont-star-map-frame",
+  "name": "Sternenhimmel Bilderrahmen",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Eine kahle Wand über dem Sofa, und nichts mit Bedeutung darauf.",
+  "description": "Eine kahle Wand über dem Sofa, und nichts mit Bedeutung darauf. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-star-map-frame-1.jpg",
+   "/products/beaumont-star-map-frame-2.jpg",
+   "/products/beaumont-star-map-frame-3.jpg",
+   "/products/beaumont-star-map-frame-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-STAR-MAP-FRAME",
+   "Lieferumfang": "Framed night sky star map print, Hanging fittings, Protective packaging"
+  },
+  "variants": [
+   {
+    "id": "bea-star-map-frame-v1",
+    "name": "Black frame",
+    "sku": "BEA-STAR-MAP-FRAME",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-couples-candle-duo",
+  "slug": "beaumont-couples-candle-duo",
+  "name": "Duftkerzen Duo für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Eine Kerze am Bett ist nett. Ein passendes Paar setzt den Abend.",
+  "description": "Eine Kerze am Bett ist nett. Ein passendes Paar setzt den Abend. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-couples-candle-duo-1.jpg",
+   "/products/beaumont-couples-candle-duo-2.jpg",
+   "/products/beaumont-couples-candle-duo-3.jpg",
+   "/products/beaumont-couples-candle-duo-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-COUPLES-CANDLE-DUO",
+   "Lieferumfang": "Two amber glass jar candles, Two wooden lids, Gift box"
+  },
+  "variants": [
+   {
+    "id": "bea-couples-candle-duo-v1",
+    "name": "Amber duo",
+    "sku": "BEA-COUPLES-CANDLE-DUO",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-throw-for-two",
+  "slug": "beaumont-throw-for-two",
+  "name": "Grobe Strickdecke für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Eine Decke, zwei Menschen, und einer verliert immer.",
+  "description": "Eine Decke, zwei Menschen, und einer verliert immer. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-throw-for-two-1.jpg",
+   "/products/beaumont-throw-for-two-2.jpg",
+   "/products/beaumont-throw-for-two-3.jpg",
+   "/products/beaumont-throw-for-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-THROW-FOR-TWO",
+   "Lieferumfang": "Chunky knit throw blanket in cream, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-throw-for-two-v1",
+    "name": "Cream",
+    "sku": "BEA-THROW-FOR-TWO",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-matching-bracelets",
+  "slug": "beaumont-matching-bracelets",
+  "name": "Passendes Herz Armband-Set",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 24.99,
+  "stock": 0,
+  "short_description": "Ein kleines, passendes Geschenk ohne Gravur und ohne Übertreibung.",
+  "description": "Ein kleines, passendes Geschenk ohne Gravur und ohne Übertreibung. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-matching-bracelets-1.jpg",
+   "/products/beaumont-matching-bracelets-2.jpg",
+   "/products/beaumont-matching-bracelets-3.jpg",
+   "/products/beaumont-matching-bracelets-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MATCHING-BRACELETS",
+   "Lieferumfang": "Black cord bracelet with heart charm, Blush cord bracelet with heart charm, Gift box and care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-matching-bracelets-v1",
+    "name": "Black and blush",
+    "sku": "BEA-MATCHING-BRACELETS",
+    "price": 24.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-picnic-set-two",
+  "slug": "beaumont-picnic-set-two",
+  "name": "Picknick-Set für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Ein Picknick für Zwei endet sonst mit bunten Tellern in der Tasche.",
+  "description": "Ein Picknick für Zwei endet sonst mit bunten Tellern in der Tasche. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-picnic-set-two-1.jpg",
+   "/products/beaumont-picnic-set-two-2.jpg",
+   "/products/beaumont-picnic-set-two-3.jpg",
+   "/products/beaumont-picnic-set-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-PICNIC-SET-TWO",
+   "Lieferumfang": "Woven picnic basket, Two plates and two wine glasses, Cutlery and napkins for two, Picnic blanket"
+  },
+  "variants": [
+   {
+    "id": "bea-picnic-set-two-v1",
+    "name": "Standard set",
+    "sku": "BEA-PICNIC-SET-TWO",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-couples-spa-set",
+  "slug": "beaumont-couples-spa-set",
+  "name": "Spa Ritual Geschenkset für Paare",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Ein Spa-Tag für Zwei ist schön und passt selten in den Kalender.",
+  "description": "Ein Spa-Tag für Zwei ist schön und passt selten in den Kalender. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-couples-spa-set-1.jpg",
+   "/products/beaumont-couples-spa-set-2.jpg",
+   "/products/beaumont-couples-spa-set-3.jpg",
+   "/products/beaumont-couples-spa-set-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-COUPLES-SPA-SET",
+   "Lieferumfang": "Two amber glass candles, Two jars of bath salts, Two soft towels, Gift box and candle safety guide"
+  },
+  "variants": [
+   {
+    "id": "bea-couples-spa-set-v1",
+    "name": "Standard set",
+    "sku": "BEA-COUPLES-SPA-SET",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-touch-lamp-duo",
+  "slug": "beaumont-touch-lamp-duo",
+  "name": "Touch Nachttischlampen Duo",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Eine Nachttischlampe bedeutet, einer von euch liest im Dunkeln.",
+  "description": "Eine Nachttischlampe bedeutet, einer von euch liest im Dunkeln. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-touch-lamp-duo-1.jpg",
+   "/products/beaumont-touch-lamp-duo-2.jpg",
+   "/products/beaumont-touch-lamp-duo-3.jpg",
+   "/products/beaumont-touch-lamp-duo-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-TOUCH-LAMP-DUO",
+   "Lieferumfang": "Two touch bedside lamps, Charging cables, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-touch-lamp-duo-v1",
+    "name": "Pair, gold-tone base",
+    "sku": "BEA-TOUCH-LAMP-DUO",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-mug-set-two",
+  "slug": "beaumont-mug-set-two",
+  "name": "Steinzeug Tassen-Set für Zwei",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 29.99,
+  "stock": 0,
+  "short_description": "Zwei Menschen, zwei Lieblingstassen, und keine passt zur anderen.",
+  "description": "Zwei Menschen, zwei Lieblingstassen, und keine passt zur anderen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-mug-set-two-1.jpg",
+   "/products/beaumont-mug-set-two-2.jpg",
+   "/products/beaumont-mug-set-two-3.jpg",
+   "/products/beaumont-mug-set-two-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MUG-SET-TWO",
+   "Lieferumfang": "Cream stoneware mug, Charcoal stoneware mug, Gift box and care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-mug-set-two-v1",
+    "name": "Cream and charcoal",
+    "sku": "BEA-MUG-SET-TWO",
+    "price": 29.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-date-night-cards",
+  "slug": "beaumont-date-night-cards",
+  "name": "Date-Night Kartenset für Paare",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Gleiches Sofa, gleiche Bildschirme, gleiche Gespräche jeden Abend.",
+  "description": "Gleiches Sofa, gleiche Bildschirme, gleiche Gespräche jeden Abend. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-date-night-cards-1.jpg",
+   "/products/beaumont-date-night-cards-2.jpg",
+   "/products/beaumont-date-night-cards-3.jpg",
+   "/products/beaumont-date-night-cards-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-DATE-NIGHT-CARDS",
+   "Lieferumfang": "Couples date night card set, Storage box, Quick start guide"
+  },
+  "variants": [
+   {
+    "id": "bea-date-night-cards-v1",
+    "name": "Standard set",
+    "sku": "BEA-DATE-NIGHT-CARDS",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-infinity-rose-dome",
+  "slug": "beaumont-infinity-rose-dome",
+  "name": "Ewige Rose in Glasglocke",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Frische Blumen verwelken in einer Woche, der Anlass verdient mehr.",
+  "description": "Frische Blumen verwelken in einer Woche, der Anlass verdient mehr. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-infinity-rose-dome-1.jpg",
+   "/products/beaumont-infinity-rose-dome-2.jpg",
+   "/products/beaumont-infinity-rose-dome-3.jpg",
+   "/products/beaumont-infinity-rose-dome-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-INFINITY-ROSE-DOME",
+   "Lieferumfang": "Infinity rose in glass dome with wooden base, Fairy lights fitted inside the dome, Gift box and care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-infinity-rose-dome-v1",
+    "name": "Red rose",
+    "sku": "BEA-INFINITY-ROSE-DOME",
+    "price": 34.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-moon-sun-bracelets",
+  "slug": "beaumont-moon-sun-bracelets",
+  "name": "Mond und Sonne Armband-Set",
+  "brand": "BEAUMONT",
+  "category": "Geschenke für Paare",
+  "price": 27.99,
+  "stock": 0,
+  "short_description": "Einer von euch ist der Mond, der andere die Sonne. Tragt es genau so.",
+  "description": "Einer von euch ist der Mond, der andere die Sonne. Tragt es genau so. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": false,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-moon-sun-bracelets-1.jpg",
+   "/products/beaumont-moon-sun-bracelets-2.jpg",
+   "/products/beaumont-moon-sun-bracelets-3.jpg",
+   "/products/beaumont-moon-sun-bracelets-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Geschenke für Paare",
+   "SKU": "BEA-MOON-SUN-BRACELETS",
+   "Lieferumfang": "Black braided bracelet with moon charm, Cream braided bracelet with sun charm, Gift box and care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-moon-sun-bracelets-v1",
+    "name": "Black moon and cream sun",
+    "sku": "BEA-MOON-SUN-BRACELETS",
+    "price": 27.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-microfiber-hair-drying-towel",
+  "slug": "beaumont-microfiber-hair-drying-towel",
+  "name": "Mikrofaser Haartrockentuch",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 16.99,
+  "stock": 0,
+  "short_description": "Flauschiges Tuch, das feuchtes Haar hochhält, während Sie sich fertig machen.",
+  "description": "Flauschiges Tuch, das feuchtes Haar hochhält, während Sie sich fertig machen. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-microfiber-hair-drying-towel-1.jpg",
+   "/products/beaumont-microfiber-hair-drying-towel-2.jpg",
+   "/products/beaumont-microfiber-hair-drying-towel-3.jpg",
+   "/products/beaumont-microfiber-hair-drying-towel-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-MICROFIBER-HAIR-DRYING-TOWEL",
+   "Lieferumfang": "Microfiber hair drying towel, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-microfiber-hair-drying-towel-v1",
+    "name": "Single towel",
+    "sku": "BEA-MICROFIBER-HAIR-DRYING-TOWEL-1",
+    "price": 16.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-microfiber-hair-drying-towel-v2",
+    "name": "Pack of two",
+    "sku": "BEA-MICROFIBER-HAIR-DRYING-TOWEL-2",
+    "price": 27.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-silicone-body-scrubber-set",
+  "slug": "beaumont-silicone-body-scrubber-set",
+  "name": "Silikon Körperbürsten-Set",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 19.99,
+  "stock": 0,
+  "short_description": "Weiche Silikonborsten für eine sanfte, erfrischende Duschroutine.",
+  "description": "Weiche Silikonborsten für eine sanfte, erfrischende Duschroutine. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-silicone-body-scrubber-set-1.jpg",
+   "/products/beaumont-silicone-body-scrubber-set-2.jpg",
+   "/products/beaumont-silicone-body-scrubber-set-3.jpg",
+   "/products/beaumont-silicone-body-scrubber-set-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-SILICONE-BODY-SCRUBBER-SET",
+   "Lieferumfang": "Long-handled silicone scrubber, Round silicone hand scrubber, Care guide"
+  },
+  "variants": [
+   {
+    "id": "bea-silicone-body-scrubber-set-v1",
+    "name": "Blush pink set",
+    "sku": "BEA-SILICONE-BODY-SCRUBBER-SET",
+    "price": 19.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-lumbar-support-cushion-heat",
+  "slug": "beaumont-lumbar-support-cushion-heat",
+  "name": "Lordosenstützkissen mit Wärme",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Geformtes Kissen mit sanfter Wärme für Schreibtischstuhl oder Sessel.",
+  "description": "Geformtes Kissen mit sanfter Wärme für Schreibtischstuhl oder Sessel. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-lumbar-support-cushion-heat-1.jpg",
+   "/products/beaumont-lumbar-support-cushion-heat-2.jpg",
+   "/products/beaumont-lumbar-support-cushion-heat-3.jpg",
+   "/products/beaumont-lumbar-support-cushion-heat-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-LUMBAR-SUPPORT-CUSHION-HEAT",
+   "Lieferumfang": "Lumbar support cushion with heat, USB cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-lumbar-support-cushion-heat-v1",
+    "name": "Dusty rose",
+    "sku": "BEA-LUMBAR-SUPPORT-CUSHION-HEAT",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-back-massage-cushion",
+  "slug": "beaumont-back-massage-cushion",
+  "name": "Rückenmassagekissen",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 54.99,
+  "stock": 0,
+  "short_description": "Hohes Kissen, das einen Sessel in einen entspannten Sitzplatz verwandelt.",
+  "description": "Hohes Kissen, das einen Sessel in einen entspannten Sitzplatz verwandelt. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-back-massage-cushion-1.jpg",
+   "/products/beaumont-back-massage-cushion-2.jpg",
+   "/products/beaumont-back-massage-cushion-3.jpg",
+   "/products/beaumont-back-massage-cushion-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-BACK-MASSAGE-CUSHION",
+   "Lieferumfang": "Back massage cushion, Power cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-back-massage-cushion-v1",
+    "name": "Taupe",
+    "sku": "BEA-BACK-MASSAGE-CUSHION",
+    "price": 54.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-electric-head-massager",
+  "slug": "beaumont-electric-head-massager",
+  "name": "Elektrisches Kopfmassagegerät",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 39.99,
+  "stock": 0,
+  "short_description": "Kleines, rundes Massagegerät für eine ruhige Kopfmassage zu Hause.",
+  "description": "Kleines, rundes Massagegerät für eine ruhige Kopfmassage zu Hause. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-electric-head-massager-1.jpg",
+   "/products/beaumont-electric-head-massager-2.jpg",
+   "/products/beaumont-electric-head-massager-3.jpg",
+   "/products/beaumont-electric-head-massager-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-ELECTRIC-HEAD-MASSAGER",
+   "Lieferumfang": "Electric head massager, USB charging cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-electric-head-massager-v1",
+    "name": "Blush pink",
+    "sku": "BEA-ELECTRIC-HEAD-MASSAGER",
+    "price": 39.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-electric-heating-knee-wrap",
+  "slug": "beaumont-electric-heating-knee-wrap",
+  "name": "Elektrische Wärmewickel für das Knie",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 34.99,
+  "stock": 0,
+  "short_description": "Weicher Wickel mit sanfter Wärme zum Hochlegen der Beine.",
+  "description": "Weicher Wickel mit sanfter Wärme zum Hochlegen der Beine. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-electric-heating-knee-wrap-1.jpg",
+   "/products/beaumont-electric-heating-knee-wrap-2.jpg",
+   "/products/beaumont-electric-heating-knee-wrap-3.jpg",
+   "/products/beaumont-electric-heating-knee-wrap-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-ELECTRIC-HEATING-KNEE-WRAP",
+   "Lieferumfang": "Electric heating knee wrap, USB cable with controller, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-electric-heating-knee-wrap-v1",
+    "name": "Single wrap",
+    "sku": "BEA-ELECTRIC-HEATING-KNEE-WRAP-1",
+    "price": 34.99,
+    "stock": 0
+   },
+   {
+    "id": "bea-electric-heating-knee-wrap-v2",
+    "name": "Pair of wraps",
+    "sku": "BEA-ELECTRIC-HEATING-KNEE-WRAP-2",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-wireless-neck-shoulder-massager",
+  "slug": "beaumont-wireless-neck-shoulder-massager",
+  "name": "Kabelloses Nacken- und Schultermassagegerät",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 49.99,
+  "stock": 0,
+  "short_description": "Kabelloses Massagegerät zum Umlegen für entspannte Abende zu Hause.",
+  "description": "Kabelloses Massagegerät zum Umlegen für entspannte Abende zu Hause. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-wireless-neck-shoulder-massager-1.jpg",
+   "/products/beaumont-wireless-neck-shoulder-massager-2.jpg",
+   "/products/beaumont-wireless-neck-shoulder-massager-3.jpg",
+   "/products/beaumont-wireless-neck-shoulder-massager-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-WIRELESS-NECK-SHOULDER-MASSAGER",
+   "Lieferumfang": "Wireless neck and shoulder massager, USB charging cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-wireless-neck-shoulder-massager-v1",
+    "name": "Cream",
+    "sku": "BEA-WIRELESS-NECK-SHOULDER-MASSAGER",
+    "price": 49.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-multi-head-massage-gun",
+  "slug": "beaumont-multi-head-massage-gun",
+  "name": "Massagepistole mit Mehrkopf-Aufsatz",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 59.99,
+  "stock": 0,
+  "short_description": "Kompakte Massagepistole mit breitem Mehrknoten-Kopf für entspannte Momente.",
+  "description": "Kompakte Massagepistole mit breitem Mehrknoten-Kopf für entspannte Momente. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-multi-head-massage-gun-1.jpg",
+   "/products/beaumont-multi-head-massage-gun-2.jpg",
+   "/products/beaumont-multi-head-massage-gun-3.jpg",
+   "/products/beaumont-multi-head-massage-gun-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-MULTI-HEAD-MASSAGE-GUN",
+   "Lieferumfang": "Multi-head massage gun, Spare massage heads, USB charging cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-multi-head-massage-gun-v1",
+    "name": "Burgundy",
+    "sku": "BEA-MULTI-HEAD-MASSAGE-GUN",
+    "price": 59.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-crystal-hair-remover",
+  "slug": "beaumont-crystal-hair-remover",
+  "name": "Kristall Haarentferner",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 14.99,
+  "stock": 0,
+  "short_description": "Glatte Glasfläche für sanfte Haarentfernung zu Hause, ohne Klingenwechsel.",
+  "description": "Glatte Glasfläche für sanfte Haarentfernung zu Hause, ohne Klingenwechsel. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-crystal-hair-remover-1.jpg",
+   "/products/beaumont-crystal-hair-remover-2.jpg",
+   "/products/beaumont-crystal-hair-remover-3.jpg",
+   "/products/beaumont-crystal-hair-remover-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-CRYSTAL-HAIR-REMOVER",
+   "Lieferumfang": "Crystal hair remover, Protective pouch, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-crystal-hair-remover-v1",
+    "name": "Violet glass",
+    "sku": "BEA-CRYSTAL-HAIR-REMOVER",
+    "price": 14.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ },
+ {
+  "id": "bea-shiatsu-neck-massage-pillow",
+  "slug": "beaumont-shiatsu-neck-massage-pillow",
+  "name": "Shiatsu Nackenmassagekissen",
+  "brand": "BEAUMONT",
+  "category": "Wellness",
+  "price": 44.99,
+  "stock": 0,
+  "short_description": "Gemütliches Knetkissen für ruhige Abende auf dem Sofa.",
+  "description": "Gemütliches Knetkissen für ruhige Abende auf dem Sofa. Preis inkl. MwSt. Aktuell nicht auf Lager. Verfügbarkeit und Lieferung werden vor dem Verkauf bestätigt.",
+  "warranty": "",
+  "delivery": "",
+  "featured": true,
+  "is_new": true,
+  "images": [
+   "/products/beaumont-shiatsu-neck-massage-pillow-1.jpg",
+   "/products/beaumont-shiatsu-neck-massage-pillow-2.jpg",
+   "/products/beaumont-shiatsu-neck-massage-pillow-3.jpg",
+   "/products/beaumont-shiatsu-neck-massage-pillow-4.jpg"
+  ],
+  "specifications": {
+   "Marke": "BEAUMONT",
+   "Kategorie": "Wellness",
+   "SKU": "BEA-SHIATSU-NECK-MASSAGE-PILLOW",
+   "Lieferumfang": "Shiatsu neck massage pillow, USB charging cable, Care and use guide"
+  },
+  "variants": [
+   {
+    "id": "bea-shiatsu-neck-massage-pillow-v1",
+    "name": "Cream and taupe",
+    "sku": "BEA-SHIATSU-NECK-MASSAGE-PILLOW",
+    "price": 44.99,
+    "stock": 0
+   }
+  ],
+  "status": "active",
+  "currency": "EUR",
+  "badges": []
+ }
+]

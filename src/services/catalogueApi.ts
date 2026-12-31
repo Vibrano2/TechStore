@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Product } from '../types';
 import { API_BASE, apiFetch} from './apiConfig';
-type DescMap = Record<string, { en: string; fr: string; es: string }>;
+type DescMap = Record<string, { en: string; fr?: string; es?: string }>;
 let descShort: DescMap | null = null;
 let descFull: DescMap | null = null;
 // Lazy-load the ~155KB description translations only for non-German UI,
@@ -51,8 +51,8 @@ function mapProduct(raw: Record<string, unknown>): Product {
   const compliance = raw.emobility_compliance as Record<string, unknown> | null | undefined;
   const id = String(raw.id);
   const lang = activeDescriptionLanguage();
-  const translatedShort = lang ? descShort?.[id]?.[lang] : undefined;
-  const translatedFull = lang ? descFull?.[id]?.[lang] : undefined;
+  const translatedShort = lang ? (descShort?.[id]?.[lang] ?? descShort?.[id]?.en) : undefined;
+  const translatedFull = lang ? (descFull?.[id]?.[lang] ?? descFull?.[id]?.en) : undefined;
   return {
     id,
     slug: String(raw.slug ?? raw.id),

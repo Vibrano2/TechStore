@@ -6,8 +6,10 @@
 // added in translation; brand and model names are kept as-is.
 export interface TranslatedDescription {
   en: string;
-  fr: string;
-  es: string;
+  // Optional: BEAUMONT imports ship DE (backend) + EN first;
+  // fr/es fall back to EN in catalogueApi until translated.
+  fr?: string;
+  es?: string;
 }
 
 export const productShortDescriptions: Record<string, TranslatedDescription> = {
@@ -411,6 +413,312 @@ export const productShortDescriptions: Record<string, TranslatedDescription> = {
     fr: `Trottinette électrique de Xiaomi pour se déplacer en ville. Une solution pratique pour les courtes distances au quotidien.`,
     es: `Patinete eléctrico de Xiaomi para moverse por la ciudad. Una solución práctica para distancias cortas en el día a día.`,
   },
+  'bea-shiatsu-neck-massage-pillow': {
+    en: `A cosy kneading pillow for slow evenings on the sofa.`,
+  },
+  'bea-crystal-hair-remover': {
+    en: `A smooth glass surface for gentle hair removal at home, no blades to change.`,
+  },
+  'bea-multi-head-massage-gun': {
+    en: `A compact massage gun with a wide multi-node head for a relaxing wind-down.`,
+  },
+  'bea-wireless-neck-shoulder-massager': {
+    en: `A wireless wrap-around massager for relaxed evenings at home.`,
+  },
+  'bea-electric-heating-knee-wrap': {
+    en: `A soft wrap that adds gentle warmth while you put your feet up.`,
+  },
+  'bea-electric-head-massager': {
+    en: `A small round massager for a calm, relaxing head massage at home.`,
+  },
+  'bea-back-massage-cushion': {
+    en: `A tall cushion that turns an armchair into a relaxing seat.`,
+  },
+  'bea-lumbar-support-cushion-heat': {
+    en: `A contoured cushion with gentle warmth for your desk chair or armchair.`,
+  },
+  'bea-silicone-body-scrubber-set': {
+    en: `Soft silicone bristles for a gentle, refreshing shower routine.`,
+  },
+  'bea-microfiber-hair-drying-towel': {
+    en: `A plush wrap that holds damp hair up while you get ready.`,
+  },
+  'bea-moon-sun-bracelets': {
+    en: `One of you is the moon, the other is the sun. Wear it that way.`,
+  },
+  'bea-infinity-rose-dome': {
+    en: `Fresh flowers fade in a week, but the occasion deserves longer.`,
+  },
+  'bea-date-night-cards': {
+    en: `Same sofa, same screens, same conversation every evening.`,
+  },
+  'bea-mug-set-two': {
+    en: `Two people, two favourite mugs, and neither one matches.`,
+  },
+  'bea-touch-lamp-duo': {
+    en: `One bedside lamp means one of you reads in the dark.`,
+  },
+  'bea-couples-spa-set': {
+    en: `A spa day for two is lovely, and rarely fits the diary.`,
+  },
+  'bea-picnic-set-two': {
+    en: `A picnic for two always ends with mismatched plates in a tote bag.`,
+  },
+  'bea-matching-bracelets': {
+    en: `You want a small matching gift, without anything engraved or overdone.`,
+  },
+  'bea-throw-for-two': {
+    en: `One throw blanket, two people, and someone always loses.`,
+  },
+  'bea-couples-candle-duo': {
+    en: `One candle by the bed is nice. A matching pair sets the evening.`,
+  },
+  'bea-star-map-frame': {
+    en: `A bare wall above the sofa, and nothing that means anything on it.`,
+  },
+  'bea-wine-glass-pair': {
+    en: `Two different glasses from two different sets, every single toast.`,
+  },
+  'bea-breakfast-tray-two': {
+    en: `Breakfast in bed usually means crumbs, spills and a wobbling plate.`,
+  },
+  'bea-fondue-set-two': {
+    en: `Dessert for two deserves better than a shared bar of chocolate.`,
+  },
+  'bea-couples-journal': {
+    en: `The good days blur together unless somebody writes them down.`,
+  },
+  'bea-matching-pyjamas': {
+    en: `Matching pyjamas sound like a joke, until the first cosy evening in.`,
+  },
+  'bea-heart-mug-pair': {
+    en: `Morning coffee tastes better when the mugs belong together.`,
+  },
+  'bea-heart-pillowcase-pair': {
+    en: `Plain white pillowcases say nothing about who sleeps there.`,
+  },
+  'bea-matching-sweatshirts': {
+    en: `Matching outfits usually shout. These ones whisper.`,
+  },
+  'bea-blanket-for-two': {
+    en: `A normal throw covers one person well and the second person badly.`,
+  },
+  'bea-towel-pair-two': {
+    en: `Two identical towels, and nobody remembers which one is whose.`,
+  },
+  'bea-puzzle-heart-keychains': {
+    en: `You each carry a house key. The keyrings may as well match.`,
+  },
+  'bea-love-letter-blanket': {
+    en: `A card gets read once. A blanket gets used every evening.`,
+  },
+  'bea-apron-set-two': {
+    en: `Cooking together is romantic until one apron has to do for two.`,
+  },
+  'bea-romantic-breakfast-basket': {
+    en: `Slow mornings for two, gathered into one woven basket.`,
+  },
+  'bea-sparkling-grape-chocolate-box': {
+    en: `A celebration toast for two, with no alcohol involved.`,
+  },
+  'bea-spa-pamper-basket': {
+    en: `An evening in, set up like a small spa for two.`,
+  },
+  'bea-movie-night-basket': {
+    en: `Film night for two, with the snacks already sorted.`,
+  },
+  'bea-coffee-lovers-basket': {
+    en: `For the couple whose day starts with coffee, together.`,
+  },
+  'bea-sweet-treats-hamper': {
+    en: `Hot chocolate, marshmallows and something sweet to share.`,
+  },
+  'bea-picnic-hamper-two': {
+    en: `A proper picnic for two, packed and ready to carry.`,
+  },
+  'bea-anniversary-gift-box': {
+    en: `Candles, chocolates and a frame for the photo that matters.`,
+  },
+  'bea-spin-scrubber': {
+    en: `Grout, tubs and tiles eat your whole Saturday.`,
+  },
+  'bea-heatless-curls': {
+    en: `Curls usually mean heat, time and a hot tool near your face.`,
+  },
+  'bea-sleep-mask': {
+    en: `Street light and early sun cut your rest short.`,
+  },
+  'bea-portable-blender': {
+    en: `Smoothies need a kitchen, a counter and a sink full of parts.`,
+  },
+  'bea-sensor-lights': {
+    en: `Cabinets, stairs and hallways go pitch black at night.`,
+  },
+  'bea-led-mask': {
+    en: `Your evening skincare routine feels rushed and forgettable.`,
+  },
+  'bea-sunrise-clock': {
+    en: `A harsh alarm in a dark room is a rough way to start.`,
+  },
+  'bea-power-bank': {
+    en: `Your phone battery gives up halfway through the day.`,
+  },
+  'bea-car-vacuum': {
+    en: `Crumbs and grit hide in every seat gap.`,
+  },
+  'bea-pet-groom-kit': {
+    en: `Loose pet hair ends up on clothes, sofas and floors.`,
+  },
+  'bea-scalp-massager': {
+    en: `Your head feels tense after a long day at a screen.`,
+  },
+  'bea-packing-cubes': {
+    en: `Your suitcase will not close and everything arrives creased.`,
+  },
+  'bea-mini-projector': {
+    en: `Movie night is squeezed onto a small laptop screen.`,
+  },
+  'bea-galaxy-projector': {
+    en: `Plain ceilings and harsh bedside lamps kill the evening mood.`,
+  },
+  'bea-pepper-grinder': {
+    en: `Twisting a stiff grinder with wet or busy hands is a fight.`,
+  },
+  'bea-shower-filter': {
+    en: `Hard water leaves your shower feeling harsh and your glass spotty.`,
+  },
+  'bea-pet-rolling-toy': {
+    en: `Your cat is bored and your ankles are the entertainment.`,
+  },
+  'bea-pet-hair-roller': {
+    en: `Pet hair coats the sofa, bed and every dark jumper you own.`,
+  },
+  'bea-solar-garden-lights': {
+    en: `The garden path goes pitch black the moment the sun drops.`,
+  },
+  'bea-ice-roller': {
+    en: `Your morning skincare routine needs a cool, calm finishing step.`,
+  },
+  'bea-vegetable-chopper': {
+    en: `Chopping, slicing and grating by hand makes dinner prep take forever.`,
+  },
+  'bea-milk-frother': {
+    en: `Cafe-style foam at home usually means a big machine on the counter.`,
+  },
+  'bea-storage-jars': {
+    en: `Half-open packets spill, go stale and hide at the back of the cupboard.`,
+  },
+  'bea-toiletry-bag': {
+    en: `Hotel bathrooms have no counter space and your toiletries end up everywhere.`,
+  },
+  'bea-neck-pillow': {
+    en: `Flights and long train rides leave your neck stiff and sore.`,
+  },
+  'bea-travel-adapter': {
+    en: `Every country has a different socket and your chargers never fit.`,
+  },
+  'bea-tire-inflator': {
+    en: `A soft tyre on a Sunday morning means hunting for a petrol station pump.`,
+  },
+  'bea-seat-organizer': {
+    en: `Bottles, toys and tablets slide around the back seat on every trip.`,
+  },
+  'bea-silk-pillowcase': {
+    en: `Rough cotton pillowcases tug at hair and feel warm against your face.`,
+  },
+  'bea-white-noise': {
+    en: `Traffic, neighbours and thin walls keep breaking the quiet at night.`,
+  },
+  'bea-wireless-charger': {
+    en: `Phone, watch and earbuds each need their own cable by the bed.`,
+  },
+  'bea-lint-remover': {
+    en: `Bobbles and lint make favourite jumpers look old before their time.`,
+  },
+  'bea-hot-air-styler': {
+    en: `Dryer, curler, straightener and brushes take over the whole bathroom shelf.`,
+  },
+  'bea-led-makeup-mirror': {
+    en: `Dim bathroom light makes makeup a guessing game.`,
+  },
+  'bea-makeup-brush-set': {
+    en: `One tired brush cannot do foundation, blush, eyes and detail work.`,
+  },
+  'bea-facial-cleansing-brush': {
+    en: `Washing your face by hand never feels like a proper routine.`,
+  },
+  'bea-gua-sha-set': {
+    en: `Your evening routine has no slow, relaxing moment in it.`,
+  },
+  'bea-electric-manicure-set': {
+    en: `Salon manicures cost time and money every single week.`,
+  },
+  'bea-makeup-brush-cleaner': {
+    en: `Dirty makeup brushes pile up because washing them by hand is a chore.`,
+  },
+  'bea-facial-steamer': {
+    en: `Your skincare routine starts cold, rushed and forgettable.`,
+  },
+  'bea-violet-crystal-twist-ring': {
+    en: `A plain band is fine. A violet stone gets noticed.`,
+  },
+  'bea-crystal-pendant-necklace': {
+    en: `A bare neckline can make a good outfit feel unfinished.`,
+  },
+  'bea-pearl-drop-earrings': {
+    en: `Stud earrings disappear. A pearl-look drop moves with you.`,
+  },
+  'bea-gold-tone-crystal-bangle': {
+    en: `A bare wrist next to a dressed-up outfit looks like an afterthought.`,
+  },
+  'bea-midnight-blue-crystal-ring': {
+    en: `Some evenings call for one deep blue stone and nothing else.`,
+  },
+  'bea-crystal-tennis-bracelet': {
+    en: `A classic line of crystals works with almost everything you own.`,
+  },
+  'bea-heated-massage-mat': {
+    en: `The sofa is comfortable, but it never quite helps you unwind.`,
+  },
+  'bea-neck-massager': {
+    en: `Long days at a desk leave your neck asking for a break.`,
+  },
+  'bea-sleep-light-orb': {
+    en: `A bright bedside lamp is the wrong light for the last hour of the day.`,
+  },
+  'bea-electric-wine-opener': {
+    en: `A stubborn cork can hold up dinner and break into the wine.`,
+  },
+  'bea-levitating-speaker': {
+    en: `Most speakers sit on a shelf and get ignored. This one floats.`,
+  },
+  'bea-portable-espresso-maker': {
+    en: `Good espresso usually means a cafe queue or a big machine.`,
+  },
+  'bea-aurora-crystal-solitaire-necklace': {
+    en: `One clear crystal, worn close, catches light with every move.`,
+  },
+  'bea-pearl-look-drop-necklace': {
+    en: `A plain chain is easy to forget. A pearl-look drop is not.`,
+  },
+  'bea-heart-crystal-pendant-necklace': {
+    en: `Some gifts should say it plainly, in crystal.`,
+  },
+  'bea-circle-crystal-pendant-necklace': {
+    en: `A full circle of crystals frames a neckline like nothing else.`,
+  },
+  'bea-cross-crystal-pendant-necklace': {
+    en: `A small cross, set with crystals, kept close every day.`,
+  },
+  'bea-layered-gold-tone-chain-necklace': {
+    en: `Layering three chains by hand takes patience. This one is ready.`,
+  },
+  'bea-crystal-tennis-necklace': {
+    en: `A full line of crystals turns a simple dress into an occasion.`,
+  },
+  'bea-gold-tone-charm-necklace': {
+    en: `Three small charms carry more meaning than one big pendant.`,
+  },
 };
 
 export const productDescriptions: Record<string, TranslatedDescription> = {
@@ -813,5 +1121,311 @@ export const productDescriptions: Record<string, TranslatedDescription> = {
     en: `The Xiaomi Electric Scooter is an electric scooter for mobility in everyday life, for example on the way to work, to the train or shopping. It can be parked in a space-saving way and is suitable for short to medium distances in the city.\n\n• Brand: Xiaomi\n• Product type: electric scooter\n• Category: e-mobility\n\nPlease find out about the regulations and registration requirements that apply where you are before use in public traffic.`,
     fr: `La Xiaomi Electric Scooter est une trottinette électrique pour la mobilité au quotidien, par exemple sur le chemin du travail, vers le train ou pour les courses. Elle se gare de façon peu encombrante et convient aux distances courtes à moyennes en ville.\n\n• Marque : Xiaomi\n• Type de produit : trottinette électrique\n• Catégorie : mobilité électrique\n\nVeuillez vous informer avant l'utilisation dans la circulation publique sur les règles et exigences d'immatriculation applicables chez vous.`,
     es: `El Xiaomi Electric Scooter es un patinete eléctrico para la movilidad en el día a día, por ejemplo de camino al trabajo, al tren o de compras. Se aparca ahorrando espacio y es adecuado para distancias cortas a medias en la ciudad.\n\n• Marca: Xiaomi\n• Tipo de producto: patinete eléctrico\n• Categoría: movilidad eléctrica\n\nInfórmese antes de usarlo en el tráfico público sobre la normativa y los requisitos de matriculación aplicables en su zona.`,
+  },
+  'bea-shiatsu-neck-massage-pillow': {
+    en: `A cosy kneading pillow for slow evenings on the sofa. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-crystal-hair-remover': {
+    en: `A smooth glass surface for gentle hair removal at home, no blades to change. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-multi-head-massage-gun': {
+    en: `A compact massage gun with a wide multi-node head for a relaxing wind-down. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-wireless-neck-shoulder-massager': {
+    en: `A wireless wrap-around massager for relaxed evenings at home. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-electric-heating-knee-wrap': {
+    en: `A soft wrap that adds gentle warmth while you put your feet up. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-electric-head-massager': {
+    en: `A small round massager for a calm, relaxing head massage at home. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-back-massage-cushion': {
+    en: `A tall cushion that turns an armchair into a relaxing seat. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-lumbar-support-cushion-heat': {
+    en: `A contoured cushion with gentle warmth for your desk chair or armchair. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-silicone-body-scrubber-set': {
+    en: `Soft silicone bristles for a gentle, refreshing shower routine. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-microfiber-hair-drying-towel': {
+    en: `A plush wrap that holds damp hair up while you get ready. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-moon-sun-bracelets': {
+    en: `One of you is the moon, the other is the sun. Wear it that way. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-infinity-rose-dome': {
+    en: `Fresh flowers fade in a week, but the occasion deserves longer. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-date-night-cards': {
+    en: `Same sofa, same screens, same conversation every evening. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-mug-set-two': {
+    en: `Two people, two favourite mugs, and neither one matches. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-touch-lamp-duo': {
+    en: `One bedside lamp means one of you reads in the dark. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-couples-spa-set': {
+    en: `A spa day for two is lovely, and rarely fits the diary. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-picnic-set-two': {
+    en: `A picnic for two always ends with mismatched plates in a tote bag. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-matching-bracelets': {
+    en: `You want a small matching gift, without anything engraved or overdone. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-throw-for-two': {
+    en: `One throw blanket, two people, and someone always loses. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-couples-candle-duo': {
+    en: `One candle by the bed is nice. A matching pair sets the evening. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-star-map-frame': {
+    en: `A bare wall above the sofa, and nothing that means anything on it. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-wine-glass-pair': {
+    en: `Two different glasses from two different sets, every single toast. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-breakfast-tray-two': {
+    en: `Breakfast in bed usually means crumbs, spills and a wobbling plate. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-fondue-set-two': {
+    en: `Dessert for two deserves better than a shared bar of chocolate. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-couples-journal': {
+    en: `The good days blur together unless somebody writes them down. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-matching-pyjamas': {
+    en: `Matching pyjamas sound like a joke, until the first cosy evening in. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-heart-mug-pair': {
+    en: `Morning coffee tastes better when the mugs belong together. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-heart-pillowcase-pair': {
+    en: `Plain white pillowcases say nothing about who sleeps there. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-matching-sweatshirts': {
+    en: `Matching outfits usually shout. These ones whisper. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-blanket-for-two': {
+    en: `A normal throw covers one person well and the second person badly. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-towel-pair-two': {
+    en: `Two identical towels, and nobody remembers which one is whose. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-puzzle-heart-keychains': {
+    en: `You each carry a house key. The keyrings may as well match. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-love-letter-blanket': {
+    en: `A card gets read once. A blanket gets used every evening. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-apron-set-two': {
+    en: `Cooking together is romantic until one apron has to do for two. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-romantic-breakfast-basket': {
+    en: `Slow mornings for two, gathered into one woven basket. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sparkling-grape-chocolate-box': {
+    en: `A celebration toast for two, with no alcohol involved. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-spa-pamper-basket': {
+    en: `An evening in, set up like a small spa for two. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-movie-night-basket': {
+    en: `Film night for two, with the snacks already sorted. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-coffee-lovers-basket': {
+    en: `For the couple whose day starts with coffee, together. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sweet-treats-hamper': {
+    en: `Hot chocolate, marshmallows and something sweet to share. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-picnic-hamper-two': {
+    en: `A proper picnic for two, packed and ready to carry. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-anniversary-gift-box': {
+    en: `Candles, chocolates and a frame for the photo that matters. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-spin-scrubber': {
+    en: `Grout, tubs and tiles eat your whole Saturday. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-heatless-curls': {
+    en: `Curls usually mean heat, time and a hot tool near your face. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sleep-mask': {
+    en: `Street light and early sun cut your rest short. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-portable-blender': {
+    en: `Smoothies need a kitchen, a counter and a sink full of parts. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sensor-lights': {
+    en: `Cabinets, stairs and hallways go pitch black at night. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-led-mask': {
+    en: `Your evening skincare routine feels rushed and forgettable. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sunrise-clock': {
+    en: `A harsh alarm in a dark room is a rough way to start. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-power-bank': {
+    en: `Your phone battery gives up halfway through the day. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-car-vacuum': {
+    en: `Crumbs and grit hide in every seat gap. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pet-groom-kit': {
+    en: `Loose pet hair ends up on clothes, sofas and floors. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-scalp-massager': {
+    en: `Your head feels tense after a long day at a screen. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-packing-cubes': {
+    en: `Your suitcase will not close and everything arrives creased. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-mini-projector': {
+    en: `Movie night is squeezed onto a small laptop screen. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-galaxy-projector': {
+    en: `Plain ceilings and harsh bedside lamps kill the evening mood. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pepper-grinder': {
+    en: `Twisting a stiff grinder with wet or busy hands is a fight. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-shower-filter': {
+    en: `Hard water leaves your shower feeling harsh and your glass spotty. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pet-rolling-toy': {
+    en: `Your cat is bored and your ankles are the entertainment. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pet-hair-roller': {
+    en: `Pet hair coats the sofa, bed and every dark jumper you own. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-solar-garden-lights': {
+    en: `The garden path goes pitch black the moment the sun drops. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-ice-roller': {
+    en: `Your morning skincare routine needs a cool, calm finishing step. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-vegetable-chopper': {
+    en: `Chopping, slicing and grating by hand makes dinner prep take forever. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-milk-frother': {
+    en: `Cafe-style foam at home usually means a big machine on the counter. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-storage-jars': {
+    en: `Half-open packets spill, go stale and hide at the back of the cupboard. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-toiletry-bag': {
+    en: `Hotel bathrooms have no counter space and your toiletries end up everywhere. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-neck-pillow': {
+    en: `Flights and long train rides leave your neck stiff and sore. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-travel-adapter': {
+    en: `Every country has a different socket and your chargers never fit. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-tire-inflator': {
+    en: `A soft tyre on a Sunday morning means hunting for a petrol station pump. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-seat-organizer': {
+    en: `Bottles, toys and tablets slide around the back seat on every trip. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-silk-pillowcase': {
+    en: `Rough cotton pillowcases tug at hair and feel warm against your face. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-white-noise': {
+    en: `Traffic, neighbours and thin walls keep breaking the quiet at night. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-wireless-charger': {
+    en: `Phone, watch and earbuds each need their own cable by the bed. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-lint-remover': {
+    en: `Bobbles and lint make favourite jumpers look old before their time. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-hot-air-styler': {
+    en: `Dryer, curler, straightener and brushes take over the whole bathroom shelf. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-led-makeup-mirror': {
+    en: `Dim bathroom light makes makeup a guessing game. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-makeup-brush-set': {
+    en: `One tired brush cannot do foundation, blush, eyes and detail work. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-facial-cleansing-brush': {
+    en: `Washing your face by hand never feels like a proper routine. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-gua-sha-set': {
+    en: `Your evening routine has no slow, relaxing moment in it. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-electric-manicure-set': {
+    en: `Salon manicures cost time and money every single week. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-makeup-brush-cleaner': {
+    en: `Dirty makeup brushes pile up because washing them by hand is a chore. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-facial-steamer': {
+    en: `Your skincare routine starts cold, rushed and forgettable. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-violet-crystal-twist-ring': {
+    en: `A plain band is fine. A violet stone gets noticed. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-crystal-pendant-necklace': {
+    en: `A bare neckline can make a good outfit feel unfinished. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pearl-drop-earrings': {
+    en: `Stud earrings disappear. A pearl-look drop moves with you. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-gold-tone-crystal-bangle': {
+    en: `A bare wrist next to a dressed-up outfit looks like an afterthought. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-midnight-blue-crystal-ring': {
+    en: `Some evenings call for one deep blue stone and nothing else. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-crystal-tennis-bracelet': {
+    en: `A classic line of crystals works with almost everything you own. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-heated-massage-mat': {
+    en: `The sofa is comfortable, but it never quite helps you unwind. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-neck-massager': {
+    en: `Long days at a desk leave your neck asking for a break. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-sleep-light-orb': {
+    en: `A bright bedside lamp is the wrong light for the last hour of the day. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-electric-wine-opener': {
+    en: `A stubborn cork can hold up dinner and break into the wine. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-levitating-speaker': {
+    en: `Most speakers sit on a shelf and get ignored. This one floats. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-portable-espresso-maker': {
+    en: `Good espresso usually means a cafe queue or a big machine. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-aurora-crystal-solitaire-necklace': {
+    en: `One clear crystal, worn close, catches light with every move. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-pearl-look-drop-necklace': {
+    en: `A plain chain is easy to forget. A pearl-look drop is not. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-heart-crystal-pendant-necklace': {
+    en: `Some gifts should say it plainly, in crystal. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-circle-crystal-pendant-necklace': {
+    en: `A full circle of crystals frames a neckline like nothing else. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-cross-crystal-pendant-necklace': {
+    en: `A small cross, set with crystals, kept close every day. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-layered-gold-tone-chain-necklace': {
+    en: `Layering three chains by hand takes patience. This one is ready. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-crystal-tennis-necklace': {
+    en: `A full line of crystals turns a simple dress into an occasion. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
+  },
+  'bea-gold-tone-charm-necklace': {
+    en: `Three small charms carry more meaning than one big pendant. Price incl. VAT. Currently out of stock. Availability and delivery are confirmed before sale.`,
   },
 };

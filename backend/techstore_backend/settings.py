@@ -282,6 +282,11 @@ CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS') or (
     'https://www.technikwelt.shop',
 ]
 
+# Frontend sends X-TechStore-Client on every API call (apiConfig.ts);
+# without it in the allow-list, cross-origin local dev preflights fail.
+from corsheaders.defaults import default_headers as _cors_default_headers
+CORS_ALLOW_HEADERS = list(_cors_default_headers) + ['x-techstore-client']
+
 CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS') or (
     [
         'http://localhost:5173',
